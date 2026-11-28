@@ -202,7 +202,7 @@ Output is a chain of `IResultReceiver` filters ending in a writer, so the runtim
 
 1. `SequenceNormalizer` — applies the XSLT 2.0 sequence normalization rules: adjacent atomic values joined with a space, attribute/namespace placement checks (`XTDE0410`, `XTDE0420`), namespace fixup.
 2. `CharacterMapFilter` — applies `xsl:character-map` substitutions.
-3. `MethodEmitter` — one of `XmlEmitter`, `HtmlEmitter`, `XhtmlEmitter`, `TextEmitter`, chosen from `xsl:output/@method` (default: `html` if the first element is `<html>` with no namespace, else `xml`).
+3. `MethodEmitter` — chosen from `xsl:output/@method` (default: `html` if the first element is `<html>` with no namespace, else `xml`): `XmlEmitter`, `HtmlEmitter` or `TextEmitter`. The `xhtml` method is `XmlEmitter` with the XHTML rules (end tags for elements that are not empty elements, `&#34;` in attribute values, `&#x7F;`-`&#x9F;` as references). The `html` and `xhtml` methods sit behind an `HtmlOutputFilter`, which adds the `meta http-equiv="Content-Type"` element, escapes URI attributes and normalizes Unicode (see `docs/implementation-defined.md`).
 4. `IndentFilter` — optional, when `indent="yes"`.
 5. Sink — `TextWriter`, `Stream` (with encoding), or a `TreeBuilder` for in-memory results.
 

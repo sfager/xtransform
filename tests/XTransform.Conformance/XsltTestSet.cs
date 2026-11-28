@@ -46,6 +46,9 @@ internal sealed class XsltTestCase
     public IReadOnlyList<XsltTestParam> Params { get; init; } = Array.Empty<XsltTestParam>();
     public XElement? Result { get; init; }
     public bool UsesPackages { get; init; }
+
+    /// <summary>True when the test asks for the result to be serialized (output serialize="yes"); otherwise the result tree is what is compared.</summary>
+    public bool RequiresSerialization { get; init; }
 }
 
 /// <summary>A parsed test-set file.</summary>
@@ -134,6 +137,7 @@ internal sealed class XsltTestSet
             Params = ParseParams(test),
             Result = tc.Elements().FirstOrDefault(e => e.Name.LocalName == "result"),
             UsesPackages = test.Elements().Any(e => e.Name.LocalName == "package"),
+            RequiresSerialization = test.Elements().Any(e => e.Name.LocalName == "output" && (string?)e.Attribute("serialize") == "yes"),
         };
     }
 

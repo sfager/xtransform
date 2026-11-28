@@ -49,6 +49,26 @@ internal static class LexicalQNameParser
         return true;
     }
 
+    /// <summary>
+    /// Resolves a lexical QName that names an element, as in <c>cdata-section-elements</c>: an unprefixed name is in the default
+    /// namespace in scope, if there is one (XSLT 2.0 §20).
+    /// </summary>
+    public static bool TryResolveElementName(
+        string lexical,
+        NamespaceBindings namespaces,
+        out QName result,
+        out string? errorReason)
+    {
+        if (!string.IsNullOrEmpty(lexical) && lexical.IndexOf(':') < 0)
+        {
+            result = new QName(string.Empty, namespaces.Resolve(string.Empty) ?? string.Empty, lexical);
+            errorReason = null;
+            return true;
+        }
+
+        return TryResolve(lexical, namespaces, out result, out errorReason);
+    }
+
     /// <summary>Returns <see langword="true"/> when <paramref name="lexical"/> contains a prefix (at least one colon).</summary>
     public static bool HasPrefix(string lexical)
     {

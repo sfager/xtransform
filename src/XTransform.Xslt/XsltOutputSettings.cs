@@ -45,8 +45,50 @@ public sealed class XsltOutputSettings
     /// <summary><c>byte-order-mark</c>; <see langword="null"/> means the encoding's default.</summary>
     public bool? ByteOrderMark { get; init; }
 
+    /// <summary><c>html-version</c> as written, or <see langword="null"/> when absent; 5 selects HTML 5 for the html and xhtml methods.</summary>
+    internal string? HtmlVersion { get; init; }
+
+    /// <summary><c>version</c> as written, or <see langword="null"/> when absent; for the html method it is the HTML version.</summary>
+    internal string? RawVersion { get; init; }
+
+    /// <summary><c>include-content-type</c>: whether the html and xhtml methods add a <c>meta</c> element to <c>head</c>; absent means yes.</summary>
+    internal bool? IncludeContentType { get; init; }
+
+    /// <summary><c>escape-uri-attributes</c>: absent means yes.</summary>
+    internal bool? EscapeUriAttributes { get; init; }
+
+    /// <summary><c>media-type</c> as written, or <see langword="null"/> (then <c>text/html</c> for the html and xhtml methods).</summary>
+    internal string? MediaType { get; init; }
+
+    /// <summary><c>normalization-form</c> as written, or <see langword="null"/> when absent.</summary>
+    internal string? NormalizationForm { get; init; }
+
+    /// <summary>True when the declaration has no <c>method</c>: a result whose root element is <c>html</c> in no namespace is then serialized as HTML (XSLT 2.0 §20.1).</summary>
+    internal bool MethodDefaulted { get; init; }
+
+    /// <summary>Returns these settings with another method, which is no longer a default.</summary>
+    internal XsltOutputSettings WithMethod(string method) => new XsltOutputSettings
+    {
+        Method = method,
+        Encoding = Encoding,
+        Version = Version,
+        Indent = Indent,
+        OmitXmlDeclaration = OmitXmlDeclaration,
+        Standalone = Standalone,
+        DoctypePublic = DoctypePublic,
+        DoctypeSystem = DoctypeSystem,
+        CdataSectionElements = CdataSectionElements,
+        ByteOrderMark = ByteOrderMark,
+        HtmlVersion = HtmlVersion,
+        RawVersion = RawVersion,
+        IncludeContentType = IncludeContentType,
+        EscapeUriAttributes = EscapeUriAttributes,
+        MediaType = MediaType,
+        NormalizationForm = NormalizationForm,
+    };
+
     /// <summary>The settings used when a stylesheet has no <c>xsl:output</c>.</summary>
-    internal static XsltOutputSettings Default { get; } = new XsltOutputSettings();
+    internal static XsltOutputSettings Default { get; } = new XsltOutputSettings { MethodDefaulted = true };
 
     /// <summary>Resolves <see cref="Encoding"/>; raises <c>SESU0007</c> for an unknown name.</summary>
     internal System.Text.Encoding ResolveEncoding()
@@ -75,6 +117,8 @@ public sealed class XsltOutputSettings
         DoctypePublic = DoctypePublic,
         DoctypeSystem = DoctypeSystem,
         CdataSectionElements = CdataSectionElements,
+        Xhtml = Method == "xhtml",
+        Html5 = IsHtml5(),
         ByteOrderMark = ByteOrderMark,
     };
 
@@ -84,4 +128,80 @@ public sealed class XsltOutputSettings
         Encoding = ResolveEncoding(),
         ByteOrderMark = ByteOrderMark,
     };
+
+    /// <summary>True when <see cref="HtmlVersion"/> (or, for the html method, <see cref="RawVersion"/>) asks for HTML 5.</summary>
+    internal bool IsHtml5()
+    {
+        string? raw = HtmlVersion ?? (Method == "html" ? RawVersion : null);
+        return raw is not null && (raw.Trim() == "5" || raw.Trim() == "5.0");
+    }
+
+    /// <summary>
+    /// Maps to <see cref="HtmlEmitterOptions"/> for <c>method="html"</c>; raises <c>SESU0013</c> for an HTML version that is not supported
+    /// and <c>SESU0007</c> for an unknown encoding.
+    /// </summary>
+    internal HtmlEmitterOptions ToHtmlOptions()
+    {
+        // The version of the html method is the HTML version: 4.0, 4.01 or 5.0 (a stylesheet written for XSLT 1.0 may say 1.0).
+        string? raw = (HtmlVersion ?? RawVersion)?.Trim();
+        if (raw is not null && raw is not ("1.0" or "4.0" or "4.01" or "5" or "5.0"))
+        {
+            throw new XsltDynamicException(
+                XsltErrors.SESU0013,
+                $"The version '{raw}' of the html output method is not supported (4.0, 4.01 and 5.0 are)",
+                SourceSpan.None);
+        }
+
+        return new HtmlEmitterOptions
+        {
+            Encoding = ResolveEncoding(),
+            ByteOrderMark = ByteOrderMark,
+            Indent = Indent,
+            DoctypePublic = DoctypePublic,
+            DoctypeSystem = DoctypeSystem,
+            Html5 = IsHtml5(),
+        };
+    }
+
+    /// <summary>Maps to <see cref="HtmlFilterOptions"/> for <c>method="html"</c> or <c>method="xhtml"</c>; raises <c>SESU0011</c> for an unsupported normalization form.</summary>
+    internal HtmlFilterOptions ToHtmlFilterOptions(bool xhtml)
+    {
+        System.Text.NormalizationForm? form = null;
+        string? raw = NormalizationForm?.Trim();
+        switch (raw)
+        {
+            case null:
+            case "none":
+                break;
+            case "NFC":
+                form = System.Text.NormalizationForm.FormC;
+                break;
+            case "NFD":
+                form = System.Text.NormalizationForm.FormD;
+                break;
+            case "NFKC":
+                form = System.Text.NormalizationForm.FormKC;
+                break;
+            case "NFKD":
+                form = System.Text.NormalizationForm.FormKD;
+                break;
+            default:
+                // "fully-normalized" is implementation-defined (Serialization 2.0 §4); this engine does not support it.
+                throw new XsltDynamicException(
+                    XsltErrors.SESU0011,
+                    $"The normalization form '{raw}' is not supported (NFC, NFD, NFKC, NFKD and none are)",
+                    SourceSpan.None);
+        }
+
+        return new HtmlFilterOptions
+        {
+            Xhtml = xhtml,
+            Html5 = IsHtml5(),
+            IncludeContentType = IncludeContentType ?? true,
+            MediaType = string.IsNullOrWhiteSpace(MediaType) ? "text/html" : MediaType!.Trim(),
+            CharsetName = ResolveEncoding().WebName.ToUpperInvariant(),
+            EscapeUriAttributes = EscapeUriAttributes ?? true,
+            Normalization = form,
+        };
+    }
 }

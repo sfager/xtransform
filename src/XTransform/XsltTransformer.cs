@@ -48,6 +48,9 @@ public sealed class XsltTransformer
     /// <summary>The non-fatal diagnostics of the most recent run, such as a result document discarded for want of a handler; replaced at the start of each run.</summary>
     public IReadOnlyList<Diagnostic> Warnings { get; private set; } = Array.Empty<Diagnostic>();
 
+    // Serialize the principal result as XML whatever the stylesheet's output method; the conformance harness reads results as XML.
+    internal bool ForceXmlPrincipal { get; set; }
+
     /// <summary>Maximum template call depth before <c>XTDE0810</c>; default 10,000.</summary>
     public int MaxRecursionDepth { get; set; } = XsltRunState.DefaultMaxRecursionDepth;
 
@@ -153,7 +156,10 @@ public sealed class XsltTransformer
         Warnings = Array.Empty<Diagnostic>();
         NamePool pool = new NamePool();
         XdmNode? document = input is null ? null : XsltInput.Load(input, pool, _compiled.Declarations.Whitespace);
-        DeferredPrincipalReceiver sink = new DeferredPrincipalReceiver(settings => createSink(pool, settings), _compiled.PrincipalOutput);
+        DeferredPrincipalReceiver sink = new DeferredPrincipalReceiver(
+            settings => createSink(pool, ForceXmlPrincipal && (settings.Method is "html" or "xhtml") ? settings.WithMethod("xml") : settings),
+            _compiled.PrincipalOutput,
+            pool);
         try
         {
             Warnings = XsltRunner.Transform(

@@ -216,6 +216,9 @@ internal static class XsltTestRunner
         transformer.MessageListener = capture.Messages.Add;
         transformer.ResultDocumentHandler = capture;
 
+        // A test that does not ask for serialization compares the result tree, which the harness reads as XML whatever the output method.
+        transformer.ForceXmlPrincipal = !tc.RequiresSerialization;
+
         if (tc.InitialTemplate is not null)
         {
             transformer.InitialTemplate = ResolveName(tc.InitialTemplate, "name");
@@ -304,8 +307,24 @@ internal static class XsltTestRunner
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
             }
 
-            return new UTF8Encoding(false).GetString(output.ToArray());
+            return DecodeOutput(output.ToArray());
         }
+    }
+
+    // The principal result as text. UTF-16 and UTF-32 output starts with a byte-order mark; anything else is read as UTF-8.
+    private static string DecodeOutput(byte[] bytes)
+    {
+        if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
+        {
+            return Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2);
+        }
+
+        if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
+        {
+            return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
+        }
+
+        return new UTF8Encoding(false).GetString(bytes);
     }
 
     private static QName ResolveName(XElement el, string attribute)
@@ -414,6 +433,7 @@ internal static class XsltResultComparer
         switch (assertion.Name.LocalName)
         {
             case "error":
+            case "assert-serialization-error":
             {
                 string expected = (string?)assertion.Attribute("code") ?? "*";
                 if (actual.ErrorCodes.Count == 0)
@@ -527,9 +547,6 @@ internal static class XsltResultComparer
 
             case "assert-serialization":
                 return AssertSerialization(assertion, actual);
-
-            case "assert-serialization-error":
-                return (false, $"unsupported: {assertion.Name.LocalName}");
 
             default:
                 return (false, $"unsupported: assertion '{assertion.Name.LocalName}'");

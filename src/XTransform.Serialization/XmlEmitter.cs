@@ -25,11 +25,13 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
     private readonly TextWriter _text;
     private readonly bool _ownsText;
     private readonly bool _xml11;
+    private readonly Encoding? _limitedEncoding;
     private readonly NamePool _pool;
     private readonly XmlEmitterOptions _options;
     private readonly XmlWriter _writer;
     private readonly HashSet<QName>? _cdata;
     private readonly Stack<bool> _cdataStack = new Stack<bool>();
+    private readonly Stack<bool> _fullEndStack = new Stack<bool>();
     private readonly List<RecordedEvent>? _recorded;
 
     // The namespace declarations written for the open elements, innermost last, and where each open element's start in the lists.
@@ -77,6 +79,7 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
 
         _text = text;
         _xml11 = options.Version == "1.1";
+        _limitedEncoding = ownsWriter ? LimitedEncoding(options.Encoding) : null;
         _ownsText = ownsWriter;
         _pool = pool;
         _options = options;
@@ -306,6 +309,13 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
         _doctypeWritten = true;
         if (_options.DoctypeSystem is null)
         {
+            // HTML 5 has a DOCTYPE without identifiers (Serialization 3.0 §7.1).
+            if (_options.Xhtml && _options.Html5 && string.Equals(root.LocalName, "html", StringComparison.Ordinal))
+            {
+                _writer.Flush();
+                _text.Write(_options.Indent ? "<!DOCTYPE html>\n" : "<!DOCTYPE html>");
+            }
+
             return;
         }
 
@@ -374,6 +384,7 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
         _hasPendingStart = true;
         _pendingNameCode = nameCode;
         _cdataStack.Push(_cdata is not null && _cdata.Contains(q));
+        _fullEndStack.Push(_options.Xhtml && string.Equals(q.NamespaceUri, HtmlNames.XhtmlNamespace, StringComparison.Ordinal) && !HtmlNames.IsVoid(q.LocalName, _options.Html5));
         _elementDepth++;
     }
 
@@ -589,7 +600,15 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
             _declaredUris.RemoveRange(mark, _declaredUris.Count - mark);
         }
 
-        _writer.WriteEndElement();
+        if (_fullEndStack.Count > 0 && _fullEndStack.Pop())
+        {
+            // An XHTML element that is not an empty element keeps its end tag, so that <p></p> is not written <p /> (Serialization 2.0 §6).
+            _writer.WriteFullEndElement();
+        }
+        else
+        {
+            _writer.WriteEndElement();
+        }
     }
 
     private void CoreText(string text)
@@ -609,7 +628,7 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
     // XML 1.1 output writes the control characters XML 1.0 forbids as character references (Serialization 1.0 §7.1).
     private void WriteText(string text)
     {
-        if (!_xml11)
+        if (!_xml11 && !_options.Xhtml)
         {
             _writer.WriteString(text);
             return;
@@ -640,6 +659,15 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
 
     private void WriteAttribute(string prefix, string localName, string namespaceUri, string value)
     {
+        if (_options.Xhtml)
+        {
+            // The xhtml method writes the quotation mark of an attribute value as &#34; (Serialization 2.0 §6), which XmlWriter does not.
+            _writer.WriteStartAttribute(prefix, localName, namespaceUri);
+            _writer.WriteRaw(EscapeAttributeValue(value));
+            _writer.WriteEndAttribute();
+            return;
+        }
+
         if (!_xml11)
         {
             _writer.WriteAttributeString(prefix, localName, namespaceUri, value);
@@ -651,8 +679,54 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
         _writer.WriteEndAttribute();
     }
 
-    private static bool NeedsReference(char c) =>
-        (c < ' ' && c != '\t' && c != '\n') || (c >= '\u007F' && c <= '\u009F');
+    private string EscapeAttributeValue(string value)
+    {
+        StringBuilder sb = new StringBuilder(value.Length + 8);
+        foreach (char c in value)
+        {
+            switch (c)
+            {
+                case '&':
+                    sb.Append("&amp;");
+                    break;
+                case '<':
+                    sb.Append("&lt;");
+                    break;
+                case '>':
+                    sb.Append("&gt;");
+                    break;
+                case '"':
+                    sb.Append("&#34;");
+                    break;
+                case '\t':
+                    sb.Append("&#9;");
+                    break;
+                case '\n':
+                    sb.Append("&#10;");
+                    break;
+                case '\r':
+                    sb.Append("&#13;");
+                    break;
+                default:
+                    if (NeedsReference(c))
+                    {
+                        sb.Append("&#").Append(((int)c).ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(';');
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                    }
+
+                    break;
+            }
+        }
+
+        return sb.ToString();
+    }
+
+    // The control characters XML 1.0 forbids are written as references only in XML 1.1; the xhtml method also writes #x7F-#x9F as references.
+    private bool NeedsReference(char c) =>
+        (_xml11 && c < ' ' && c != '\t' && c != '\n') || (c >= '\u007F' && c <= '\u009F' && (_xml11 || _options.Xhtml));
 
     // Serialization 1.0 §7.1: "]]>" inside a CDATA section is split across two sections.
     private void WriteCData(string text)
@@ -663,13 +737,82 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
             int idx = text.IndexOf("]]>", start, StringComparison.Ordinal);
             if (idx < 0)
             {
-                _writer.WriteCData(text.Substring(start));
+                WriteCDataSection(text.Substring(start));
                 return;
             }
 
             // Close the section after "]]", reopen with the ">".
-            _writer.WriteCData(text.Substring(start, idx - start + 2));
+            WriteCDataSection(text.Substring(start, idx - start + 2));
             start = idx + 2;
+        }
+    }
+
+    // A character the output encoding cannot represent ends the CDATA section, is written as a character reference, and a new section
+    // follows (Serialization 1.0 §7.1).
+    private void WriteCDataSection(string text)
+    {
+        if (_limitedEncoding is null)
+        {
+            _writer.WriteCData(text);
+            return;
+        }
+
+        int run = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            int length = char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]) ? 2 : 1;
+            if (CanEncode(text, i, length))
+            {
+                i += length - 1;
+                continue;
+            }
+
+            if (i > run)
+            {
+                _writer.WriteCData(text.Substring(run, i - run));
+            }
+
+            int codePoint = length == 2 ? char.ConvertToUtf32(text[i], text[i + 1]) : text[i];
+            _writer.WriteRaw("&#" + codePoint.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";");
+            i += length - 1;
+            run = i + 1;
+        }
+
+        if (run < text.Length || text.Length == 0)
+        {
+            _writer.WriteCData(run == 0 ? text : text.Substring(run));
+        }
+    }
+
+    private bool CanEncode(string text, int index, int length)
+    {
+        try
+        {
+            string piece = text.Substring(index, length);
+            _ = _limitedEncoding!.GetByteCount(piece);
+            return true;
+        }
+        catch (EncoderFallbackException)
+        {
+            return false;
+        }
+    }
+
+    // An encoding that cannot represent every character, as one that throws for those it cannot; null for the Unicode encodings.
+    private static Encoding? LimitedEncoding(Encoding encoding)
+    {
+        if (encoding.CodePage is 65001 or 1200 or 1201 or 12000 or 12001)
+        {
+            return null;
+        }
+
+        try
+        {
+            return Encoding.GetEncoding(encoding.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ReplacementFallback);
+        }
+        catch (ArgumentException)
+        {
+            return null;
         }
     }
 
