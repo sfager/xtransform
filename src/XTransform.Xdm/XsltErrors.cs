@@ -257,6 +257,15 @@ public static class XsltErrors
     /// <summary>XTDE1390: the argument of system-property has a prefix with no namespace binding. (XSLT 2.0 §16.6.3)</summary>
     public static readonly QName XTDE1390 = new QName("err", XPathErrors.Namespace, "XTDE1390");
 
+    /// <summary>XTDE1460: the format attribute of xsl:result-document names no xsl:output declaration. (XSLT 2.0 §19.1)</summary>
+    public static readonly QName XTDE1460 = new QName("err", XPathErrors.Namespace, "XTDE1460");
+
+    /// <summary>XTDE1480: xsl:result-document is evaluated in temporary output state. (XSLT 2.0 §19.1)</summary>
+    public static readonly QName XTDE1480 = new QName("err", XPathErrors.Namespace, "XTDE1480");
+
+    /// <summary>XTDE1490: two result trees are written to the same URI. (XSLT 2.0 §19.1)</summary>
+    public static readonly QName XTDE1490 = new QName("err", XPathErrors.Namespace, "XTDE1490");
+
     /// <summary>XTDE1400: the argument of function-available has a prefix with no namespace binding. (XSLT 2.0 §16.6.1)</summary>
     public static readonly QName XTDE1400 = new QName("err", XPathErrors.Namespace, "XTDE1400");
 

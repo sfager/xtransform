@@ -47,7 +47,7 @@ internal sealed class CommentInstruction : XsltInstruction
         else if (Body is not null)
         {
             CommentStringCollector collector = new CommentStringCollector();
-            Body.Execute(context, collector, run);
+            Body.ExecuteTemporary(context, collector, run);
             content = collector.Result;
         }
         else

@@ -36,13 +36,13 @@ internal sealed class VariableValueBody
             TreeBuilder tree = new TreeBuilder(run.NamePool, BaseUri);
             SequenceNormalizer normalizer = new SequenceNormalizer(tree, run.NamePool);
             normalizer.StartDocument();
-            Body.Execute(context, normalizer, run);
+            Body.ExecuteTemporary(context, normalizer, run);
             normalizer.EndDocument();
             return XdmSequence.Of(tree.Build());
         }
 
         SequenceResultReceiver sequence = new SequenceResultReceiver(run.NamePool, baseUri: BaseUri);
-        Body.Execute(context, sequence, run);
+        Body.ExecuteTemporary(context, sequence, run);
         return sequence.ToSequence();
     }
 }

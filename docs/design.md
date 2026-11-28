@@ -232,7 +232,7 @@ Around 110 `fn:` functions plus the XSLT-specific ones make up the bulk of the i
 - `IExtensionFunction` — register a .NET delegate under a namespace URI with a declared signature (`SequenceType` per argument and result) so the compiler can type-check calls.
 - `IResourceResolver` — controls `doc()`, `document()`, `unparsed-text()`, `xsl:include`/`xsl:import`. Default denies network access.
 - `IResultDocumentHandler` — where `xsl:result-document` output goes.
-- `IMessageListener` — receives `xsl:message` (with `terminate="yes"` raising `XTMM9000`).
+- `XsltTransformer.MessageListener` (`Action<XsltMessage>`) — receives `xsl:message` (with `terminate="yes"` raising `XTMM9000`).
 - `ICollationProvider` — maps collation URIs to `StringComparer` / `CompareInfo`.
 
 ## Public API surface

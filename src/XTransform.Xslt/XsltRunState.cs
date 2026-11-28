@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
+using XTransform.Serialization;
 using XTransform.Xdm;
 using XTransform.XPath;
 using XTransform.XPath.Ast;
@@ -60,6 +61,27 @@ internal sealed class XsltRunState
 
     /// <summary>The key <c>current-grouping-key()</c> returns: null for group-starting-with / group-ending-with and outside a group (§14.2).</summary>
     public XdmAtomicValue? CurrentGroupingKey { get; set; }
+
+    /// <summary>The host's message and result-document destinations; never null.</summary>
+    public XsltRunHooks Hooks { get; set; } = new XsltRunHooks();
+
+    /// <summary>
+    /// Greater than zero while a sequence constructor is evaluated to build a temporary tree or a string (the content of a variable,
+    /// attribute, comment, message, sort key or function): xsl:result-document is an error there, XTDE1480 (XSLT 2.0 §19.1).
+    /// </summary>
+    public int TemporaryOutputDepth { get; set; }
+
+    /// <summary>The receiver of the principal result tree; the target of an xsl:result-document without an href.</summary>
+    public SequenceNormalizer? PrincipalReceiver { get; set; }
+
+    /// <summary>The content count of the principal receiver when an xsl:result-document without an href finished writing it; content added later is a second tree (XTDE1490).</summary>
+    public int PrincipalContentAfterResultDocument { get; set; }
+
+    /// <summary>The URIs written so far by xsl:result-document, absolute; the principal result's is the empty string (XTDE1490).</summary>
+    public HashSet<string> ResultDocumentUris { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>Non-fatal diagnostics raised while running, reported to the host after the run.</summary>
+    public List<Diagnostic> Warnings { get; } = new List<Diagnostic>();
 
     /// <summary>The underlying XPath run state (current-dateTime, cancellation, timezone).</summary>
     public RunState XPathRun { get; }

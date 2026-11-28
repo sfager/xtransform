@@ -36,14 +36,17 @@ public sealed class XsltTransformer
     /// <summary>The base URI of the source document when it is given as a stream, which has none of its own; it is the document's base URI and document URI.</summary>
     public Uri? InputBaseUri { get; set; }
 
-    /// <summary>Base URI against which <c>xsl:result-document</c> hrefs resolve (reserved: result documents arrive in phase 4).</summary>
+    /// <summary>Base URI against which a relative <c>href</c> of <c>xsl:result-document</c> resolves; the current directory when <see langword="null"/>.</summary>
     public Uri? BaseOutputUri { get; set; }
 
-    /// <summary>Receives <c>xsl:message</c> output (reserved: <c>xsl:message</c> arrives in phase 4).</summary>
+    /// <summary>Receives the output of <c>xsl:message</c>; messages are discarded when <see langword="null"/>. A message with <c>terminate="yes"</c> is delivered before the run ends with <c>XTMM9000</c>.</summary>
     public Action<XsltMessage>? MessageListener { get; set; }
 
-    /// <summary>Destination for secondary result documents (reserved: arrives in phase 4).</summary>
+    /// <summary>Destination for the secondary result documents of <c>xsl:result-document</c>; without one they are discarded and a warning is added to <see cref="Warnings"/>.</summary>
     public IResultDocumentHandler? ResultDocumentHandler { get; set; }
+
+    /// <summary>The non-fatal diagnostics of the most recent run, such as a result document discarded for want of a handler; replaced at the start of each run.</summary>
+    public IReadOnlyList<Diagnostic> Warnings { get; private set; } = Array.Empty<Diagnostic>();
 
     /// <summary>Maximum template call depth before <c>XTDE0810</c>; default 10,000.</summary>
     public int MaxRecursionDepth { get; set; } = XsltRunState.DefaultMaxRecursionDepth;
@@ -91,7 +94,7 @@ public sealed class XsltTransformer
     public void Transform(XmlReader? input, TextWriter output)
     {
         Require(output, nameof(output));
-        Execute(input, pool => OutputEmitterFactory.Create(_compiled.PrincipalOutput, output, pool), CancellationToken.None);
+        Execute(input, (pool, settings) => OutputEmitterFactory.Create(settings, output, pool), CancellationToken.None);
     }
 
     /// <summary>Transforms <paramref name="input"/> into <paramref name="output"/>; the writer's settings, not <c>xsl:output</c>, govern formatting.</summary>
@@ -100,7 +103,7 @@ public sealed class XsltTransformer
     public void Transform(XmlReader? input, XmlWriter output)
     {
         Require(output, nameof(output));
-        Execute(input, pool => OutputEmitterFactory.CreateForXmlWriter(output, pool), CancellationToken.None);
+        Execute(input, (pool, _) => OutputEmitterFactory.CreateForXmlWriter(output, pool), CancellationToken.None);
     }
 
     /// <summary>Transforms and returns the raw result sequence instead of serialising it.</summary>
@@ -111,7 +114,7 @@ public sealed class XsltTransformer
         SequenceResultReceiver? receiver = null;
         Execute(
             input,
-            pool =>
+            (pool, _) =>
             {
                 receiver = new SequenceResultReceiver(pool, principalResult: true);
                 return receiver;
@@ -137,22 +140,23 @@ public sealed class XsltTransformer
     {
         Require(output, nameof(output));
         using XmlReader? reader = input is null ? null : XsltInput.CreateReader(input, InputBaseUri?.AbsoluteUri);
-        Execute(reader, pool => OutputEmitterFactory.Create(_compiled.PrincipalOutput, output, pool), cancellationToken);
+        Execute(reader, (pool, settings) => OutputEmitterFactory.Create(settings, output, pool), cancellationToken);
     }
 
-    private void Execute(XmlReader? input, Func<NamePool, IResultReceiver> createSink, CancellationToken cancellationToken)
+    private void Execute(XmlReader? input, Func<NamePool, XsltOutputSettings, IResultReceiver> createSink, CancellationToken cancellationToken)
     {
         if (input is null && InitialTemplate is null)
         {
             throw new InvalidOperationException("Supply an input document or set InitialTemplate before transforming");
         }
 
+        Warnings = Array.Empty<Diagnostic>();
         NamePool pool = new NamePool();
         XdmNode? document = input is null ? null : XsltInput.Load(input, pool, _compiled.Declarations.Whitespace);
-        IResultReceiver sink = createSink(pool);
+        DeferredPrincipalReceiver sink = new DeferredPrincipalReceiver(settings => createSink(pool, settings), _compiled.PrincipalOutput);
         try
         {
-            XsltRunner.Transform(
+            Warnings = XsltRunner.Transform(
                 _compiled,
                 document,
                 sink,
@@ -162,12 +166,29 @@ public sealed class XsltTransformer
                 cancellationToken,
                 MaxRecursionDepth,
                 InitialMode,
-                InitialTemplate);
+                InitialTemplate,
+                CreateHooks(sink));
         }
         finally
         {
-            (sink as IDisposable)?.Dispose();
+            sink.Dispose();
         }
+    }
+
+    private XsltRunHooks CreateHooks(DeferredPrincipalReceiver principal)
+    {
+        Action<XsltMessage>? listener = MessageListener;
+        IResultDocumentHandler? handler = ResultDocumentHandler;
+        return new XsltRunHooks
+        {
+            BaseOutputUri = BaseOutputUri,
+            ChangePrincipalSettings = principal.TryChangeSettings,
+            MessageSink = listener is null
+                ? null
+                : (text, content, terminate, location) => listener(new XsltMessage(text, content, terminate, location)),
+            OpenResultDocument = handler is null ? null : handler.Open,
+            CloseResultDocument = handler is null ? null : handler.Close,
+        };
     }
 
     private static void Require(object? value, string name)

@@ -106,7 +106,7 @@ internal sealed class NamespaceInstruction : XsltInstruction
 
         // The value is the string value of the content, so an attribute node in it contributes its value (XSLT 2.0 §5.7.2).
         StringCollectingReceiver collector = new StringCollectingReceiver(collectAttributeValues: true);
-        Body.Execute(context, collector, run);
+        Body.ExecuteTemporary(context, collector, run);
         return collector.Result;
     }
 }

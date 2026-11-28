@@ -41,7 +41,8 @@ internal static class XsltRunner
         CancellationToken cancellationToken = default,
         int maxRecursionDepth = XsltRunState.DefaultMaxRecursionDepth,
         QName? initialMode = null,
-        QName? initialTemplate = null)
+        QName? initialTemplate = null,
+        XsltRunHooks? hooks = null)
 #pragma warning restore CA1068
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
@@ -71,6 +72,7 @@ internal static class XsltRunner
         XsltRunState run = new XsltRunState(compiled, xpathRun, effectivePool, maxRecursionDepth)
         {
             Resolver = resolver,
+            Hooks = hooks ?? new XsltRunHooks(),
         };
         // Expose XsltRunState to XPath built-ins (fn:document, fn:key, user functions).
         xpathRun.Tag = run;
@@ -136,6 +138,7 @@ internal static class XsltRunner
         GlobalVariableEvaluator.EvaluateAll(compiled, rootCtx, run);
 
         SequenceNormalizer normalizer = new SequenceNormalizer(receiver, effectivePool);
+        run.PrincipalReceiver = normalizer;
         normalizer.StartDocument();
         try
         {
@@ -167,6 +170,22 @@ internal static class XsltRunner
             normalizer.EndDocument();
         }
 
-        return normalizer.Diagnostics;
+        // XSLT 2.0 §19.1: an xsl:result-document without an href already wrote the principal result tree, so content outside it is a second tree for that URI.
+        if (run.ResultDocumentUris.Contains(string.Empty) && normalizer.ContentCount != run.PrincipalContentAfterResultDocument)
+        {
+            throw new XsltDynamicException(
+                XsltErrors.XTDE1490,
+                "The principal result tree is written both by xsl:result-document and by content outside it",
+                SourceSpan.None);
+        }
+
+        if (run.Warnings.Count == 0)
+        {
+            return normalizer.Diagnostics;
+        }
+
+        List<Diagnostic> all = new List<Diagnostic>(normalizer.Diagnostics);
+        all.AddRange(run.Warnings);
+        return all;
     }
 }

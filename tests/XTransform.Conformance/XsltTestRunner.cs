@@ -138,11 +138,12 @@ internal static class XsltTestRunner
 
         // ── Run ──────────────────────────────────────────────────────────────
         string? output = null;
+        XsltRunCapture capture = new XsltRunCapture();
         if (exe is not null)
         {
             try
             {
-                output = Execute(exe, tc, env, allParams);
+                output = Execute(exe, tc, env, allParams, capture);
             }
             catch (SkipException sk)
             {
@@ -162,7 +163,7 @@ internal static class XsltTestRunner
         _ = isErrorStage;
 
         // ── Compare ──────────────────────────────────────────────────────────
-        XsltActual actual = new XsltActual(output, errorCodes, errorDetail, set.Directory);
+        XsltActual actual = new XsltActual(output, errorCodes, errorDetail, set.Directory) { Capture = capture };
 
         // XTRANSFORM_XSLT_DUMP=<dir> writes each case's serialized output for inspection.
         string? dumpDir = Environment.GetEnvironmentVariable("XTRANSFORM_XSLT_DUMP");
@@ -208,9 +209,12 @@ internal static class XsltTestRunner
         }
     }
 
-    private static string Execute(XsltExecutable exe, XsltTestCase tc, XsltTestEnvironment? env, List<XsltTestParam> parameters)
+    private static string Execute(XsltExecutable exe, XsltTestCase tc, XsltTestEnvironment? env, List<XsltTestParam> parameters, XsltRunCapture capture)
     {
         XsltTransformer transformer = exe.CreateTransformer();
+        transformer.BaseOutputUri = XsltRunCapture.BaseOutputUri;
+        transformer.MessageListener = capture.Messages.Add;
+        transformer.ResultDocumentHandler = capture;
 
         if (tc.InitialTemplate is not null)
         {
@@ -384,6 +388,12 @@ internal sealed class XsltActual
     public IReadOnlyList<string> ErrorCodes { get; }
     public string? ErrorDetail { get; }
     public string SetDirectory { get; }
+
+    /// <summary>The messages and secondary result documents the run produced.</summary>
+    public XsltRunCapture? Capture { get; init; }
+
+    /// <summary>The base URI of the output when it is a secondary result document.</summary>
+    public string? BaseUri { get; init; }
 }
 
 /// <summary>
@@ -446,8 +456,54 @@ internal static class XsltResultComparer
             }
 
             case "assert-message":
+            {
+                // Satisfied when at least one message satisfies every assertion inside it.
+                XsltRunCapture? capture = actual.Capture;
+                if (capture is null || capture.Messages.Count == 0)
+                {
+                    return (false, "expected a message but xsl:message produced none");
+                }
+
+                List<string> whys = new List<string>();
+                foreach (XsltMessage message in capture.Messages)
+                {
+                    XsltActual asMessage = new XsltActual(XsltRunCapture.Serialize(message), Array.Empty<string>(), null, actual.SetDirectory);
+                    foreach (XElement inner in assertion.Elements())
+                    {
+                        (bool ok, string? why) = Check(inner, asMessage);
+                        if (ok)
+                        {
+                            return (true, null);
+                        }
+
+                        whys.Add(why ?? inner.Name.LocalName);
+                    }
+                }
+
+                return (false, "no message matched: " + string.Join(" | ", whys));
+            }
+
             case "assert-result-document":
-                return (false, $"unsupported: {assertion.Name.LocalName} (xsl:message / xsl:result-document arrive in phase 4)");
+            {
+                string uri = (string?)assertion.Attribute("uri") ?? string.Empty;
+                string? text = actual.Capture?.DocumentText(uri);
+                if (text is null)
+                {
+                    return (false, $"no result document was written to '{uri}'");
+                }
+
+                XsltActual asDocument = new XsltActual(text, Array.Empty<string>(), null, actual.SetDirectory) { BaseUri = new Uri(XsltRunCapture.BaseOutputUri, uri).AbsoluteUri };
+                foreach (XElement inner in assertion.Elements())
+                {
+                    (bool ok, string? why) = Check(inner, asDocument);
+                    if (!ok)
+                    {
+                        return (false, $"result document '{uri}': {why}");
+                    }
+                }
+
+                return (true, null);
+            }
         }
 
         if (actual.Output is null)
@@ -470,6 +526,8 @@ internal static class XsltResultComparer
                 return SerializationMatches(assertion, actual);
 
             case "assert-serialization":
+                return AssertSerialization(assertion, actual);
+
             case "assert-serialization-error":
                 return (false, $"unsupported: {assertion.Name.LocalName}");
 
@@ -586,6 +644,27 @@ internal static class XsltResultComparer
         return true;
     }
 
+    // ── assert-serialization ─────────────────────────────────────────────────
+
+    // The serialized result equals the expected text, or, when both are XML, is the same document.
+    private static (bool, string?) AssertSerialization(XElement assertion, XsltActual actual)
+    {
+        string? file = (string?)assertion.Attribute("file");
+        string expected = file is not null
+            ? File.ReadAllText(Path.GetFullPath(Path.Combine(actual.SetDirectory, file)))
+            : assertion.Value;
+        if (string.Equals(expected.Trim(), actual.Output!.Trim(), StringComparison.Ordinal))
+        {
+            return (true, null);
+        }
+
+        XElement? e = ParseFragment(expected);
+        XElement? a = ParseFragment(actual.Output!);
+        return e is not null && a is not null && Canonical(e, a)
+            ? (true, null)
+            : (false, $"serialization differs. Expected: {Trunc(expected)} Actual: {Trunc(actual.Output!)}");
+    }
+
     // ── assert-string-value ──────────────────────────────────────────────────
 
     private static (bool, string?) AssertStringValue(XElement assertion, XsltActual actual)
@@ -627,7 +706,7 @@ internal static class XsltResultComparer
             // XML 1.1 output is read as 1.0 with the character checks off.
             string outputText = Regex.Replace(actual.Output!, @"^(\s*<\?xml\s+version\s*=\s*[""'])1\.1", "${1}1.0");
             using StringReader sr = new StringReader(outputText);
-            using XmlReader reader = XmlReader.Create(sr, settings);
+            using XmlReader reader = XmlReader.Create(sr, settings, actual.BaseUri);
             doc = XTransform.Xslt.XsltInput.Load(reader, pool);
         }
         catch (Exception ex)
