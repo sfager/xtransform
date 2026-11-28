@@ -39,4 +39,10 @@ internal sealed class XmlEmitterOptions
     /// none for UTF-8. Only honoured when writing to a stream (<see cref="XmlEmitter.Create"/>).
     /// </summary>
     public bool? ByteOrderMark { get; init; }
+
+    /// <summary><c>method="xhtml"</c>: an element in the XHTML namespace that is not an empty element is written with an end tag even when it has no content.</summary>
+    public bool Xhtml { get; init; }
+
+    /// <summary>HTML 5 (<c>html-version</c>): the list of empty elements grows, and <c>&lt;!DOCTYPE html&gt;</c> is written when there is no <c>doctype-system</c>.</summary>
+    public bool Html5 { get; init; }
 }

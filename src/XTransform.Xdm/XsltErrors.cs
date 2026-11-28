@@ -25,6 +25,18 @@ public static class XsltErrors
     /// <summary>Serialization error: the requested output encoding is not supported. (Serialization 1.0 §3)</summary>
     public static readonly QName SESU0007 = new QName("err", XPathErrors.Namespace, "SESU0007");
 
+    /// <summary>Serialization error: the html method was asked to serialize a character in the range #x7F-#x9F. (Serialization 2.0 §7.1)</summary>
+    public static readonly QName SERE0014 = new QName("err", XPathErrors.Namespace, "SERE0014");
+
+    /// <summary>Serialization error: a processing instruction contains <c>&gt;</c> and the html method cannot represent it. (Serialization 2.0 §7.1)</summary>
+    public static readonly QName SERE0015 = new QName("err", XPathErrors.Namespace, "SERE0015");
+
+    /// <summary>Serialization error: the requested normalization form is not supported. (Serialization 2.0 §4)</summary>
+    public static readonly QName SESU0011 = new QName("err", XPathErrors.Namespace, "SESU0011");
+
+    /// <summary>Serialization error: the requested version of the output method is not supported. (Serialization 2.0 §7)</summary>
+    public static readonly QName SESU0013 = new QName("err", XPathErrors.Namespace, "SESU0013");
+
     /// <summary>It is a static error if the value of the version attribute on xsl:stylesheet is not a valid xs:decimal. (XSLT 2.0 §3.6)</summary>
     public static readonly QName XTSE0110 = new QName("err", XPathErrors.Namespace, "XTSE0110");
 

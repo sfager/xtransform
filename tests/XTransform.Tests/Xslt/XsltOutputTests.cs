@@ -177,9 +177,9 @@ internal sealed class XsltOutputTests
     }
 
     [Test]
-    public void MethodHtml_IsNotSupportedYet()
+    public void ExtensionMethod_IsNotSupported()
     {
-        string xsl = Wrap("<xsl:output method='html'/><xsl:template match='/'/>");
+        string xsl = Wrap("<xsl:output xmlns:my='urn:my' method='my:custom'/><xsl:template match='/'/>");
 
         Assert.That(() => Run(xsl, "<doc/>"), Throws.InstanceOf<NotSupportedException>());
     }

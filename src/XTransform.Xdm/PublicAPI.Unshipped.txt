@@ -453,3 +453,7 @@ static readonly XTransform.Xdm.XsltErrors.XTDE0440 -> XTransform.Xdm.QName
 static readonly XTransform.Xdm.XsltErrors.XTDE1370 -> XTransform.Xdm.QName
 static readonly XTransform.Xdm.XsltErrors.XTDE1380 -> XTransform.Xdm.QName
 static readonly XTransform.Xdm.XsltErrors.XTTE0945 -> XTransform.Xdm.QName
+static readonly XTransform.Xdm.XsltErrors.SERE0014 -> XTransform.Xdm.QName
+static readonly XTransform.Xdm.XsltErrors.SERE0015 -> XTransform.Xdm.QName
+static readonly XTransform.Xdm.XsltErrors.SESU0011 -> XTransform.Xdm.QName
+static readonly XTransform.Xdm.XsltErrors.SESU0013 -> XTransform.Xdm.QName

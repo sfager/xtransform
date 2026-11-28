@@ -456,7 +456,7 @@ warnings) through a public `Warnings` list on `XsltTransformer`.
 
 ## P4-17 `html` and `xhtml` output methods
 
-- [ ] Done
+- [x] Done
 
 **Scope.** Serialization 2.0 §7 and §6: HTML 4.01 and HTML5 (`version`, `html-version`) element
 and attribute rules — empty elements, boolean attributes, raw text in `script` / `style`,
@@ -466,6 +466,8 @@ self-closing forms. Today `OutputEmitterFactory` throws `NotSupportedException` 
 
 **Acceptance.** All 88 previously skipped tests run; ≥ 85% pass. Golden-file tests for the
 element tables.
+
+**Result (branch `p4-17-html-output`).** Of the 117 tests that skipped for want of the `html` and `xhtml` methods (the task list said 88; 117 is the count in the P4-16 run), **108 pass (92%)**, 6 fail and 3 still skip for another reason. The six are `character-map-009` and `-013`, `output-0301` and `-0302` (character maps, P4-18), and `doe-0176` and `doe-0401` (`disable-output-escaping`, P4-18). Core shard (eight groups of sets): **5,490 of 6,010** in scope pass, up from 5,379 (111 more); no test that passed before fails now. Thirteen tests that were skipped before now run and fail (the six above, and `output-0182` to `-0189` and `-0192`, which assert `SEPM*` / `SESU0011` serialization errors that the `xml` method does not raise yet: P4-18). **Engine:** `HtmlEmitter` (`method="html"`: no XML declaration or namespace declarations, empty elements without an end tag, minimized boolean attributes, unescaped `script` and `style`, PIs ending in `>`, `DOCTYPE` from `doctype-public` / `doctype-system`, `indent` around block elements); the `xhtml` method is `XmlEmitter` with end tags for XHTML elements that are not empty elements, `&#34;` in attribute values, `#x7F`-`#x9F` as references and the HTML 5 `DOCTYPE`; `HtmlOutputFilter` in front of both adds the `meta http-equiv="Content-Type"` element (replacing an existing one; `include-content-type`, `media-type`), escapes URI attributes (`escape-uri-attributes`, after normalization form C) and applies `normalization-form` (`NFC`, `NFD`, `NFKC`, `NFKD`, `none`). With no `method`, a result whose root is `html` in no namespace is serialized as HTML (`DeferredPrincipalReceiver` looks at the first element). Errors: `SERE0014`, `SERE0015`, `SESU0011`, `SESU0013` (new constants in `XsltErrors`). `xsl:result-document` takes `html-version`, `include-content-type`, `escape-uri-attributes`, `media-type` and `normalization-form` too, and an unprefixed name in `cdata-section-elements` is in the default namespace. Also fixed for the `xml` method: a CDATA section ends around a character the output encoding cannot represent. **Harness:** `assert-serialization-error` is checked like `error`; UTF-16 output is read from its byte-order mark; a test that does not ask for serialization compares the result tree (the principal result is written as XML for it). **Left over:** the XSLT 3.0 default of `xhtml` for an `html` element in the XHTML namespace (`output-0130`, `result-document-0209`, `-0210`), named HTML entities, `suppress-indentation` and the 3.0-only `html-version` attribute in a 2.0 stylesheet (`output-0724` to `-0726`). Implementation-defined choices are in `implementation-defined.md`. `eng/check-xslt-baseline.sh` was not run, because the run is split into groups; `xslt-baseline.json` (core floor 5,379 → 5,490 passed of 6,010) and `known-failures/xslt-g3.txt` are updated, and the `unicode-90` figures were not re-measured.
 
 ## P4-18 Serialization parameters and `xsl:character-map`
 

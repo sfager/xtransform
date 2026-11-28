@@ -399,7 +399,8 @@ internal static class InstructionCompiler
     private static readonly string[] s_resultDocumentSerialization =
     {
         "method", "encoding", "version", "indent", "omit-xml-declaration", "standalone",
-        "doctype-public", "doctype-system", "byte-order-mark", "cdata-section-elements",
+        "doctype-public", "doctype-system", "byte-order-mark", "cdata-section-elements", "html-version", "include-content-type",
+        "escape-uri-attributes", "media-type", "normalization-form",
     };
 
     private static XsltInstruction? CompileResultDocument(StylesheetElement element, XsltCompileScope scope, DiagnosticBag bag)

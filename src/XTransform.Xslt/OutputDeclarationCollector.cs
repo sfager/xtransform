@@ -135,7 +135,7 @@ internal static class OutputDeclarationCollector
 
             foreach (string token in list.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
             {
-                if (LexicalQNameParser.TryResolve(token, decl.Element.InScopeNamespaces, out QName name, out string? why))
+                if (LexicalQNameParser.TryResolveElementName(token, decl.Element.InScopeNamespaces, out QName name, out string? why))
                 {
                     cdata.Add(name);
                 }
@@ -149,6 +149,7 @@ internal static class OutputDeclarationCollector
         return new XsltOutputSettings
         {
             Method = ParseMethod(effective, source, bag),
+            MethodDefaulted = !effective.ContainsKey("method"),
             Encoding = effective.TryGetValue("encoding", out string? enc) ? enc : "utf-8",
             Version = effective.TryGetValue("version", out string? outputVersion) && outputVersion.Trim() == "1.1" ? "1.1" : "1.0",
             Indent = ParseBool(effective, source, "indent", bag) ?? false,
@@ -158,6 +159,12 @@ internal static class OutputDeclarationCollector
             DoctypeSystem = effective.TryGetValue("doctype-system", out string? sys) ? sys : null,
             CdataSectionElements = cdata,
             ByteOrderMark = ParseBool(effective, source, "byte-order-mark", bag),
+            HtmlVersion = effective.TryGetValue("html-version", out string? htmlVersion) ? htmlVersion : null,
+            RawVersion = effective.TryGetValue("version", out string? rawVersion) ? rawVersion : null,
+            IncludeContentType = ParseBool(effective, source, "include-content-type", bag),
+            EscapeUriAttributes = ParseBool(effective, source, "escape-uri-attributes", bag),
+            MediaType = effective.TryGetValue("media-type", out string? mediaType) ? mediaType : null,
+            NormalizationForm = effective.TryGetValue("normalization-form", out string? normalization) ? normalization : null,
         };
     }
 

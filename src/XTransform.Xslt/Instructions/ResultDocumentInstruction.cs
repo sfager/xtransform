@@ -198,6 +198,12 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
         string? doctypeSystem = settings.DoctypeSystem;
         bool? byteOrderMark = settings.ByteOrderMark;
         IReadOnlyList<QName> cdata = settings.CdataSectionElements;
+        string? htmlVersion = settings.HtmlVersion;
+        string? rawVersion = settings.RawVersion;
+        bool? includeContentType = settings.IncludeContentType;
+        bool? escapeUriAttributes = settings.EscapeUriAttributes;
+        string? mediaType = settings.MediaType;
+        string? normalizationForm = settings.NormalizationForm;
         foreach (KeyValuePair<string, CompiledAvt> attribute in Serialization)
         {
             string value = attribute.Value.Stringify(context, run).Trim();
@@ -211,6 +217,22 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
                     break;
                 case "version":
                     version = value == "1.1" ? "1.1" : "1.0";
+                    rawVersion = value;
+                    break;
+                case "html-version":
+                    htmlVersion = value;
+                    break;
+                case "include-content-type":
+                    includeContentType = YesNo(attribute.Key, value);
+                    break;
+                case "escape-uri-attributes":
+                    escapeUriAttributes = YesNo(attribute.Key, value);
+                    break;
+                case "media-type":
+                    mediaType = value;
+                    break;
+                case "normalization-form":
+                    normalizationForm = value;
                     break;
                 case "indent":
                     indent = YesNo(attribute.Key, value);
@@ -235,7 +257,7 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
                     List<QName> names = new List<QName>(cdata);
                     foreach (string token in value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
                     {
-                        if (!LexicalQNameParser.TryResolve(token, _namespaces, out QName name, out string? why))
+                        if (!LexicalQNameParser.TryResolveElementName(token, _namespaces, out QName name, out string? why))
                         {
                             throw new XsltDynamicException(
                                 XsltErrors.XTDE0030,
@@ -263,6 +285,13 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
             DoctypeSystem = doctypeSystem,
             CdataSectionElements = cdata,
             ByteOrderMark = byteOrderMark,
+            MethodDefaulted = settings.MethodDefaulted && !Serialization.ContainsKey("method"),
+            HtmlVersion = htmlVersion,
+            RawVersion = rawVersion,
+            IncludeContentType = includeContentType,
+            EscapeUriAttributes = escapeUriAttributes,
+            MediaType = mediaType,
+            NormalizationForm = normalizationForm,
         };
     }
 
