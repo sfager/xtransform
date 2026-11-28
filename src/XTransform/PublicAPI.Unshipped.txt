@@ -41,6 +41,7 @@ XTransform.XsltTransformer.InputBaseUri.get -> System.Uri?
 XTransform.XsltTransformer.InputBaseUri.set -> void
 XTransform.XsltTransformer.InitialTemplate.get -> XTransform.Xdm.QName?
 XTransform.XsltTransformer.InitialTemplate.set -> void
+XTransform.XsltTransformer.Warnings.get -> System.Collections.Generic.IReadOnlyList<XTransform.Xdm.Diagnostic!>!
 XTransform.XsltTransformer.MaxRecursionDepth.get -> int
 XTransform.XsltTransformer.MaxRecursionDepth.set -> void
 XTransform.XsltTransformer.MessageListener.get -> System.Action<XTransform.XsltMessage!>?

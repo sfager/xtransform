@@ -62,7 +62,7 @@ internal sealed class ProcessingInstructionInstruction : XsltInstruction
         else if (Body is not null)
         {
             PiCollector collector = new PiCollector();
-            Body.Execute(context, collector, run);
+            Body.ExecuteTemporary(context, collector, run);
             data = collector.Result;
         }
         else

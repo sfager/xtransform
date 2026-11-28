@@ -150,7 +150,7 @@ internal sealed class AttributeInstruction : XsltInstruction
         }
 
         StringCollectingReceiver collector = new StringCollectingReceiver { AtomicSeparator = separator };
-        Body.Execute(context, collector, run);
+        Body.ExecuteTemporary(context, collector, run);
         return collector.Result;
     }
 }

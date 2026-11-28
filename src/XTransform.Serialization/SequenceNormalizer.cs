@@ -31,6 +31,9 @@ internal sealed class SequenceNormalizer : IResultReceiver, IBaseUriReceiver
     private readonly Stack<bool> _elementInNoNamespace = new Stack<bool>();
     private bool _lastWasAtomic;
 
+    /// <summary>How many nodes, text runs and items have been written through this normalizer so far; zero for an empty result tree.</summary>
+    internal int ContentCount { get; private set; }
+
     /// <summary>
     /// Initializes the normalizer. <paramref name="namePool"/> is only needed to route
     /// attribute / namespace node <em>items</em> (appended via <see cref="Append"/>) through
@@ -315,6 +318,7 @@ internal sealed class SequenceNormalizer : IResultReceiver, IBaseUriReceiver
 
     private void MarkCurrentHasContent()
     {
+        ContentCount++;
         if (_hasContent.Count > 0 && !_hasContent.Peek())
         {
             FlushPendingAttributes();

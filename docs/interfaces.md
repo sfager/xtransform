@@ -661,9 +661,10 @@ public sealed class XsltTransformer
     /// <summary>Base URI of the source document when it is given as a stream (which has none); also its document URI.</summary>
     public Uri? InputBaseUri { get; set; }
     public QName? InitialTemplate { get; set; }
-    public Uri? BaseOutputUri { get; set; }
+    public Uri? BaseOutputUri { get; set; }                         // base for xsl:result-document href; current directory when null
     public Action<XsltMessage>? MessageListener { get; set; }
-    public IResultDocumentHandler? ResultDocumentHandler { get; set; }
+    public IResultDocumentHandler? ResultDocumentHandler { get; set; }   // null: result documents are discarded with a warning
+    public IReadOnlyList<Diagnostic> Warnings { get; }              // non-fatal diagnostics of the last run
     public int MaxRecursionDepth { get; set; }                      // default 10_000
 
     public void Transform(Stream input, Stream output);

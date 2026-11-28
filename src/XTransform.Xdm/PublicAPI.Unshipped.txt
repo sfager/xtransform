@@ -142,6 +142,9 @@ static readonly XTransform.Xdm.XsltErrors.XTSE1290 -> XTransform.Xdm.QName
 static readonly XTransform.Xdm.XsltErrors.XTDE1390 -> XTransform.Xdm.QName
 static readonly XTransform.Xdm.XsltErrors.XTDE1400 -> XTransform.Xdm.QName
 static readonly XTransform.Xdm.XsltErrors.XTDE1425 -> XTransform.Xdm.QName
+static readonly XTransform.Xdm.XsltErrors.XTDE1460 -> XTransform.Xdm.QName
+static readonly XTransform.Xdm.XsltErrors.XTDE1480 -> XTransform.Xdm.QName
+static readonly XTransform.Xdm.XsltErrors.XTDE1490 -> XTransform.Xdm.QName
 static readonly XTransform.Xdm.XsltErrors.XTDE1440 -> XTransform.Xdm.QName
 static readonly XTransform.Xdm.XsltErrors.FOUT1170 -> XTransform.Xdm.QName
 static readonly XTransform.Xdm.XsltErrors.XTDE1270 -> XTransform.Xdm.QName

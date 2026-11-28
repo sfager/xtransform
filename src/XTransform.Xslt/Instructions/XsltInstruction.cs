@@ -21,4 +21,18 @@ internal abstract class XsltInstruction
 
     /// <summary>Runs the instruction.</summary>
     public abstract void Execute(DynamicContext context, IResultReceiver receiver, XsltRunState run);
+
+    /// <summary>Runs the instruction as the content of a temporary tree or string, where xsl:result-document is not allowed (XTDE1480).</summary>
+    public void ExecuteTemporary(DynamicContext context, IResultReceiver receiver, XsltRunState run)
+    {
+        run.TemporaryOutputDepth++;
+        try
+        {
+            Execute(context, receiver, run);
+        }
+        finally
+        {
+            run.TemporaryOutputDepth--;
+        }
+    }
 }

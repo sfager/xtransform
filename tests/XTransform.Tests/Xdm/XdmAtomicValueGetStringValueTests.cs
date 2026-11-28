@@ -124,13 +124,13 @@ public sealed class XdmAtomicValueGetStringValueTests
     }
 
     [Test]
-    public void Double_NegativeZero_GetStringValue_ReturnsZero()
+    public void Double_NegativeZero_GetStringValue_ReturnsMinusZero()
     {
         // Arrange — negative zero
         var v = XdmAtomicValue.Double(-0.0);
 
-        // Act / Assert — per F&O, -0 → "0"
-        Assert.That(v.GetStringValue(), Is.EqualTo("0"));
+        // Act / Assert — F&O §17.1.2: negative zero is "-0"
+        Assert.That(v.GetStringValue(), Is.EqualTo("-0"));
     }
 
     [Test]

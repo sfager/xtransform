@@ -75,7 +75,7 @@ internal sealed class UserFunctionBody
 
             // XSLT 2.0 §10.3: the focus is undefined within a function body.
             SequenceResultReceiver collector = new SequenceResultReceiver(run.NamePool);
-            Body.Execute(context.WithoutFocus(), collector, run);
+            Body.ExecuteTemporary(context.WithoutFocus(), collector, run);
             XdmSequence result = collector.ToSequence();
 
             // The result is converted to the as type of the function (XTTE0780).

@@ -1238,8 +1238,8 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
         if (double.IsPositiveInfinity(d)) { return "INF"; }
         if (double.IsNegativeInfinity(d)) { return "-INF"; }
 
-        // Both +0 and -0 → "0"
-        if (d == 0.0) { return "0"; }
+        // F&O §17.1.2: positive zero is "0", negative zero is "-0"
+        if (d == 0.0) { return 1.0 / d < 0 ? "-0" : "0"; }
 
         double abs = Math.Abs(d);
 
@@ -1273,7 +1273,7 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
         if (float.IsPositiveInfinity(f)) { return "INF"; }
         if (float.IsNegativeInfinity(f)) { return "-INF"; }
 
-        if (f == 0.0f) { return "0"; }
+        if (f == 0.0f) { return 1.0f / f < 0 ? "-0" : "0"; }
 
         float abs = Math.Abs(f);
 

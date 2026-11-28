@@ -368,11 +368,65 @@ internal static class InstructionCompiler
             "for-each-group" => CompileForEachGroup(element, scope, bag),
             "next-match" => CompileNextRule(element, scope, bag, importsOnly: false),
             "apply-imports" => CompileNextRule(element, scope, bag, importsOnly: true),
-            // Deferred to later tasks:
-            "message" or "result-document" or
+            "message" => CompileMessage(element, scope, bag),
+            "result-document" => CompileResultDocument(element, scope, bag),
             "fallback" => null,
             _ => null,
         };
+    }
+
+    // ── xsl:message (XSLT 2.0 §17) and xsl:result-document (§19.1) ───────────────
+
+    private static XsltInstruction? CompileMessage(StylesheetElement element, XsltCompileScope scope, DiagnosticBag bag)
+    {
+        BoundExpression? select = null;
+        string? selectAttr = GetAttribute(element, "select");
+        if (selectAttr is not null && !TryCompileXPath(selectAttr, element, scope, bag, out select))
+        {
+            return null;
+        }
+
+        CompiledAvt? terminate = CompileOptionalAvt(element, "terminate", scope, bag, out bool ok);
+        if (!ok)
+        {
+            return null;
+        }
+
+        XsltInstruction? body = HasNonFallbackContent(element) ? CompileChildren(element, scope, bag) : null;
+        return new MessageInstruction(select, body, terminate, element.InScopeNamespaces.BaseUri, element.Location);
+    }
+
+    private static readonly string[] s_resultDocumentSerialization =
+    {
+        "method", "encoding", "version", "indent", "omit-xml-declaration", "standalone",
+        "doctype-public", "doctype-system", "byte-order-mark", "cdata-section-elements",
+    };
+
+    private static XsltInstruction? CompileResultDocument(StylesheetElement element, XsltCompileScope scope, DiagnosticBag bag)
+    {
+        CompiledAvt? href = CompileOptionalAvt(element, "href", scope, bag, out bool hrefOk);
+        CompiledAvt? format = CompileOptionalAvt(element, "format", scope, bag, out bool formatOk);
+        if (!hrefOk || !formatOk)
+        {
+            return null;
+        }
+
+        Dictionary<string, CompiledAvt> serialization = new Dictionary<string, CompiledAvt>(StringComparer.Ordinal);
+        foreach (string name in s_resultDocumentSerialization)
+        {
+            CompiledAvt? avt = CompileOptionalAvt(element, name, scope, bag, out bool ok);
+            if (!ok)
+            {
+                return null;
+            }
+
+            if (avt is not null)
+            {
+                serialization[name] = avt;
+            }
+        }
+
+        return new ResultDocumentInstruction(href, format, serialization, CompileChildren(element, scope, bag), element.InScopeNamespaces, element.Location);
     }
 
     /// <summary>
