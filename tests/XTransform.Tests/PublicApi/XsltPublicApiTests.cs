@@ -251,9 +251,9 @@ internal sealed class XsltPublicApiTests
     [Test]
     public void Compile_TreatWarningsAsErrors_PromotesWarnings()
     {
-        // Arrange — disable-output-escaping produces a compile warning.
+        // Arrange — strip-space and preserve-space for the same name produce a compile warning (XTRE0270).
         string xsl = Wrap(
-            "<xsl:template match='/'><xsl:text disable-output-escaping='yes'>x</xsl:text></xsl:template>");
+            "<xsl:strip-space elements='a'/><xsl:preserve-space elements='a'/><xsl:template match='/'/>");
         XsltCompiler lenient = new XsltCompiler();
         XsltCompiler strict = new XsltCompiler(new XsltCompilerOptions { TreatWarningsAsErrors = true });
 

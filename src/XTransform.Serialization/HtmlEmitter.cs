@@ -31,6 +31,9 @@ internal sealed class HtmlEmitterOptions
 
     /// <summary>HTML 5: the void-element list grows, and XHTML-namespace elements are written as HTML elements.</summary>
     public bool Html5 { get; init; }
+
+    /// <summary>Text between raw-span markers (<see cref="RawSpan"/>) is written as it is, without escaping.</summary>
+    public bool RawSpans { get; init; }
 }
 
 /// <summary>
@@ -76,7 +79,7 @@ internal sealed class HtmlEmitter : IResultReceiver, IDisposable
         }
 #pragma warning restore CA1510
 
-        _text = text;
+        _text = options.RawSpans ? new RawSpanWriter(text, ownsWriter) : text;
         _ownsText = ownsWriter;
         _pool = pool;
         _options = options;

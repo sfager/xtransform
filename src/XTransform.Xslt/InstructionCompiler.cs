@@ -400,7 +400,7 @@ internal static class InstructionCompiler
     {
         "method", "encoding", "version", "indent", "omit-xml-declaration", "standalone",
         "doctype-public", "doctype-system", "byte-order-mark", "cdata-section-elements", "html-version", "include-content-type",
-        "escape-uri-attributes", "media-type", "normalization-form",
+        "escape-uri-attributes", "media-type", "normalization-form", "use-character-maps", "undeclare-prefixes",
     };
 
     private static XsltInstruction? CompileResultDocument(StylesheetElement element, XsltCompileScope scope, DiagnosticBag bag)
@@ -1011,7 +1011,7 @@ internal static class InstructionCompiler
             VariableValueBody? body = element.Children.Count > 0
                 ? new VariableValueBody(CompileChildren(element, scope, bag), buildsDocument: false)
                 : null;
-            return new ValueOfInstruction(null, separator, element.Location, body);
+            return new ValueOfInstruction(null, separator, element.Location, body) { DisableOutputEscaping = ValueOfDisablesEscaping(element) };
         }
 
         if (!TryCompileXPath(selectAttr, element, scope, bag, out BoundExpression? select))
@@ -1019,25 +1019,22 @@ internal static class InstructionCompiler
             return null;
         }
 
-        return new ValueOfInstruction(select!, separator, element.Location);
+        return new ValueOfInstruction(select!, separator, element.Location) { DisableOutputEscaping = ValueOfDisablesEscaping(element) };
+    }
+
+    private static bool ValueOfDisablesEscaping(StylesheetElement element)
+    {
+        return string.Equals(GetAttribute(element, "disable-output-escaping")?.Trim(), "yes", StringComparison.Ordinal);
     }
 
     private static XsltInstruction? CompileText(StylesheetElement element, DiagnosticBag bag)
     {
         string literal = ConcatTextChildren(element);
 
-        // XSLT 2.0 §12.1 — @disable-output-escaping. We don't honour it in v1; warn when it
-        // is set to "yes" so users know their intent is being ignored.
-        string? doe = GetAttribute(element, "disable-output-escaping");
-        if (string.Equals(doe, "yes", StringComparison.Ordinal))
-        {
-            bag.Warning(
-                XsltErrors.XTSE0150,
-                "xsl:text @disable-output-escaping is not honoured by this processor; output will be escaped normally",
-                element.Location);
-        }
+        // XSLT 2.0 §20.2 — the text is written as it is when the result is serialized.
+        bool doe = string.Equals(GetAttribute(element, "disable-output-escaping")?.Trim(), "yes", StringComparison.Ordinal);
 
-        return new TextInstruction(literal, element.Location);
+        return new TextInstruction(literal, element.Location, doe);
     }
 
     private static string ConcatTextChildren(StylesheetElement element)

@@ -303,6 +303,20 @@ internal sealed class XsltHtmlOutputTests
         Assert.That(result, Is.EqualTo(expected));
     }
 
+    [TestCase("2.0", "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" /></head><p></p></html>")]
+    [TestCase("1.0", "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head /><p /></html>")]
+    public void NoMethod_RootElementHtmlInTheXhtmlNamespace_SelectsXhtmlUnlessTheStylesheetIsVersion10(string version, string expected)
+    {
+        // Arrange
+        string literal = "<html xmlns='" + Xhtml + "'><head/><p/></html>";
+
+        // Act
+        string result = Run("omit-xml-declaration='yes'", literal, stylesheetVersion: version);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
     [Test]
     public void Html_ControlCharacterInText_RaisesSere0014()
     {

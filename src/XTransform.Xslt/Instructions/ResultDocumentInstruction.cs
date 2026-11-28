@@ -151,7 +151,17 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
         {
             SequenceNormalizer normalizer = new SequenceNormalizer(sink, run.NamePool);
             normalizer.StartDocument();
-            Body.Execute(context, normalizer, run);
+            bool previous = run.RawOutputInResultDocument;
+            run.RawOutputInResultDocument = true;
+            try
+            {
+                Body.Execute(context, normalizer, run);
+            }
+            finally
+            {
+                run.RawOutputInResultDocument = previous;
+            }
+
             normalizer.EndDocument();
         }
         finally
@@ -204,6 +214,8 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
         bool? escapeUriAttributes = settings.EscapeUriAttributes;
         string? mediaType = settings.MediaType;
         string? normalizationForm = settings.NormalizationForm;
+        bool? undeclarePrefixes = settings.UndeclarePrefixes;
+        IReadOnlyDictionary<int, string>? characterMap = settings.CharacterMap;
         foreach (KeyValuePair<string, CompiledAvt> attribute in Serialization)
         {
             string value = attribute.Value.Stringify(context, run).Trim();
@@ -219,6 +231,9 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
                     version = value == "1.1" ? "1.1" : "1.0";
                     rawVersion = value;
                     break;
+                case "undeclare-prefixes":
+                    undeclarePrefixes = YesNo(attribute.Key, value);
+                    break;
                 case "html-version":
                     htmlVersion = value;
                     break;
@@ -230,6 +245,20 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
                     break;
                 case "media-type":
                     mediaType = value;
+                    break;
+                case "use-character-maps":
+                    // The maps named here are added to those of the output definition, and take priority over them.
+                    Dictionary<int, string> merged = characterMap is null ? new Dictionary<int, string>() : new Dictionary<int, string>(characterMap.Count);
+                    if (characterMap is not null)
+                    {
+                        foreach (KeyValuePair<int, string> entry in characterMap)
+                        {
+                            merged[entry.Key] = entry.Value;
+                        }
+                    }
+
+                    CharacterMapCollector.Merge(value, _namespaces, run.Stylesheet.CharacterMaps, merged);
+                    characterMap = merged;
                     break;
                 case "normalization-form":
                     normalizationForm = value;
@@ -292,6 +321,8 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
             EscapeUriAttributes = escapeUriAttributes,
             MediaType = mediaType,
             NormalizationForm = normalizationForm,
+            CharacterMap = characterMap,
+            UndeclarePrefixes = undeclarePrefixes,
         };
     }
 

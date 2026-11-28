@@ -21,7 +21,8 @@ internal sealed class CompiledStylesheet
         PatternPredicateTable patternPredicates,
         IReadOnlyDictionary<GlobalVariableDecl, VariableValueBody> globalBodies,
         IReadOnlyList<Diagnostic> warnings,
-        IReadOnlyDictionary<QName, XsltOutputSettings>? outputs = null)
+        IReadOnlyDictionary<QName, XsltOutputSettings>? outputs = null,
+        IReadOnlyDictionary<QName, IReadOnlyDictionary<int, string>>? characterMaps = null)
     {
         Assembly = assembly;
         Declarations = declarations;
@@ -32,6 +33,7 @@ internal sealed class CompiledStylesheet
         PatternPredicates = patternPredicates;
         GlobalBodies = globalBodies;
         Warnings = warnings;
+        CharacterMaps = characterMaps ?? new Dictionary<QName, IReadOnlyDictionary<int, string>>();
         Outputs = outputs ?? new Dictionary<QName, XsltOutputSettings>
         {
             [OutputDeclarationCollector.Principal] = XsltOutputSettings.Default,
@@ -43,6 +45,9 @@ internal sealed class CompiledStylesheet
     /// is keyed by an empty <see cref="QName"/> and is always present.
     /// </summary>
     public IReadOnlyDictionary<QName, XsltOutputSettings> Outputs { get; }
+
+    /// <summary>The character maps by name, each as a table from code point to replacement string.</summary>
+    public IReadOnlyDictionary<QName, IReadOnlyDictionary<int, string>> CharacterMaps { get; }
 
     /// <summary>The principal (unnamed) output definition.</summary>
     public XsltOutputSettings PrincipalOutput => Outputs[OutputDeclarationCollector.Principal];

@@ -77,7 +77,8 @@ internal static class StylesheetCompiler
             InstructionCompiler.CompileGlobalBodies(declarations, functions, patterns, bag);
         InstructionCompiler.CompileAttributeSets(declarations, functions, patterns, bag);
         IReadOnlyDictionary<QName, ModeTable> modes = ModeCompiler.Compile(declarations, functions, patterns, bag);
-        IReadOnlyDictionary<QName, XsltOutputSettings> outputs = OutputDeclarationCollector.Collect(assembly, bag);
+        IReadOnlyDictionary<QName, IReadOnlyDictionary<int, string>> characterMaps = CharacterMapCollector.Collect(assembly);
+        IReadOnlyDictionary<QName, XsltOutputSettings> outputs = OutputDeclarationCollector.Collect(assembly, bag, characterMaps);
 
         // Pass 2: compile every template and function body.
         Dictionary<TemplateDecl, CompiledTemplate> compiledTemplates =
@@ -138,7 +139,8 @@ internal static class StylesheetCompiler
             patterns,
             globalBodies,
             warnings,
-            outputs);
+            outputs,
+            characterMaps);
     }
 
     private static IEnumerable<KeyDecl> AllKeys(DeclarationTable declarations)

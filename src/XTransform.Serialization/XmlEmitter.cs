@@ -50,6 +50,7 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
     private readonly List<string> _pendingAttributeValues = new List<string>();
     private int _docDepth;
     private int _elementDepth;
+    private int _topLevelElements;
     private bool _headerWritten;
     private bool _doctypeWritten;
     private bool _finished;
@@ -77,7 +78,7 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
         }
 #pragma warning restore CA1510
 
-        _text = text;
+        _text = options.RawSpans ? new RawSpanWriter(text, ownsWriter) : text;
         _xml11 = options.Version == "1.1";
         _limitedEncoding = ownsWriter ? LimitedEncoding(options.Encoding) : null;
         _ownsText = ownsWriter;
@@ -86,7 +87,7 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
         _cdata = options.CdataSectionElements is { Count: > 0 } set ? new HashSet<QName>(set) : null;
         _recorded = options.Indent ? new List<RecordedEvent>() : null;
 
-        _writer = XmlWriter.Create(text, new XmlWriterSettings
+        _writer = XmlWriter.Create(_text, new XmlWriterSettings
         {
             OmitXmlDeclaration = true,
             ConformanceLevel = ConformanceLevel.Fragment,
@@ -375,6 +376,11 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
         FlushPendingStart();
         EnsureHeader();
         QName q = _pool.GetQName(nameCode);
+        if (_elementDepth == 0)
+        {
+            CheckSingleRoot(++_topLevelElements > 1);
+        }
+
         if (_elementDepth == 0 && !_doctypeWritten)
         {
             WriteDoctypeBeforeRoot(q);
@@ -611,8 +617,25 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
         }
     }
 
+    // Serialization 2.0 §5.1: with standalone or doctype-system, the document node has one element child and no text child (SEPM0004).
+    private void CheckSingleRoot(bool violated)
+    {
+        if (violated && (_options.Standalone is not null || _options.DoctypeSystem is not null))
+        {
+            throw new XsltDynamicException(
+                XsltErrors.SEPM0004,
+                "standalone or doctype-system is specified, and the result is not a document with a single element child",
+                SourceSpan.None);
+        }
+    }
+
     private void CoreText(string text)
     {
+        if (_elementDepth == 0)
+        {
+            CheckSingleRoot(violated: true);
+        }
+
         FlushPendingStart();
         EnsureHeader();
         if (_cdataStack.Count > 0 && _cdataStack.Peek())

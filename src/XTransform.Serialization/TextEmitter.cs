@@ -17,6 +17,9 @@ internal sealed class TextEmitterOptions
 
     /// <summary><c>byte-order-mark</c>; <see langword="null"/> means the encoding's default (see <see cref="EncodingResolver"/>).</summary>
     public bool? ByteOrderMark { get; init; }
+
+    /// <summary>Text between raw-span markers (<see cref="RawSpan"/>) is written as it is.</summary>
+    public bool RawSpans { get; init; }
 }
 
 /// <summary>
@@ -65,7 +68,7 @@ internal sealed class TextEmitter : IResultReceiver, IDisposable
         {
             NewLine = "\n",
         };
-        return new TextEmitter(writer, ownsWriter: true);
+        return new TextEmitter(options.RawSpans ? new RawSpanWriter(writer, true) : writer, ownsWriter: true);
     }
 
     /// <inheritdoc/>
