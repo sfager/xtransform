@@ -185,6 +185,21 @@ internal sealed class XsltConformanceTests
         w.WriteLine($"| Run | {runFails:N0} |");
         w.WriteLine($"| Output comparison | {compareFails:N0} |");
         w.WriteLine();
+        IReadOnlyDictionary<string, int> byCategory = state.KnownFailures.CountByCategory();
+        if (byCategory.Count > 0)
+        {
+            w.WriteLine("## Known failures, by category");
+            w.WriteLine();
+            w.WriteLine("| Category | Tests |");
+            w.WriteLine("| --- | ---: |");
+            foreach (KeyValuePair<string, int> category in byCategory.OrderByDescending(c => c.Value).ThenBy(c => c.Key, StringComparer.Ordinal))
+            {
+                w.WriteLine($"| {category.Key} | {category.Value:N0} |");
+            }
+
+            w.WriteLine();
+        }
+
         if (!s_skipReasons.IsEmpty)
         {
             w.WriteLine("## Skipped by the harness, by reason");

@@ -77,6 +77,13 @@ if [ "$shards_seen" -eq 2 ]; then
     echo "FAIL: combined XSLT pass-rate $rate is below the gate minimum $min_rate" >&2
     fail=1
   fi
+
+  # Gate G4 (90% of everything in scope, unicode-90 included; decisions.md D1) is reported, not enforced: it is the aim, G3 is the floor.
+  g4_rate=$(read_field "$baseline" g4MinimumPassRate)
+  if [ -n "$g4_rate" ]; then
+    needed=$(awk "BEGIN{n=$g4_rate * $total_scope; printf \"%d\", (n == int(n)) ? n : int(n) + 1}")
+    echo "G4 target $g4_rate: $needed passes needed, $total_passed now ($((needed - total_passed)) more)"
+  fi
 fi
 
 if [ "$shards_seen" -eq 0 ]; then

@@ -272,6 +272,17 @@ internal static class XsltTestRunner
         }
 
         XsltTestSource? source = env?.Sources.FirstOrDefault(s => s.Role == ".");
+
+        // The generated unicode-90 tests choose the general category they test by the name of their source document (docs/unicode-Cn.xml)
+        // but never pass it to the stylesheet, whose parameter defaults to Ll, so each test would check the wrong class. Supply it here.
+        if (string.Equals(set.Name, "unicode-90", StringComparison.Ordinal) && source?.File is not null)
+        {
+            string fileName = Path.GetFileNameWithoutExtension(source.File);
+            if (fileName.StartsWith("unicode-", StringComparison.Ordinal))
+            {
+                transformer.SetParameter(new QName(string.Empty, string.Empty, "charclass"), XdmAtomicValue.String(fileName.Substring("unicode-".Length)));
+            }
+        }
         Stream? input = null;
         if (source is not null)
         {

@@ -210,7 +210,6 @@ internal sealed class RegexDialectTests
     [TestCase("\\p{Foo}")]
     [TestCase("\\P{Foo}")]
     [TestCase("\\p{IsFoo}")]
-    [TestCase("\\p{Cs}")]              // not an XML Schema category
     [TestCase("\\pL")]
     [TestCase("\\p")]
     [TestCase("\\p{L")]

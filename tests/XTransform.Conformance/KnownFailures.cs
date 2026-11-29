@@ -54,6 +54,28 @@ internal sealed class KnownFailures
         }
     }
 
+    /// <summary>The number of known failures for each category, the leading <c>[category]</c> of the reason ('uncategorized' without one).</summary>
+    public IReadOnlyDictionary<string, int> CountByCategory()
+    {
+        Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (string reason in _entries.Values)
+        {
+            string category = "uncategorized";
+            if (reason.Length > 1 && reason[0] == '[')
+            {
+                int close = reason.IndexOf(']', StringComparison.Ordinal);
+                if (close > 1)
+                {
+                    category = reason.Substring(1, close - 1);
+                }
+            }
+
+            counts[category] = counts.TryGetValue(category, out int n) ? n + 1 : 1;
+        }
+
+        return counts;
+    }
+
     /// <summary>
     /// Returns <see langword="true"/> when <paramref name="testCaseName"/> is in the
     /// known-failures list, and sets <paramref name="reason"/> to the associated comment.

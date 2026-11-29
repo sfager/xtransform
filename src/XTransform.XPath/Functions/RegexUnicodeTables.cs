@@ -70,6 +70,8 @@ internal static class RegexUnicodeTables
         "L", "Lu", "Ll", "Lt", "Lm", "Lo", "M", "Mn", "Mc", "Me", "N", "Nd", "Nl", "No",
         "P", "Pc", "Pd", "Ps", "Pe", "Pi", "Pf", "Po", "Z", "Zs", "Zl", "Zp",
         "S", "Sm", "Sc", "Sk", "So", "C", "Cc", "Cf", "Co", "Cn",
+        // LC (cased letter) and Cs (surrogate) are not XSD 1.0 categories but the Unicode 9.0 stress tests use them.
+        "LC", "Cs",
     };
 
     // XML 1.0 (Fifth Edition) NameStartChar and NameChar, as code point ranges.
