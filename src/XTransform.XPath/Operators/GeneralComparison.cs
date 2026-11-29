@@ -120,7 +120,7 @@ internal static class GeneralComparison
             $"Cannot compare xs:{CastTable.GetXsLocalName(left.TypeCode)} with xs:{CastTable.GetXsLocalName(right.TypeCode)}.",
             location);
 
-    private static bool EvaluatePair(
+    internal static bool EvaluatePair(
         GeneralComparisonOp op,
         XdmAtomicValue left,
         XdmAtomicValue right,

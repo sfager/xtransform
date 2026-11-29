@@ -66,11 +66,9 @@ internal sealed class ResultDocumentInstruction : XsltInstruction
             Claim(run, string.Empty, "the principal result");
             if (run.PrincipalReceiver is { } principal)
             {
-                // The principal result takes the serialization parameters given here, if nothing has been written to it yet.
-                if (Format is not null || Serialization.Count > 0)
-                {
-                    run.Hooks.ChangePrincipalSettings?.Invoke(settings);
-                }
+                // The principal result takes the serialization parameters given here, if nothing has been written to it yet; an explicit
+                // xsl:result-document also lifts the version 1.0 exception to the xhtml default method (§20.1).
+                run.Hooks.ChangePrincipalSettings?.Invoke(settings);
 
                 // Content already written outside this instruction is a second tree for the same URI.
                 if (principal.ContentCount != run.PrincipalContentAfterResultDocument)

@@ -200,6 +200,7 @@ internal static class StylesheetReader
             FindAttribute(element, string.Empty, "version") ??
             FindAttribute(element, XsltNamespace.Uri, "version");
         string? currentEffective = declaredHere ?? effectiveVersion;
+        element.EffectiveVersion = currentEffective ?? string.Empty;
         if (!string.IsNullOrEmpty(declaredHere))
         {
             element.DeclaredVersion = declaredHere!;

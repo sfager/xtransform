@@ -42,6 +42,9 @@ internal sealed class NumberInstruction : XsltInstruction
         GroupingSize = groupingSize;
     }
 
+    /// <summary>True in backwards-compatible code: a value that is not a number gives NaN instead of an error (XSLT 2.0 §12.1).</summary>
+    public bool BackwardsCompatible { get; init; }
+
     public BoundExpression? Value { get; }
 
     public BoundExpression? Select { get; }
@@ -69,9 +72,15 @@ internal sealed class NumberInstruction : XsltInstruction
     {
         context.CheckCancellation();
 
-        List<long> numbers = Value is not null
+        List<long>? numbers = Value is not null
             ? FromValue(context, run)
             : FromPosition(context, run);
+
+        if (numbers is null)
+        {
+            receiver.EmitTextNode("NaN");
+            return;
+        }
 
         string format = Format?.Stringify(context, run) ?? "1";
         string? lang = Lang?.Stringify(context, run);
@@ -95,18 +104,25 @@ internal sealed class NumberInstruction : XsltInstruction
 
     // XSLT 2.0 §12.1: each atomized item V becomes xs:integer(round(number(V))); NaN, infinity and
     // negative results are the dynamic error XTDE0980.
-    private List<long> FromValue(DynamicContext context, XsltRunState run)
+    private List<long>? FromValue(DynamicContext context, XsltRunState run)
     {
         List<long> numbers = new List<long>();
         IXdmIterator iter = Value!.Iterate(context, run);
+        bool any = false;
         XdmItem? item;
         while ((item = iter.Next()) is not null)
         {
+            any = true;
             string lexical = item.GetStringValue().Trim();
             double d;
             if (!double.TryParse(lexical, NumberStyles.Float, CultureInfo.InvariantCulture, out d))
             {
                 d = lexical == "INF" ? double.PositiveInfinity : lexical == "-INF" ? double.NegativeInfinity : double.NaN;
+            }
+
+            if (BackwardsCompatible && double.IsNaN(d))
+            {
+                return null;
             }
 
             double rounded = Math.Floor(d + 0.5);
@@ -121,7 +137,7 @@ internal sealed class NumberInstruction : XsltInstruction
             numbers.Add((long)rounded);
         }
 
-        return numbers;
+        return numbers.Count == 0 && !any && BackwardsCompatible ? null : numbers;
     }
 
     private List<long> FromPosition(DynamicContext context, XsltRunState run)

@@ -102,7 +102,8 @@ internal static class GlobalVariableEvaluator
                     decl.Location,
                     resolver,
                     run.Stylesheet.Functions,
-                    externals);
+                    externals,
+                    decl.Element.BackwardsCompatible);
 
                 // To evaluate, we need other globals it references to be cached. If an inner
                 // reference points at an un-evaluated global, LookupVariable returns Empty —

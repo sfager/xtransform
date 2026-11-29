@@ -707,7 +707,7 @@ internal static class NumericFunctions
         return new SingleItemIterator(NumberValue(av));
     }
 
-    private static XdmAtomicValue NumberValue(XdmAtomicValue av)
+    internal static XdmAtomicValue NumberValue(XdmAtomicValue av)
     {
         // F&O §6.4.6: convert to xs:double; non-castable → NaN.
         switch (av.TypeCode)

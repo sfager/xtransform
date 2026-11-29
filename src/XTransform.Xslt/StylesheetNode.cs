@@ -61,6 +61,13 @@ internal sealed class StylesheetElement : StylesheetNode
     /// </summary>
     public string DeclaredVersion { get; internal set; } = string.Empty;
 
+    /// <summary>The version in force here: this element's own, else the nearest ancestor's (XSLT 2.0 §3.5); empty when none is declared.</summary>
+    public string EffectiveVersion { get; internal set; } = string.Empty;
+
+    /// <summary>True when the effective version is below 2.0: expressions here use the XPath 1.0 compatibility rules (XSLT 2.0 §3.8).</summary>
+    public bool BackwardsCompatible =>
+        double.TryParse(EffectiveVersion, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double version) && version < 2.0;
+
     /// <summary>The xpath-default-namespace in scope for this element: its own value, else the nearest ancestor's, else empty (XSLT 2.0 §5.2).</summary>
     public string XPathDefaultNamespace { get; internal set; } = string.Empty;
 
