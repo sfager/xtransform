@@ -20,7 +20,8 @@ internal static class GeneralComparison
         GeneralComparisonOp op,
         IXdmIterator left,
         IXdmIterator right,
-        SourceSpan location)
+        SourceSpan location,
+        XdmCollation? collation = null)
     {
         // Atomize both operands
         IXdmIterator atomLeft = Atomization.Atomize(left);
@@ -103,7 +104,7 @@ internal static class GeneralComparison
                     }
                 }
 
-                if (EvaluatePair(op, coercedLeft, coercedRight, location))
+                if (EvaluatePair(op, coercedLeft, coercedRight, location, collation))
                 {
                     return true;
                 }
@@ -124,25 +125,26 @@ internal static class GeneralComparison
         GeneralComparisonOp op,
         XdmAtomicValue left,
         XdmAtomicValue right,
-        SourceSpan location)
+        SourceSpan location,
+        XdmCollation? collation = null)
     {
         switch (op)
         {
             case GeneralComparisonOp.Equals:
             {
-                bool? result = ComparisonOperators.ValueEqual(left, right);
+                bool? result = ComparisonOperators.ValueEqual(left, right, collation);
                 return result ?? throw NotComparable(left, right, location);
             }
 
             case GeneralComparisonOp.NotEquals:
             {
-                bool? result = ComparisonOperators.ValueEqual(left, right);
+                bool? result = ComparisonOperators.ValueEqual(left, right, collation);
                 return !(result ?? throw NotComparable(left, right, location));
             }
 
             default:
             {
-                int? cmp = ComparisonOperators.ValueCompare(left, right);
+                int? cmp = ComparisonOperators.ValueCompare(left, right, collation);
                 if (!cmp.HasValue)
                 {
                     throw NotComparable(left, right, location);

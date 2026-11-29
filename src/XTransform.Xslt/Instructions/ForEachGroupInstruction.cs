@@ -69,6 +69,9 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
     /// <summary>The <c>collation</c> AVT.</summary>
     public CompiledAvt? Collation { get; }
 
+    /// <summary>The default collation URI in force for the instruction; empty for codepoint order.</summary>
+    public string DefaultCollation { get; init; } = string.Empty;
+
     /// <summary>The <c>xsl:sort</c> keys that order the groups.</summary>
     public IReadOnlyList<SortKey> Sorts { get; }
 
@@ -97,8 +100,8 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
             }
         }
 
-        CheckCollation(context, run);
-        List<Group> groups = Form(population, context, run);
+        XdmCollation? collation = ResolveCollation(context, run);
+        List<Group> groups = Form(population, context, run, collation);
 
         IReadOnlyList<XdmItem>? savedGroup = run.CurrentGroup;
         XdmAtomicValue? savedKey = run.CurrentGroupingKey;
@@ -163,34 +166,36 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
         }
     }
 
-    // Only the codepoint collation is available until P4-05; it is also the default.
-    private void CheckCollation(DynamicContext context, XsltRunState run)
+    // The collation of the grouping keys: the collation attribute, else the default collation (XSLT 2.0 §14.2); null for codepoint order.
+    private XdmCollation? ResolveCollation(DynamicContext context, XsltRunState run)
     {
-        if (Collation is null)
+        string uri = Collation is null ? DefaultCollation : Collation.Stringify(context, run).Trim();
+        if (uri.Length == 0)
         {
-            return;
+            return null;
         }
 
-        string uri = Collation.Stringify(context, run).Trim();
-        if (uri.Length > 0 && !string.Equals(uri, ItemSorter.CodePointComparer.Uri, StringComparison.Ordinal))
+        if (!XdmCollation.TryGet(uri, out XdmCollation collation))
         {
             throw new XsltDynamicException(
                 XsltErrors.XTDE1110,
                 $"xsl:for-each-group: the collation '{uri}' is not supported",
                 Location);
         }
+
+        return collation.IsCodepoint ? null : collation;
     }
 
     // ── Forming the groups ───────────────────────────────────────────────────
 
-    private List<Group> Form(List<XdmItem> population, DynamicContext context, XsltRunState run)
+    private List<Group> Form(List<XdmItem> population, DynamicContext context, XsltRunState run, XdmCollation? collation)
     {
         switch (Method)
         {
             case GroupingMethod.By:
-                return FormBy(population, context, run);
+                return FormBy(population, context, run, collation);
             case GroupingMethod.Adjacent:
-                return FormAdjacent(population, context, run);
+                return FormAdjacent(population, context, run, collation);
             default:
                 return FormByPattern(population, context);
         }
@@ -198,10 +203,10 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
 
     // group-by: an item joins one group for each distinct key; an item with no key joins none. Groups are kept
     // in order of first appearance and found through a hash of a normalised key (§14.3).
-    private List<Group> FormBy(List<XdmItem> population, DynamicContext context, XsltRunState run)
+    private List<Group> FormBy(List<XdmItem> population, DynamicContext context, XsltRunState run, XdmCollation? collation)
     {
         List<Group> groups = new List<Group>();
-        KeyTable byKey = new KeyTable();
+        KeyTable byKey = new KeyTable(collation);
         int n = population.Count;
         for (int i = 0; i < n; i++)
         {
@@ -233,7 +238,7 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
     }
 
     // group-adjacent: each item has exactly one key; an item whose key equals its predecessor's joins its group.
-    private List<Group> FormAdjacent(List<XdmItem> population, DynamicContext context, XsltRunState run)
+    private List<Group> FormAdjacent(List<XdmItem> population, DynamicContext context, XsltRunState run, XdmCollation? collation)
     {
         List<Group> groups = new List<Group>();
         Group? current = null;
@@ -253,7 +258,7 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
             }
 
             XdmAtomicValue key = Normalise(first);
-            if (current is null || !SameKey(key, current.Key!))
+            if (current is null || !SameKey(key, current.Key!, collation))
             {
                 current = new Group { Key = key };
                 groups.Add(current);
@@ -308,6 +313,10 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
     // time zones and normal forms. Values that cannot be compared with eq are different keys (§14.3).
     private sealed class KeyTable
     {
+        private readonly XdmCollation? _collation;
+
+        public KeyTable(XdmCollation? collation) => _collation = collation;
+
         private readonly Dictionary<string, Group> _hashed = new Dictionary<string, Group>(StringComparer.Ordinal);
         private readonly List<Group> _others = new List<Group>();
 
@@ -315,7 +324,7 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
         {
             if (IsHashable(key))
             {
-                return _hashed.TryGetValue(KeyId(key), out Group? found) ? found : null;
+                return _hashed.TryGetValue(KeyId(key, _collation), out Group? found) ? found : null;
             }
 
             foreach (Group candidate in _others)
@@ -333,7 +342,7 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
         {
             if (IsHashable(key))
             {
-                _hashed[KeyId(key)] = group;
+                _hashed[KeyId(key, _collation)] = group;
             }
             else
             {
@@ -353,7 +362,7 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
         XTransform.XPath.Operators.ComparisonOperators.ValueEqual(a, b) == true;
 
     // Whether two grouping keys are the same key.
-    private static bool SameKey(XdmAtomicValue a, XdmAtomicValue b)
+    private static bool SameKey(XdmAtomicValue a, XdmAtomicValue b, XdmCollation? collation)
     {
         bool ha = IsHashable(a);
         bool hb = IsHashable(b);
@@ -362,7 +371,7 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
             return false;
         }
 
-        return ha ? string.Equals(KeyId(a), KeyId(b), StringComparison.Ordinal) : EqualUnderEq(a, b);
+        return ha ? string.Equals(KeyId(a, collation), KeyId(b, collation), StringComparison.Ordinal) : EqualUnderEq(a, b);
     }
     // ── Keys ─────────────────────────────────────────────────────────────────
 
@@ -373,12 +382,12 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
     // A string that is equal for exactly the keys that are equal under eq (NaN equal to itself): strings and URIs by
     // their characters, numbers by value whatever their type, other types by type and lexical form. Values of types
     // that cannot be compared get different ids, so they land in different groups (§14.3).
-    internal static string KeyId(XdmAtomicValue key)
+    internal static string KeyId(XdmAtomicValue key, XdmCollation? collation = null)
     {
         XdmTypeCode primitive = CastTable.PrimitiveTypeOf(key.TypeCode);
         if (primitive == XdmTypeCode.String || primitive == XdmTypeCode.AnyUri)
         {
-            return "S" + key.GetStringValue();
+            return "S" + (collation is null ? key.GetStringValue() : collation.GetKey(key.GetStringValue()));
         }
 
         if (XTransform.XPath.Operators.NumericPromotion.IsNumeric(key.TypeCode))

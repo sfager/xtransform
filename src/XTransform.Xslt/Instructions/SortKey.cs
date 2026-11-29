@@ -55,6 +55,9 @@ internal sealed class SortKey
     /// <summary>The <c>collation</c> AVT.</summary>
     public CompiledAvt? Collation { get; }
 
+    /// <summary>The default collation URI in force for the sort key: used when there is no <c>collation</c>, <c>lang</c> or <c>case-order</c>; empty for codepoint order.</summary>
+    public string DefaultCollation { get; init; } = string.Empty;
+
     /// <summary>The <c>stable</c> AVT (sorting is always stable here; the value is only validated).</summary>
     public CompiledAvt? Stable { get; }
 
@@ -258,9 +261,9 @@ internal static class ItemSorter
     {
         if (!string.IsNullOrEmpty(collation))
         {
-            if (string.Equals(collation, CodePointComparer.Uri, StringComparison.Ordinal))
+            if (XdmCollation.TryGet(collation!, out XdmCollation named))
             {
-                return CodePointComparer.Instance;
+                return named;
             }
 
             throw new XsltDynamicException(
@@ -286,7 +289,9 @@ internal static class ItemSorter
 
         if (culture is null && caseOrder is null)
         {
-            return CodePointComparer.Instance;
+            return key.DefaultCollation.Length > 0 && XdmCollation.TryGet(key.DefaultCollation, out XdmCollation fallback)
+                ? fallback
+                : CodePointComparer.Instance;
         }
 
         return new CultureComparer(culture ?? CultureInfo.InvariantCulture.CompareInfo, caseOrder);

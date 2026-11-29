@@ -506,27 +506,25 @@ internal static class NumericFunctions
     /// <summary>Implements fn:min($arg as xs:anyAtomicType*) as xs:anyAtomicType?.</summary>
     internal static IXdmIterator FnMin1(DynamicContext ctx, XdmSequence[] args)
     {
-        return MinMaxImpl(args[0], isMin: true);
+        return MinMaxImpl(args[0], isMin: true, null);
     }
 
     /// <summary>Implements fn:min($arg as xs:anyAtomicType*, $collation as xs:string) as xs:anyAtomicType?.</summary>
     internal static IXdmIterator FnMin2(DynamicContext ctx, XdmSequence[] args)
     {
-        // F&O §15.4.5: collation parameter — scope is numeric, ignore collation.
-        return MinMaxImpl(args[0], isMin: true);
+        return MinMaxImpl(args[0], isMin: true, CollationArgument.Resolve(args[1]));
     }
 
     /// <summary>Implements fn:max($arg as xs:anyAtomicType*) as xs:anyAtomicType?.</summary>
     internal static IXdmIterator FnMax1(DynamicContext ctx, XdmSequence[] args)
     {
-        return MinMaxImpl(args[0], isMin: false);
+        return MinMaxImpl(args[0], isMin: false, null);
     }
 
     /// <summary>Implements fn:max($arg as xs:anyAtomicType*, $collation as xs:string) as xs:anyAtomicType?.</summary>
     internal static IXdmIterator FnMax2(DynamicContext ctx, XdmSequence[] args)
     {
-        // F&O §15.4.6: collation parameter — scope is numeric, ignore collation.
-        return MinMaxImpl(args[0], isMin: false);
+        return MinMaxImpl(args[0], isMin: false, CollationArgument.Resolve(args[1]));
     }
 
     // fn:sum and fn:avg accept numeric values, or durations that are all xs:dayTimeDuration or all
@@ -565,7 +563,7 @@ internal static class NumericFunctions
 
     // fn:min / fn:max over values that are not all numeric (strings, dates, times, durations): the values must be
     // comparable with each other (F&O §15.4.5, §15.4.6).
-    private static SingleItemIterator MinMaxComparable(List<XdmAtomicValue> values, bool isMin, string fnName)
+    private static SingleItemIterator MinMaxComparable(List<XdmAtomicValue> values, bool isMin, string fnName, XdmCollation? coll)
     {
         XdmAtomicValue extreme = values[0];
         // Only ordered types may be compared: xs:duration (as opposed to its two subtypes), the Gregorian partial
@@ -584,7 +582,7 @@ internal static class NumericFunctions
 
         for (int i = 1; i < values.Count; i++)
         {
-            int? cmp = ComparisonOperators.ValueCompare(values[i], extreme);
+            int? cmp = ComparisonOperators.ValueCompare(values[i], extreme, coll);
             if (cmp is null)
             {
                 throw new XPathDynamicException(
@@ -602,7 +600,7 @@ internal static class NumericFunctions
         return new SingleItemIterator(extreme);
     }
 
-    private static IXdmIterator MinMaxImpl(XdmSequence seq, bool isMin)
+    private static IXdmIterator MinMaxImpl(XdmSequence seq, bool isMin, XdmCollation? coll)
     {
         // F&O §15.4.5/§15.4.6: empty → empty.
         string fnName = isMin ? "fn:min" : "fn:max";
@@ -621,7 +619,7 @@ internal static class NumericFunctions
 
         if (!allNumeric)
         {
-            return MinMaxComparable(prepared, isMin, fnName);
+            return MinMaxComparable(prepared, isMin, fnName, coll);
         }
 
         // Determine common numeric type by folding the promotion lattice across all items.

@@ -48,15 +48,14 @@ internal static class SequenceFunctions
     // F&O §15.1.3
     internal static IXdmIterator FnDistinctValues1(DynamicContext ctx, XdmSequence[] args)
     {
-        return DistinctValuesImpl(args[0]);
+        return DistinctValuesImpl(args[0], null);
     }
 
     /// <summary>Implements fn:distinct-values($arg as xs:anyAtomicType*, $collation as xs:string) as xs:anyAtomicType*.</summary>
     // F&O §15.1.3 — collation parameter accepted but ignored (default collation used).
     internal static IXdmIterator FnDistinctValues2(DynamicContext ctx, XdmSequence[] args)
     {
-        // Collation is accepted but we use the default (Unicode code point) collation.
-        return DistinctValuesImpl(args[0]);
+        return DistinctValuesImpl(args[0], CollationArgument.Resolve(args[1]));
     }
 
     /// <summary>
@@ -66,7 +65,7 @@ internal static class SequenceFunctions
     /// O(n²) — acceptable for typical sequence sizes.
     /// </summary>
     // F&O §15.1.3
-    private static IXdmIterator DistinctValuesImpl(XdmSequence seq)
+    private static IXdmIterator DistinctValuesImpl(XdmSequence seq, XdmCollation? coll)
     {
         if (seq.Count == 0)
         {
@@ -77,7 +76,7 @@ internal static class SequenceFunctions
         int seqCount = seq.Count;
         for (int i = 0; i < seqCount; i++)
         {
-            XdmAtomicValue av = (XdmAtomicValue)seq[i];
+            XdmAtomicValue av = UntypedAsString((XdmAtomicValue)seq[i]);
             bool alreadySeen = false;
             int resultCount = result.Count;
             for (int j = 0; j < resultCount; j++)
@@ -90,7 +89,7 @@ internal static class SequenceFunctions
                     break;
                 }
 
-                if (Operators.ComparisonOperators.ValueEqual(av, existing) == true)
+                if (Operators.ComparisonOperators.ValueEqual(av, existing, coll) == true)
                 {
                     alreadySeen = true;
                     break;
@@ -128,7 +127,7 @@ internal static class SequenceFunctions
     // F&O §15.1.4
     internal static IXdmIterator FnIndexOf2(DynamicContext ctx, XdmSequence[] args)
     {
-        return IndexOfImpl(args[0], args[1]);
+        return IndexOfImpl(args[0], args[1], null);
     }
 
     /// <summary>
@@ -138,12 +137,12 @@ internal static class SequenceFunctions
     // F&O §15.1.4 — collation accepted, default used.
     internal static IXdmIterator FnIndexOf3(DynamicContext ctx, XdmSequence[] args)
     {
-        return IndexOfImpl(args[0], args[1]);
+        return IndexOfImpl(args[0], args[1], CollationArgument.Resolve(args[2]));
     }
 
     /// <summary>Core index-of implementation.</summary>
     // F&O §15.1.4
-    private static IXdmIterator IndexOfImpl(XdmSequence seq, XdmSequence targetSeq)
+    private static IXdmIterator IndexOfImpl(XdmSequence seq, XdmSequence targetSeq, XdmCollation? coll)
     {
         XdmItem? targetItem = targetSeq.FirstOrNull();
         if (targetItem is null)
@@ -151,13 +150,13 @@ internal static class SequenceFunctions
             return EmptyIterator.Instance;
         }
 
-        XdmAtomicValue target = (XdmAtomicValue)targetItem;
+        XdmAtomicValue target = UntypedAsString((XdmAtomicValue)targetItem);
         List<XdmItem> matches = new List<XdmItem>();
         int seqCount = seq.Count;
         for (int i = 0; i < seqCount; i++)
         {
-            XdmAtomicValue item = (XdmAtomicValue)seq[i];
-            bool equal = BothNaN(item, target) || Operators.ComparisonOperators.ValueEqual(item, target) == true;
+            XdmAtomicValue item = UntypedAsString((XdmAtomicValue)seq[i]);
+            bool equal = BothNaN(item, target) || Operators.ComparisonOperators.ValueEqual(item, target, coll) == true;
             if (equal)
             {
                 matches.Add(XdmAtomicValue.Integer((long)(i + 1)));
@@ -516,26 +515,32 @@ internal static class SequenceFunctions
     // F&O §15.3.1
     internal static IXdmIterator FnDeepEqual2(DynamicContext ctx, XdmSequence[] args)
     {
-        bool result = DeepEqualSeq(args[0], args[1]);
+        bool result = DeepEqualSeq(args[0], args[1], null);
         return new SingleItemIterator(XdmAtomicValue.Boolean(result));
     }
 
     /// <summary>
     /// Implements fn:deep-equal($parameter1 as item()*, $parameter2 as item()*,
     /// $collation as xs:string) as xs:boolean.
-    /// Collation parameter accepted; default collation used.
+    /// The collation compares strings, including the text of nodes.
     /// </summary>
     // F&O §15.3.1
     internal static IXdmIterator FnDeepEqual3(DynamicContext ctx, XdmSequence[] args)
     {
-        // Collation is accepted but we use the default (Unicode code-point) collation.
-        bool result = DeepEqualSeq(args[0], args[1]);
+        bool result = DeepEqualSeq(args[0], args[1], CollationArgument.Resolve(args[2]));
         return new SingleItemIterator(XdmAtomicValue.Boolean(result));
     }
 
+    // F&O §15.1.3, §15.1.4: xs:untypedAtomic values are compared as xs:string.
+    private static XdmAtomicValue UntypedAsString(XdmAtomicValue value) =>
+        value.TypeCode == XdmTypeCode.UntypedAtomic ? XdmAtomicValue.String(value.GetStringValue()) : value;
+
+    private static bool SameString(string a, string b, XdmCollation? coll) =>
+        coll is null ? string.Equals(a, b, StringComparison.Ordinal) : coll.Equal(a, b);
+
     /// <summary>Structural equality of two sequences.</summary>
     // F&O §15.3.1
-    private static bool DeepEqualSeq(XdmSequence a, XdmSequence b)
+    private static bool DeepEqualSeq(XdmSequence a, XdmSequence b, XdmCollation? coll)
     {
         if (a.Count != b.Count)
         {
@@ -545,7 +550,7 @@ internal static class SequenceFunctions
         int count = a.Count;
         for (int i = 0; i < count; i++)
         {
-            if (!DeepEqualItem(a[i], b[i]))
+            if (!DeepEqualItem(a[i], b[i], coll))
             {
                 return false;
             }
@@ -556,7 +561,7 @@ internal static class SequenceFunctions
 
     /// <summary>Structural equality of two items.</summary>
     // F&O §15.3.1
-    private static bool DeepEqualItem(XdmItem a, XdmItem b)
+    private static bool DeepEqualItem(XdmItem a, XdmItem b, XdmCollation? coll)
     {
         if (a is XdmAtomicValue av1 && b is XdmAtomicValue av2)
         {
@@ -577,13 +582,13 @@ internal static class SequenceFunctions
                 av2 = XdmAtomicValue.String(av2.GetStringValue());
             }
 
-            bool? eq = Operators.ComparisonOperators.ValueEqual(av1, av2);
+            bool? eq = Operators.ComparisonOperators.ValueEqual(av1, av2, coll);
             return eq == true;
         }
 
         if (a is XdmNode na && b is XdmNode nb)
         {
-            return DeepEqualNode(na, nb);
+            return DeepEqualNode(na, nb, coll);
         }
 
         // One atomic, one node → not equal.
@@ -592,7 +597,7 @@ internal static class SequenceFunctions
 
     /// <summary>Structural equality of two nodes.</summary>
     // F&O §15.3.1
-    private static bool DeepEqualNode(XdmNode a, XdmNode b)
+    private static bool DeepEqualNode(XdmNode a, XdmNode b, XdmCollation? coll)
     {
         if (a.NodeKind != b.NodeKind)
         {
@@ -604,7 +609,7 @@ internal static class SequenceFunctions
             case XdmNodeKind.Document:
             {
                 // F&O §15.3.1: deep-equal of document nodes compares their children.
-                return DeepEqualChildren(a, b);
+                return DeepEqualChildren(a, b, coll);
             }
 
             case XdmNodeKind.Element:
@@ -614,12 +619,12 @@ internal static class SequenceFunctions
                     return false;
                 }
 
-                if (!DeepEqualAttributes(a, b))
+                if (!DeepEqualAttributes(a, b, coll))
                 {
                     return false;
                 }
 
-                return DeepEqualChildren(a, b);
+                return DeepEqualChildren(a, b, coll);
             }
 
             case XdmNodeKind.Attribute:
@@ -630,13 +635,13 @@ internal static class SequenceFunctions
                 }
 
                 // F&O §15.3.1: for untyped attributes, compare string values.
-                return string.Equals(a.GetStringValue(), b.GetStringValue(), StringComparison.Ordinal);
+                return SameString(a.GetStringValue(), b.GetStringValue(), coll);
             }
 
             case XdmNodeKind.Text:
             case XdmNodeKind.Comment:
             {
-                return string.Equals(a.GetStringValue(), b.GetStringValue(), StringComparison.Ordinal);
+                return SameString(a.GetStringValue(), b.GetStringValue(), coll);
             }
 
             case XdmNodeKind.ProcessingInstruction:
@@ -666,7 +671,7 @@ internal static class SequenceFunctions
     /// Compares the child node sequences of two nodes for deep-equality.
     /// </summary>
     // F&O §15.3.1
-    private static bool DeepEqualChildren(XdmNode a, XdmNode b)
+    private static bool DeepEqualChildren(XdmNode a, XdmNode b, XdmCollation? coll)
     {
         // Collect children via the child axis.
         List<XdmNode> aChildren = new List<XdmNode>();
@@ -690,7 +695,7 @@ internal static class SequenceFunctions
         int count = aChildren.Count;
         for (int i = 0; i < count; i++)
         {
-            if (!DeepEqualNode(aChildren[i], bChildren[i]))
+            if (!DeepEqualNode(aChildren[i], bChildren[i], coll))
             {
                 return false;
             }
@@ -703,7 +708,7 @@ internal static class SequenceFunctions
     /// Compares the attribute sets of two element nodes for deep-equality (order-independent).
     /// </summary>
     // F&O §15.3.1
-    private static bool DeepEqualAttributes(XdmNode a, XdmNode b)
+    private static bool DeepEqualAttributes(XdmNode a, XdmNode b, XdmCollation? coll)
     {
         List<XdmNode> aAttrs = new List<XdmNode>();
         List<XdmNode> bAttrs = new List<XdmNode>();
@@ -735,8 +740,7 @@ internal static class SequenceFunctions
                 XdmNode bAttr = bAttrs[j];
                 if (QNameEqual(aAttr.NodeName, bAttr.NodeName))
                 {
-                    if (!string.Equals(aAttr.GetStringValue(), bAttr.GetStringValue(),
-                            StringComparison.Ordinal))
+                    if (!SameString(aAttr.GetStringValue(), bAttr.GetStringValue(), coll))
                     {
                         return false;
                     }

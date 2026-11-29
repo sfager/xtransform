@@ -48,7 +48,8 @@ internal static class GlobalBindingValidator
                     resolver,
                     functions,
                     externalVars,
-                    decl.Element.BackwardsCompatible);
+                    decl.Element.BackwardsCompatible,
+                    decl.Element.DefaultCollationUri);
             }
             catch (XTransformException ex)
             {

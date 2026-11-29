@@ -12,12 +12,18 @@ namespace XTransform.XPath.Operators;
 /// </summary>
 internal static class ComparisonOperators
 {
+    private static bool StringEqual(string a, string b, XdmCollation? collation) =>
+        collation is null || collation.IsCodepoint ? string.Equals(a, b, StringComparison.Ordinal) : collation.Equal(a, b);
+
+    private static int StringCompare(string a, string b, XdmCollation? collation) =>
+        collation is null ? string.CompareOrdinal(a, b) : collation.Compare(a, b);
+
     /// <summary>
     /// op:*-equal per F&amp;O §10. Returns <see langword="null"/> for incomparable types
     /// (caller decides whether to raise XPTY0004 or return false for general comparison).
     /// Used by both value and general comparisons after type coercion.
     /// </summary>
-    public static bool? ValueEqual(XdmAtomicValue left, XdmAtomicValue right)
+    public static bool? ValueEqual(XdmAtomicValue left, XdmAtomicValue right, XdmCollation? collation = null)
     {
         // Coerce untyped to string for equals (default string coercion)
         // Note: general comparison handles untypedAtomic specially; here both are already coerced.
@@ -39,26 +45,26 @@ internal static class ComparisonOperators
         // Both string family (using ordinal compare)
         if (lp == XdmTypeCode.String && rp == XdmTypeCode.String)
         {
-            return string.Equals(left.GetStringValue(), right.GetStringValue(), StringComparison.Ordinal);
+            return StringEqual(left.GetStringValue(), right.GetStringValue(), collation);
         }
 
         // UntypedAtomic vs UntypedAtomic → string compare
         if (lt == XdmTypeCode.UntypedAtomic && rt == XdmTypeCode.UntypedAtomic)
         {
-            return string.Equals(left.GetStringValue(), right.GetStringValue(), StringComparison.Ordinal);
+            return StringEqual(left.GetStringValue(), right.GetStringValue(), collation);
         }
 
         // anyURI vs anyURI
         if (lt == XdmTypeCode.AnyUri && rt == XdmTypeCode.AnyUri)
         {
-            return string.Equals(left.GetStringValue(), right.GetStringValue(), StringComparison.Ordinal);
+            return StringEqual(left.GetStringValue(), right.GetStringValue(), collation);
         }
 
         // anyURI vs string (permitted by F&O)
         if ((lt == XdmTypeCode.AnyUri || lp == XdmTypeCode.String)
             && (rt == XdmTypeCode.AnyUri || rp == XdmTypeCode.String))
         {
-            return string.Equals(left.GetStringValue(), right.GetStringValue(), StringComparison.Ordinal);
+            return StringEqual(left.GetStringValue(), right.GetStringValue(), collation);
         }
 
         // Both boolean
@@ -114,7 +120,7 @@ internal static class ComparisonOperators
     /// op:*-lt / op:*-gt / op:*-le / op:*-ge as a signed comparison result (-1, 0, +1).
     /// Returns <see langword="null"/> for incomparable types.
     /// </summary>
-    public static int? ValueCompare(XdmAtomicValue left, XdmAtomicValue right)
+    public static int? ValueCompare(XdmAtomicValue left, XdmAtomicValue right, XdmCollation? collation = null)
     {
         XdmTypeCode lt = left.TypeCode;
         XdmTypeCode rt = right.TypeCode;
@@ -134,19 +140,19 @@ internal static class ComparisonOperators
         // Both string
         if (lp == XdmTypeCode.String && rp == XdmTypeCode.String)
         {
-            return string.CompareOrdinal(left.GetStringValue(), right.GetStringValue());
+            return StringCompare(left.GetStringValue(), right.GetStringValue(), collation);
         }
 
         // Both untypedAtomic
         if (lt == XdmTypeCode.UntypedAtomic && rt == XdmTypeCode.UntypedAtomic)
         {
-            return string.CompareOrdinal(left.GetStringValue(), right.GetStringValue());
+            return StringCompare(left.GetStringValue(), right.GetStringValue(), collation);
         }
 
         // anyURI
         if (lt == XdmTypeCode.AnyUri && rt == XdmTypeCode.AnyUri)
         {
-            return string.CompareOrdinal(left.GetStringValue(), right.GetStringValue());
+            return StringCompare(left.GetStringValue(), right.GetStringValue(), collation);
         }
 
         // Both boolean

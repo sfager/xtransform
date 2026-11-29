@@ -147,7 +147,7 @@ internal static class StylesheetValueValidator
                     && GetAttribute(key, "name") is string keyName
                     && LexicalQNameParser.TryResolve(keyName.Trim(), key.InScopeNamespaces, out QName qname, out _))
                 {
-                    string collation = GetAttribute(key, "collation")?.Trim() ?? CollationUris.Codepoint;
+                    string collation = GetAttribute(key, "collation")?.Trim() ?? (key.DefaultCollationUri.Length > 0 ? key.DefaultCollationUri : CollationUris.Codepoint);
                     if (keyCollations.TryGetValue(qname, out string? existing))
                     {
                         if (existing != collation)

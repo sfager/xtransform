@@ -67,11 +67,13 @@ internal sealed class GeneralComparisonNode : ExpressionNode
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <param name="compatibility">True when XPath 1.0 compatibility mode is in force.</param>
+    /// <param name="collation">The default collation for string operands; null for the codepoint collation.</param>
     internal GeneralComparisonNode(SourceSpan location, GeneralComparisonOp op,
-                                    ExpressionNode left, ExpressionNode right, bool compatibility = false)
+                                    ExpressionNode left, ExpressionNode right, bool compatibility = false, XdmCollation? collation = null)
         : base(location, s_booleanType, left.Dependencies | right.Dependencies)
     {
         Compatibility = compatibility;
+        Collation = collation;
         Op = op;
         Left = left;
         Right = right;
@@ -80,9 +82,12 @@ internal sealed class GeneralComparisonNode : ExpressionNode
     /// <summary>True when XPath 1.0 compatibility mode is in force.</summary>
     internal bool Compatibility { get; }
 
+    /// <summary>The default collation for string operands; null for the codepoint collation.</summary>
+    internal XdmCollation? Collation { get; }
+
     private bool Evaluate(DynamicContext context) => Compatibility
-        ? CompatComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location)
-        : GeneralComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location);
+        ? CompatComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location, Collation)
+        : GeneralComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location, Collation);
 
     /// <summary>Gets the comparison operator.</summary>
     internal GeneralComparisonOp Op { get; }
@@ -150,14 +155,19 @@ internal sealed class ValueComparisonNode : ExpressionNode
     /// <param name="op">The comparison operator.</param>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
+    /// <param name="collation">The default collation for string operands; null for the codepoint collation.</param>
     internal ValueComparisonNode(SourceSpan location, ValueComparisonOp op,
-                                  ExpressionNode left, ExpressionNode right)
+                                  ExpressionNode left, ExpressionNode right, XdmCollation? collation = null)
         : base(location, s_booleanType, left.Dependencies | right.Dependencies)
     {
+        Collation = collation;
         Op = op;
         Left = left;
         Right = right;
     }
+
+    /// <summary>The default collation for string operands; null for the codepoint collation.</summary>
+    internal XdmCollation? Collation { get; }
 
     /// <summary>Gets the comparison operator.</summary>
     internal ValueComparisonOp Op { get; }
@@ -216,7 +226,7 @@ internal sealed class ValueComparisonNode : ExpressionNode
             case ValueComparisonOp.Eq:
             case ValueComparisonOp.Ne:
             {
-                bool? eq = ComparisonOperators.ValueEqual(left, right);
+                bool? eq = ComparisonOperators.ValueEqual(left, right, Collation);
                 if (!eq.HasValue)
                 {
                     throw new XPathDynamicException(
@@ -230,7 +240,7 @@ internal sealed class ValueComparisonNode : ExpressionNode
 
             default:
             {
-                int? cmp = ComparisonOperators.ValueCompare(left, right);
+                int? cmp = ComparisonOperators.ValueCompare(left, right, Collation);
                 if (!cmp.HasValue)
                 {
                     throw new XPathDynamicException(

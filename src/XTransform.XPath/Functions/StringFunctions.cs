@@ -602,8 +602,10 @@ internal static class StringFunctions
     /// <summary>Implements fn:contains($arg1, $arg2, $collation) as xs:boolean.</summary>
     internal static IXdmIterator FnContains3(DynamicContext ctx, XdmSequence[] args)
     {
-        CheckCollation(args[2]);
-        return FnContains2(ctx, args);
+        XdmCollation c = CollationArgument.Resolve(args[2]);
+        string s = OneStringOrEmpty(args[0]);
+        string sub = OneStringOrEmpty(args[1]);
+        return new SingleItemIterator(XdmAtomicValue.Boolean(sub.Length == 0 || c.TryFind(s, sub, out _, out _)));
     }
 
     /// <summary>Implements fn:starts-with($arg1, $arg2) as xs:boolean.</summary>
@@ -619,8 +621,10 @@ internal static class StringFunctions
     /// <summary>Implements fn:starts-with($arg1, $arg2, $collation) as xs:boolean.</summary>
     internal static IXdmIterator FnStartsWith3(DynamicContext ctx, XdmSequence[] args)
     {
-        CheckCollation(args[2]);
-        return FnStartsWith2(ctx, args);
+        XdmCollation c = CollationArgument.Resolve(args[2]);
+        string s = OneStringOrEmpty(args[0]);
+        string sub = OneStringOrEmpty(args[1]);
+        return new SingleItemIterator(XdmAtomicValue.Boolean(sub.Length == 0 || c.StartsWith(s, sub)));
     }
 
     /// <summary>Implements fn:ends-with($arg1, $arg2) as xs:boolean.</summary>
@@ -636,8 +640,10 @@ internal static class StringFunctions
     /// <summary>Implements fn:ends-with($arg1, $arg2, $collation) as xs:boolean.</summary>
     internal static IXdmIterator FnEndsWith3(DynamicContext ctx, XdmSequence[] args)
     {
-        CheckCollation(args[2]);
-        return FnEndsWith2(ctx, args);
+        XdmCollation c = CollationArgument.Resolve(args[2]);
+        string s = OneStringOrEmpty(args[0]);
+        string sub = OneStringOrEmpty(args[1]);
+        return new SingleItemIterator(XdmAtomicValue.Boolean(sub.Length == 0 || c.EndsWith(s, sub)));
     }
 
     // =========================================================================
@@ -656,8 +662,11 @@ internal static class StringFunctions
     /// <summary>Implements fn:substring-before($arg1, $arg2, $collation) as xs:string.</summary>
     internal static IXdmIterator FnSubstringBefore3(DynamicContext ctx, XdmSequence[] args)
     {
-        CheckCollation(args[2]);
-        return FnSubstringBefore2(ctx, args);
+        XdmCollation c = CollationArgument.Resolve(args[2]);
+        string s = OneStringOrEmpty(args[0]);
+        string sub = OneStringOrEmpty(args[1]);
+        string result = sub.Length == 0 || !c.TryFind(s, sub, out int start, out _) ? string.Empty : s.Substring(0, start);
+        return new SingleItemIterator(XdmAtomicValue.String(result));
     }
 
     /// <summary>Implements fn:substring-after($arg1, $arg2) as xs:string.</summary>
@@ -672,8 +681,11 @@ internal static class StringFunctions
     /// <summary>Implements fn:substring-after($arg1, $arg2, $collation) as xs:string.</summary>
     internal static IXdmIterator FnSubstringAfter3(DynamicContext ctx, XdmSequence[] args)
     {
-        CheckCollation(args[2]);
-        return FnSubstringAfter2(ctx, args);
+        XdmCollation c = CollationArgument.Resolve(args[2]);
+        string s = OneStringOrEmpty(args[0]);
+        string sub = OneStringOrEmpty(args[1]);
+        string result = sub.Length == 0 ? s : c.TryFind(s, sub, out int start, out int length) ? s.Substring(start + length) : string.Empty;
+        return new SingleItemIterator(XdmAtomicValue.String(result));
     }
 
     private static string SubstringBeforeImpl(string s, string sub)
@@ -771,8 +783,16 @@ internal static class StringFunctions
     /// <summary>Implements fn:compare($comparand1, $comparand2, $collation) as xs:integer?.</summary>
     internal static IXdmIterator FnCompare3(DynamicContext ctx, XdmSequence[] args)
     {
-        CheckCollation(args[2]);
-        return FnCompare2(ctx, args);
+        XdmCollation c = CollationArgument.Resolve(args[2]);
+        string? s1 = OptionalString(args[0]);
+        string? s2 = OptionalString(args[1]);
+        if (s1 is null || s2 is null)
+        {
+            return EmptyIterator.Instance;
+        }
+
+        int cmp = c.Compare(s1, s2);
+        return new SingleItemIterator(XdmAtomicValue.Integer((long)(cmp < 0 ? -1 : cmp > 0 ? 1 : 0)));
     }
 
     // =========================================================================
@@ -858,18 +878,6 @@ internal static class StringFunctions
         return ci.GetStringValue();
     }
 
-    /// <summary>
-    /// Validates that the collation URI in <paramref name="collationSeq"/> is the codepoint
-    /// collation (or empty, defaulting to codepoint). Raises FOCH0002 otherwise.
-    /// Per P2-09 scope: silently accept any collation URI and use codepoint comparison.
-    /// </summary>
-    private static void CheckCollation(XdmSequence collationSeq)
-    {
-        // P2-09 scope: accept any collation URI (defer proper collation support).
-        // If a non-codepoint collation is specified in future, raise FOCH0002 here.
-        // For now: no-op.
-        _ = collationSeq;
-    }
 
     // =========================================================================
     // Unicode case mapping helpers
