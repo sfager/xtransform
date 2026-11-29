@@ -126,7 +126,20 @@ internal static class StringFunctions
         double startD = OneDoubleOrNaN(args[1]);
         double lengthD = OneDoubleOrNaN(args[2]);
 
+        // -INF + INF is NaN, so no position satisfies the upper bound.
+        if (double.IsNegativeInfinity(startD) && double.IsPositiveInfinity(lengthD))
+        {
+            return new SingleItemIterator(XdmAtomicValue.String(string.Empty));
+        }
+
         return new SingleItemIterator(XdmAtomicValue.String(SubstringImpl(s, startD, lengthD)));
+    }
+
+    // fn:round for a finite double (halves go towards positive infinity), clamped to the int range.
+    private static int RoundHalfUp(double value)
+    {
+        double rounded = Math.Floor(value + 0.5);
+        return rounded >= int.MaxValue ? int.MaxValue : rounded <= int.MinValue ? int.MinValue : (int)rounded;
     }
 
     private static string SubstringImpl(string s, double startD, double lengthD)
@@ -140,7 +153,7 @@ internal static class StringFunctions
             return string.Empty;
         }
 
-        // F&O §7.4.3: round start and length *independently* using fn:round semantics (ToEven).
+        // F&O §7.4.3: round start and length *independently* with fn:round, which rounds halves towards positive infinity.
         // Then the end boundary = roundedStart + roundedLength.
         int cpCount = CodePointString.CodePointCount(s);
 
@@ -157,7 +170,7 @@ internal static class StringFunctions
         }
         else
         {
-            startRounded = (int)Math.Round(startD, MidpointRounding.ToEven);
+            startRounded = RoundHalfUp(startD);
         }
 
         // Compute end boundary: fn:round(start) + fn:round(length)
@@ -175,7 +188,7 @@ internal static class StringFunctions
         }
         else
         {
-            int lengthRounded = (int)Math.Round(lengthD, MidpointRounding.ToEven);
+            int lengthRounded = RoundHalfUp(lengthD);
             // Guard against overflow: if start is int.MinValue, adding lengthRounded may overflow
             if (startRounded == int.MinValue)
             {

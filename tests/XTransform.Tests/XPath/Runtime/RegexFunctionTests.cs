@@ -232,6 +232,20 @@ internal sealed class RegexFunctionTests
         Assert.That(StringResult("fn:replace('abc', '(b)', '<$1>')"), Is.EqualTo("a<b>c"));
     }
 
+    // F&O §7.6.3: a reference to a group that does not exist is the empty string; $N takes as many digits as still name a group.
+    [TestCase("fn:replace('abc', '(b)', '[$2]')", "a[]c")]
+    [TestCase("fn:replace('abc', '(b)', '[$11]')", "a[b1]c")]
+    [TestCase("fn:replace('abc', '(b)', '[$0$0]')", "a[bb]c")]
+    [TestCase("fn:replace('abc', '(b)|(x)', '[$2]')", "a[]c")]
+    [TestCase("fn:replace('abcdefghijk', '(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)', '$10$11')", "jk")]
+    [TestCase("fn:replace('abcdefghijk', '(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)', '$10$11')", "ja1k")]
+    [TestCase("fn:replace('abc', 'b', 'x\\$y')", "ax$yc")]
+    public void Replace_GroupReferences_FollowTheDigitRules(string expression, string expected)
+    {
+        // Arrange / Act / Assert
+        Assert.That(StringResult(expression), Is.EqualTo(expected));
+    }
+
     [Test]
     public void Replace_ZeroWidthPattern_ThrowsForx0003()
     {

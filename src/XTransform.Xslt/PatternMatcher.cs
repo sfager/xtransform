@@ -24,6 +24,26 @@ internal static class PatternMatcher
     /// <summary>Returns <see langword="true"/> when <paramref name="node"/> matches <paramref name="pattern"/>.</summary>
     public static bool Matches(PatternAst pattern, XdmNode node, DynamicContext context)
     {
+        // XSLT 2.0 §15.2: the captured substrings of xsl:analyze-string are an empty sequence while a pattern is evaluated.
+        if (context.Run.Tag is XsltRunState run && run.CurrentRegexMatch is not null)
+        {
+            System.Text.RegularExpressions.Match? outerMatch = run.CurrentRegexMatch;
+            run.CurrentRegexMatch = null;
+            try
+            {
+                return MatchesCore(pattern, node, context);
+            }
+            finally
+            {
+                run.CurrentRegexMatch = outerMatch;
+            }
+        }
+
+        return MatchesCore(pattern, node, context);
+    }
+
+    private static bool MatchesCore(PatternAst pattern, XdmNode node, DynamicContext context)
+    {
         switch (pattern)
         {
             case PathPatternAst path:
@@ -43,7 +63,7 @@ internal static class PatternMatcher
                 // here — but match each alternative as a safety net.
                 foreach (PatternAst alt in union.Alternatives)
                 {
-                    if (Matches(alt, node, context))
+                    if (MatchesCore(alt, node, context))
                     {
                         return true;
                     }

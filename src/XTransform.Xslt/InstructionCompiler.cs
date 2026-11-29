@@ -659,8 +659,8 @@ internal static class InstructionCompiler
             return null;
         }
 
-        if (!TryParsePattern(countAttr, element, bag, out XTransform.XPath.Ast.PatternAst? count) ||
-            !TryParsePattern(fromAttr, element, bag, out XTransform.XPath.Ast.PatternAst? from))
+        if (!TryParsePattern(countAttr, element, bag, out XTransform.XPath.Ast.PatternAst? count, scope) ||
+            !TryParsePattern(fromAttr, element, bag, out XTransform.XPath.Ast.PatternAst? from, scope))
         {
             return null;
         }

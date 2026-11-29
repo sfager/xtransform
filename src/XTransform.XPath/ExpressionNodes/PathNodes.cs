@@ -108,7 +108,10 @@ internal sealed class PathNode : ExpressionNode
 
             XdmItem? second = input.Next();
 
-            if (second is null)
+            // An axis step (optionally filtered) already delivers its nodes in document order without duplicates; any other
+            // step (a parenthesised sequence, a conditional, a function call) may not, so with one input node it is
+            // buffered and combined like the output of several input nodes (XPath 2.0 §3.2).
+            if (second is null && (step is AxisStepNode || step is FilterNode))
             {
                 // Single input item — evaluate step lazily (no dedup needed).
                 if (first is not XdmNode firstNode)
@@ -130,10 +133,21 @@ internal sealed class PathNode : ExpressionNode
                 List<XdmItem> allOutput = new List<XdmItem>();
 
                 // Process first item (already consumed).
+                if (second is null && first is not XdmNode)
+                {
+                    throw new XPathDynamicException(
+                        i == 0 ? XPathErrors.XPTY0020 : XPathErrors.XPTY0019,
+                        "A path step is being applied to an atomic value",
+                        step.Location);
+                }
+
                 AppendStepOutput(first, step, context, allOutput);
 
                 // Process second item (already consumed).
-                AppendStepOutput(second, step, context, allOutput);
+                if (second is not null)
+                {
+                    AppendStepOutput(second, step, context, allOutput);
+                }
 
                 // Process remaining items.
                 XdmItem? more;

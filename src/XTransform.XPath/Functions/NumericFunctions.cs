@@ -240,8 +240,9 @@ internal static class NumericFunctions
                     return av;
                 }
 
-                // F&O §6.4.4: Floor(x + 0.5) for half-to-+∞ rounding.
-                return XdmAtomicValue.Float((float)Math.Floor((double)f + 0.5));
+                // F&O §6.4.4: Floor(x + 0.5) for half-to-+∞ rounding; from -0.5 up to (not including) 0 the result is negative zero.
+                double roundedF = Math.Floor((double)f + 0.5);
+                return XdmAtomicValue.Float(roundedF == 0 && f < 0 ? -0f : (float)roundedF);
             }
 
             case XdmTypeCode.Double:
@@ -252,8 +253,9 @@ internal static class NumericFunctions
                     return av;
                 }
 
-                // F&O §6.4.4: Floor(x + 0.5) for half-to-+∞ rounding.
-                return XdmAtomicValue.Double(Math.Floor(d + 0.5));
+                // F&O §6.4.4: Floor(x + 0.5) for half-to-+∞ rounding; from -0.5 up to (not including) 0 the result is negative zero.
+                double rounded = Math.Floor(d + 0.5);
+                return XdmAtomicValue.Double(rounded == 0 && d < 0 ? -0.0 : rounded);
             }
 
             default:

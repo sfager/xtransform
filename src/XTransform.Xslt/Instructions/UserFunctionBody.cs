@@ -57,6 +57,10 @@ internal sealed class UserFunctionBody
         }
 
         int marker = run.VariableScopeMarker;
+
+        // XSLT 2.0 §15.2: the captured substrings are an empty sequence while a function body runs.
+        System.Text.RegularExpressions.Match? outerMatch = run.CurrentRegexMatch;
+        run.CurrentRegexMatch = null;
         try
         {
             for (int i = 0; i < ParamNames.Count; i++)
@@ -88,6 +92,7 @@ internal sealed class UserFunctionBody
         }
         finally
         {
+            run.CurrentRegexMatch = outerMatch;
             run.RestoreVariablesTo(marker);
         }
     }

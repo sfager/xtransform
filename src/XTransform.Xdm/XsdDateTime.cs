@@ -225,6 +225,27 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
                 return false;
         }
 
+        // XML Schema Part 2 §3.2.7 and F&O §17.1.2: 24:00:00 is the first instant of the next day. A time has no date,
+        // so only its hour becomes 0; a dateTime moves on to the next day.
+        if (hour == 24)
+        {
+            hour = 0;
+            if (kind == XsdDateTimeKind.DateTime)
+            {
+                day++;
+                if (day > DaysInMonth(year, month))
+                {
+                    day = 1;
+                    month++;
+                    if (month > 12)
+                    {
+                        month = 1;
+                        year++;
+                    }
+                }
+            }
+        }
+
         result = new XsdDateTime(kind, year, month, day, hour, minute, second, timezoneMinutes);
         return true;
     }
