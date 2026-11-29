@@ -307,7 +307,8 @@ internal sealed class XsltRunState
 
         try
         {
-            KeyIndex index = new KeyIndex();
+            XdmCollation? keyCollation = decls[0].CollationUri.Length > 0 && XdmCollation.TryGet(decls[0].CollationUri, out XdmCollation named) && !named.IsCodepoint ? named : null;
+            KeyIndex index = new KeyIndex(keyCollation);
             foreach (KeyDecl decl in decls)
             {
                 AddToKeyIndex(index, tree, decl, context);

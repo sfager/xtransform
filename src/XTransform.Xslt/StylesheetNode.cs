@@ -64,6 +64,9 @@ internal sealed class StylesheetElement : StylesheetNode
     /// <summary>The version in force here: this element's own, else the nearest ancestor's (XSLT 2.0 §3.5); empty when none is declared.</summary>
     public string EffectiveVersion { get; internal set; } = string.Empty;
 
+    /// <summary>The default collation URI in force here: the first recognised URI of the nearest <c>default-collation</c> (XSLT 2.0 §3.6.1); empty for the codepoint collation.</summary>
+    public string DefaultCollationUri { get; internal set; } = string.Empty;
+
     /// <summary>True when the effective version is below 2.0: expressions here use the XPath 1.0 compatibility rules (XSLT 2.0 §3.8).</summary>
     public bool BackwardsCompatible =>
         double.TryParse(EffectiveVersion, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double version) && version < 2.0;

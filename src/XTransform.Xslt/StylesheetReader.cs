@@ -56,7 +56,7 @@ internal static class StylesheetReader
             }
         }
 
-        root = ReadElement(reader, NamespaceBindings.Root.WithBaseUri(moduleUri is not null && System.Uri.TryCreate(moduleUri, System.UriKind.Absolute, out System.Uri? moduleAbsolute) ? moduleAbsolute.AbsoluteUri : null), effectiveVersion: null, xpathDefaultNamespace: string.Empty, System.Array.Empty<string>(), System.Array.Empty<string>(), moduleUri, diagnostics);
+        root = ReadElement(reader, NamespaceBindings.Root.WithBaseUri(moduleUri is not null && System.Uri.TryCreate(moduleUri, System.UriKind.Absolute, out System.Uri? moduleAbsolute) ? moduleAbsolute.AbsoluteUri : null), effectiveVersion: null, defaultCollation: string.Empty, xpathDefaultNamespace: string.Empty, System.Array.Empty<string>(), System.Array.Empty<string>(), moduleUri, diagnostics);
 
         // The reader may have more siblings at the top level if the document is malformed;
         // XmlReader will have thrown already if it's not well-formed XML.
@@ -119,6 +119,7 @@ internal static class StylesheetReader
         XmlReader reader,
         NamespaceBindings parentScope,
         string? effectiveVersion,
+        string defaultCollation,
         string xpathDefaultNamespace,
         IReadOnlyCollection<string> inheritedExcluded,
         IReadOnlyCollection<string> inheritedExtension,
@@ -201,6 +202,12 @@ internal static class StylesheetReader
             FindAttribute(element, XsltNamespace.Uri, "version");
         string? currentEffective = declaredHere ?? effectiveVersion;
         element.EffectiveVersion = currentEffective ?? string.Empty;
+
+        // XSLT 2.0 §3.6.1: default-collation is a list of URIs, of which the first one this processor recognises is used; it is inherited.
+        string? collationHere =
+            FindAttribute(element, string.Empty, "default-collation") ??
+            FindAttribute(element, XsltNamespace.Uri, "default-collation");
+        element.DefaultCollationUri = collationHere is null ? defaultCollation : CollationUris.FirstRecognised(collationHere) ?? defaultCollation;
         if (!string.IsNullOrEmpty(declaredHere))
         {
             element.DeclaredVersion = declaredHere!;
@@ -260,7 +267,7 @@ internal static class StylesheetReader
             {
                 case XmlNodeType.Element:
                     FlushText();
-                    StylesheetElement child = ReadElement(reader, inScope, currentEffective, element.XPathDefaultNamespace, element.ExcludedNamespaceUris, element.ExtensionNamespaceUris, moduleUri, diagnostics);
+                    StylesheetElement child = ReadElement(reader, inScope, currentEffective, element.DefaultCollationUri, element.XPathDefaultNamespace, element.ExcludedNamespaceUris, element.ExtensionNamespaceUris, moduleUri, diagnostics);
 
                     // XTSE0130: when a child of xsl:stylesheet/xsl:transform is in no namespace.
                     if (IsTopLevelContainer(element) &&

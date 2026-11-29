@@ -41,6 +41,9 @@ internal sealed class KeyDecl
     /// <summary>The <c>@use</c> expression text; empty when the value comes from the content of the element.</summary>
     public string UseExpression { get; }
 
+    /// <summary>The collation URI of the key: its <c>collation</c> attribute, else the default collation in force; empty for codepoint order.</summary>
+    public string CollationUri { get; init; } = string.Empty;
+
     /// <summary>True when the declaring stylesheet is backwards-compatible: a key value that is not a string is compared as one.</summary>
     public bool BackwardsCompatible { get; init; }
 
@@ -60,6 +63,11 @@ internal sealed class KeyDecl
 /// </summary>
 internal sealed class KeyValueComparer : IEqualityComparer<XdmAtomicValue>
 {
+    private readonly XdmCollation? _collation;
+
+    /// <summary>Initializes a comparer whose string comparison uses <paramref name="collation"/> (null for codepoint order).</summary>
+    public KeyValueComparer(XdmCollation? collation = null) => _collation = collation;
+
     /// <summary>The shared instance.</summary>
     public static KeyValueComparer Instance { get; } = new KeyValueComparer();
 
@@ -79,7 +87,7 @@ internal sealed class KeyValueComparer : IEqualityComparer<XdmAtomicValue>
         y = AsComparable(y);
         try
         {
-            return XTransform.XPath.Operators.ComparisonOperators.ValueEqual(x, y) == true;
+            return XTransform.XPath.Operators.ComparisonOperators.ValueEqual(x, y, _collation) == true;
         }
         catch (XTransformException)
         {
@@ -100,7 +108,7 @@ internal sealed class KeyValueComparer : IEqualityComparer<XdmAtomicValue>
 
         if (type == XdmTypeCode.String || type == XdmTypeCode.AnyUri)
         {
-            return value.GetStringValue().GetHashCode();
+            return _collation is null ? value.GetStringValue().GetHashCode() : _collation.GetKey(value.GetStringValue()).GetHashCode();
         }
 
         // Date and time values compare as instants, whatever their time zone, so they share a bucket by kind.
@@ -114,8 +122,11 @@ internal sealed class KeyValueComparer : IEqualityComparer<XdmAtomicValue>
 /// <summary>Lazily-built index for one <c>(document, key name)</c> pair.</summary>
 internal sealed class KeyIndex
 {
-    private readonly Dictionary<XdmAtomicValue, List<XdmNode>> _buckets =
-        new Dictionary<XdmAtomicValue, List<XdmNode>>(KeyValueComparer.Instance);
+    private readonly Dictionary<XdmAtomicValue, List<XdmNode>> _buckets;
+
+    /// <summary>Initializes an index whose string keys are compared with <paramref name="collation"/> (null for codepoint order).</summary>
+    public KeyIndex(XdmCollation? collation = null) =>
+        _buckets = new Dictionary<XdmAtomicValue, List<XdmNode>>(collation is null ? KeyValueComparer.Instance : new KeyValueComparer(collation));
 
     /// <summary>True when a backwards-compatible declaration put string keys in the index.</summary>
     public bool HasBackwardsCompatibleKeys { get; private set; }

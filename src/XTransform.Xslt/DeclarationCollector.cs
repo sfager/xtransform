@@ -424,7 +424,12 @@ internal static class DeclarationCollector
             keys[name] = group;
         }
 
-        group.Add(new KeyDecl(element, precedence, name, match, use) { BackwardsCompatible = backwardsCompatible });
+        string? collationAttr = GetAttribute(element, "collation")?.Trim();
+        group.Add(new KeyDecl(element, precedence, name, match, use)
+        {
+            BackwardsCompatible = backwardsCompatible,
+            CollationUri = string.IsNullOrEmpty(collationAttr) ? element.DefaultCollationUri : collationAttr!,
+        });
     }
 
     // A stylesheet whose version is below 2.0 runs in backwards-compatible mode (XSLT 2.0 §3.8).

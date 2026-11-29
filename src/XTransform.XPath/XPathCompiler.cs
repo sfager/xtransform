@@ -41,6 +41,7 @@ internal static class XPathCompiler
     /// Pass <see langword="null"/> when no external variables are in scope.
     /// </param>
     /// <param name="backwardsCompatible">True when XPath 1.0 compatibility mode is in force for the expression.</param>
+    /// <param name="defaultCollation">The default collation URI of the static context; null or the codepoint URI for the codepoint collation.</param>
     /// <returns>A <see cref="CompiledExpression"/> holding the root node and slot count.</returns>
     /// <exception cref="XPathStaticException">
     /// Thrown for static errors: XPST0008 (undeclared variable), XPST0017 (unknown/arity-mismatch
@@ -51,7 +52,8 @@ internal static class XPathCompiler
         IStaticNamespaceResolver namespaces,
         FunctionLibrary functions,
         IReadOnlyDictionary<QName, SequenceType>? externalVariables = null,
-        bool backwardsCompatible = false)
+        bool backwardsCompatible = false,
+        string? defaultCollation = null)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (ast is null)
@@ -70,7 +72,7 @@ internal static class XPathCompiler
         }
 #pragma warning restore CA1510
 
-        CompilerState state = new CompilerState(namespaces, functions, externalVariables, backwardsCompatible);
+        CompilerState state = new CompilerState(namespaces, functions, externalVariables, backwardsCompatible, defaultCollation);
         ExpressionNode root = state.CompileAst(ast);
         return new CompiledExpression(root, state.Slots.SlotCount);
     }
@@ -86,6 +88,7 @@ internal static class XPathCompiler
     /// Optional externally-scoped variable bindings. See <see cref="Compile"/> for details.
     /// </param>
     /// <param name="backwardsCompatible">True when XPath 1.0 compatibility mode is in force for the expression.</param>
+    /// <param name="defaultCollation">The default collation URI of the static context; null or the codepoint URI for the codepoint collation.</param>
     /// <returns>A <see cref="CompiledExpression"/> holding the root node and slot count.</returns>
     /// <exception cref="XPathStaticException">
     /// Thrown for both parser errors (XPST0003) and compiler static errors.
@@ -96,7 +99,8 @@ internal static class XPathCompiler
         IStaticNamespaceResolver namespaces,
         FunctionLibrary functions,
         IReadOnlyDictionary<QName, SequenceType>? externalVariables = null,
-        bool backwardsCompatible = false)
+        bool backwardsCompatible = false,
+        string? defaultCollation = null)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (expression is null)
@@ -106,7 +110,7 @@ internal static class XPathCompiler
 #pragma warning restore CA1510
 
         XPathAst ast = XPathParser.ParseExpression(expression, span, namespaces);
-        return Compile(ast, namespaces, functions, externalVariables, backwardsCompatible);
+        return Compile(ast, namespaces, functions, externalVariables, backwardsCompatible, defaultCollation);
     }
 
     // ── Internal compiler state ────────────────────────────────────────────────
@@ -122,13 +126,21 @@ internal static class XPathCompiler
         internal readonly SlotAllocator Slots = new SlotAllocator();
         private readonly CompileScope _scope;
         private readonly bool _compat;
+        private readonly XdmCollation? _collation;
+        private readonly string _collationUri;
 
         internal CompilerState(IStaticNamespaceResolver namespaces, FunctionLibrary functions,
-                               IReadOnlyDictionary<QName, SequenceType>? externalVariables = null, bool backwardsCompatible = false)
+                               IReadOnlyDictionary<QName, SequenceType>? externalVariables = null, bool backwardsCompatible = false, string? defaultCollation = null)
         {
             _namespaces = namespaces;
             _functions = functions;
             _compat = backwardsCompatible;
+            if (defaultCollation is not null && XdmCollation.TryGet(defaultCollation, out XdmCollation known) && !known.IsCodepoint)
+            {
+                _collation = known;
+            }
+
+            _collationUri = _collation is null ? XdmCollation.CodepointUri : _collation.Uri;
             _scope = new CompileScope(Slots);
 
             // Pre-seed any externally-provided variable bindings (e.g. xsl:param, xsl:variable).
@@ -325,31 +337,31 @@ internal static class XPathCompiler
             {
                 // General comparisons
                 case ComparisonOp.Equals:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.Equals, left, right, _compat);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.Equals, left, right, _compat, _collation);
                 case ComparisonOp.NotEquals:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.NotEquals, left, right, _compat);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.NotEquals, left, right, _compat, _collation);
                 case ComparisonOp.LessThan:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.LessThan, left, right, _compat);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.LessThan, left, right, _compat, _collation);
                 case ComparisonOp.LessThanOrEqual:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.LessThanOrEqual, left, right, _compat);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.LessThanOrEqual, left, right, _compat, _collation);
                 case ComparisonOp.GreaterThan:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.GreaterThan, left, right, _compat);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.GreaterThan, left, right, _compat, _collation);
                 case ComparisonOp.GreaterThanOrEqual:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.GreaterThanOrEqual, left, right, _compat);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.GreaterThanOrEqual, left, right, _compat, _collation);
 
                 // Value comparisons
                 case ComparisonOp.Eq:
-                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Eq, left, right);
+                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Eq, left, right, _collation);
                 case ComparisonOp.Ne:
-                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Ne, left, right);
+                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Ne, left, right, _collation);
                 case ComparisonOp.Lt:
-                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Lt, left, right);
+                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Lt, left, right, _collation);
                 case ComparisonOp.Le:
-                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Le, left, right);
+                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Le, left, right, _collation);
                 case ComparisonOp.Gt:
-                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Gt, left, right);
+                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Gt, left, right, _collation);
                 case ComparisonOp.Ge:
-                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Ge, left, right);
+                    return new ValueComparisonNode(cmp.Span, ValueComparisonOp.Ge, left, right, _collation);
 
                 // Node identity / order
                 case ComparisonOp.Is:
@@ -502,7 +514,17 @@ internal static class XPathCompiler
         {
             // XPath 2.0 §2.3.3 — XPST0017: unknown function or arity mismatch.
             int arity = call.Arguments.Length;
-            if (!_functions.TryResolve(call.Name, arity, out FunctionSignature? signature))
+
+            // XPath 2.0 §2.1.1: fn:default-collation() is the collation of the static context.
+            if (arity == 0 && call.Name.LocalName == "default-collation" && call.Name.NamespaceUri == BuiltInFunctionLibrary.FnNamespace)
+            {
+                return new LiteralNode(call.Span, XdmAtomicValue.String(_collationUri));
+            }
+
+            // A function that takes a collation as its last optional argument gets the default collation of the static context when none is given.
+            bool addCollation = _collation is not null && call.Name.NamespaceUri == BuiltInFunctionLibrary.FnNamespace && TakesCollation(call.Name.LocalName, arity);
+            int resolvedArity = addCollation ? arity + 1 : arity;
+            if (!_functions.TryResolve(call.Name, resolvedArity, out FunctionSignature? signature))
             {
                 if (_compat)
                 {
@@ -517,7 +539,7 @@ internal static class XPathCompiler
             }
 
             ImmutableArray<ExpressionNode>.Builder argBuilder =
-                ImmutableArray.CreateBuilder<ExpressionNode>(call.Arguments.Length);
+                ImmutableArray.CreateBuilder<ExpressionNode>(call.Arguments.Length + (addCollation ? 1 : 0));
             foreach (XPathAst arg in call.Arguments)
             {
                 argBuilder.Add(CompileAst(arg));
@@ -534,8 +556,21 @@ internal static class XPathCompiler
                 signature = signature with { Invoker = signature.BindStaticContext(_namespaces) };
             }
 
+            if (addCollation)
+            {
+                argBuilder.Add(new LiteralNode(call.Span, XdmAtomicValue.String(_collationUri)));
+            }
+
             return new FunctionCallNode(call.Span, signature!, argBuilder.MoveToImmutable());
         }
+
+        // The functions with an optional trailing collation argument, with the arity that leaves it out (F&O §7.5, §15).
+        private static bool TakesCollation(string name, int arity) => arity switch
+        {
+            1 => name is "min" or "max" or "distinct-values",
+            2 => name is "compare" or "contains" or "starts-with" or "ends-with" or "substring-before" or "substring-after" or "deep-equal" or "index-of",
+            _ => false,
+        };
 
         // The numeric functions take a numeric argument, which compatibility mode converts with fn:number (as for an xs:double parameter).
         private static bool IsNumericFunction(QName name) =>

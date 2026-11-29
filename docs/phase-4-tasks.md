@@ -180,7 +180,7 @@ to keep adjacent text nodes (and top-level attributes) as separate items (P4-19)
 
 ## P4-05 Collations
 
-- [ ] Done
+- [x] Done
 
 **Scope.** `collation` attributes on `xsl:sort`, `xsl:for-each-group`, `xsl:key`, and the default
 collation (`default-collation` attribute), with the Unicode codepoint collation and a
@@ -190,6 +190,8 @@ collation argument in the XPath layer — wire the dynamic context's default thr
 
 **Acceptance.** `collations` set ≥ 80% passing; implementation-defined choices (which language
 tags are supported) recorded in `docs/implementation-defined.md`.
+
+**Result.** `collations`: 41 of 42 pass (98%; was 15); the one failure needs `xsl:evaluate` (XSLT 3.0). Core shard 5,624 → 5,653 of 6,006 (29 fixed, none regressed). A collation class (codepoint, HTML case-blind, UCA with `lang` / `strength`) is used by `xsl:sort`, `xsl:for-each-group`, `xsl:key`, string comparisons and the collation functions, with `default-collation` inherited per element and applied by the XPath compiler. `index-of` and `distinct-values` now treat untyped values as strings. Left: pattern predicates and match patterns use codepoint order.
 
 ## P4-06 `xsl:decimal-format` and `fn:format-number`
 

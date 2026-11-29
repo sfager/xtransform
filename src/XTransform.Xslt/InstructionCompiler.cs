@@ -1444,7 +1444,7 @@ internal static class InstructionCompiler
             return null;
         }
 
-        return new SortKey(select, content, order, dataType, caseOrder, lang, collation, stable, element.Location);
+        return new SortKey(select, content, order, dataType, caseOrder, lang, collation, stable, element.Location) { DefaultCollation = element.DefaultCollationUri };
     }
 
     private static bool IsValidLiteral(CompiledAvt? avt, string a, string b)
@@ -1604,7 +1604,7 @@ internal static class InstructionCompiler
 
         List<SortKey> sorts = CompileSortKeys(element, scope, bag);
         XsltInstruction body = CompileChildren(element, scope, bag);
-        return new ForEachGroupInstruction(select!, method, key, pattern, collation, sorts, body, element.Location);
+        return new ForEachGroupInstruction(select!, method, key, pattern, collation, sorts, body, element.Location) { DefaultCollation = element.DefaultCollationUri };
     }
 
     // ── xsl:next-match / xsl:apply-imports (XSLT 2.0 §6.7) ──────────────────────
@@ -1848,7 +1848,7 @@ internal static class InstructionCompiler
 
             Dictionary<QName, SequenceType> externals = scope.AsExternalVariables();
             CompiledExpression ce = XPathCompiler.ParseAndCompile(
-                expression, scopeElement.Location, resolver, s_functions ?? BuiltInFunctionLibrary.Instance, externals, scopeElement.BackwardsCompatible);
+                expression, scopeElement.Location, resolver, s_functions ?? BuiltInFunctionLibrary.Instance, externals, scopeElement.BackwardsCompatible, scopeElement.DefaultCollationUri);
             // XSLT 2.0 §3.8: where one item is wanted, backwards-compatible code takes the first of a longer sequence.
             ExpressionNode root = firstItemInCompat && scopeElement.BackwardsCompatible
                 ? new CompatConversionNode(CompatConversion.FirstItem, ce.Root)

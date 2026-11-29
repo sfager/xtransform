@@ -112,7 +112,7 @@ internal sealed class CompatConversionNode : ExpressionNode
 internal static class CompatComparison
 {
     /// <summary>Compares two operand sequences with the XPath 1.0 rules.</summary>
-    public static bool Evaluate(GeneralComparisonOp op, IXdmIterator left, IXdmIterator right, SourceSpan location)
+    public static bool Evaluate(GeneralComparisonOp op, IXdmIterator left, IXdmIterator right, SourceSpan location, XdmCollation? collation = null)
     {
         List<XdmItem> leftItems = Drain(left);
         List<XdmItem> rightItems = Drain(right);
@@ -131,7 +131,7 @@ internal static class CompatComparison
                 r = NumericFunctions.NumberValue(r);
             }
 
-            return GeneralComparison.EvaluatePair(op, l, r, location);
+            return GeneralComparison.EvaluatePair(op, l, r, location, collation);
         }
 
         List<XdmAtomicValue> leftAtoms = Atomize(leftItems);
@@ -173,7 +173,7 @@ internal static class CompatComparison
                     b = cast!;
                 }
 
-                if (GeneralComparison.EvaluatePair(op, a, b, location))
+                if (GeneralComparison.EvaluatePair(op, a, b, location, collation))
                 {
                     return true;
                 }
