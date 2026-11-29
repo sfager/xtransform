@@ -82,6 +82,11 @@ internal sealed class CopyInstruction : XsltInstruction
             case XdmNodeKind.Document:
                 // A document node copies to a new document node with the content the body constructs (XSLT 2.0 §11.9).
                 receiver.StartDocument();
+                if (node.Handle.Tree.UnparsedEntities is { } entities && receiver is IUnparsedEntityReceiver entityReceiver)
+                {
+                    entityReceiver.UnparsedEntities(entities);
+                }
+
                 try
                 {
                     Body.Execute(context, receiver, run);

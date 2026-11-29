@@ -95,7 +95,7 @@ internal static class SystemFunctions
             "product-version" => "0.3.0",
             "is-schema-aware" => "no",
             "supports-serialization" => "yes",
-            "supports-backwards-compatibility" => "no",
+            "supports-backwards-compatibility" => "yes",
             "supports-namespace-axis" => "no",
             _ => string.Empty,
         };
@@ -127,14 +127,17 @@ internal static class SystemFunctions
                 SourceSpan.None);
         }
 
-        // Schema-unaware: only the built-in XML Schema types exist.
+        // A basic (schema-unaware) processor knows the primitive types of XML Schema, xs:integer, the two duration subtypes and the
+        // XDM types (XSLT 2.0 §21.1); the other derived types (xs:int, xs:NCName, ...) and the list types need schema support.
         if (!string.Equals(uri, BuiltInFunctionLibrary.XsNamespace, StringComparison.Ordinal))
         {
             return false;
         }
 
-        return CastTable.TryGetTypeCode(local, out _) ||
-               local is "anyType" or "anySimpleType" or "anyAtomicType" or "untyped";
+        return local is "string" or "boolean" or "decimal" or "float" or "double" or "duration" or "dateTime" or "time" or "date"
+            or "gYearMonth" or "gYear" or "gMonthDay" or "gDay" or "gMonth" or "hexBinary" or "base64Binary" or "anyURI" or "QName"
+            or "integer" or "dayTimeDuration" or "yearMonthDuration" or "untypedAtomic"
+            or "anyType" or "anySimpleType" or "anyAtomicType" or "untyped";
     }
 
     // ── unparsed-text (§16.2) ────────────────────────────────────────────────

@@ -50,6 +50,12 @@ internal static class TinyTreeEmitter
             }
 
             EmitOne(tree, i, depth, sink, open);
+
+            // Copying the whole document takes its unparsed entities with it, once the document has started.
+            if (i == 0 && startIndex == 0 && tree.UnparsedEntities is { } entities && sink is IUnparsedEntityReceiver entityReceiver)
+            {
+                entityReceiver.UnparsedEntities(entities);
+            }
         }
 
         while (open.Count > 0)

@@ -41,6 +41,11 @@ internal static class UriFunctions
             : new SingleItemIterator(XdmAtomicValue.AnyUri(baseUri));
     }
 
+    // CA2249 suppressed: string.Contains(char) is not in the netstandard2.0 API surface we write against.
+#pragma warning disable CA2249
+    private static bool HasHash(string text) => text.IndexOf('#') >= 0;
+#pragma warning restore CA2249
+
     internal static IXdmIterator Resolve(XdmSequence relativeArg, string baseUri)
     {
         XdmItem? relativeItem = relativeArg.FirstOrNull();
@@ -49,7 +54,8 @@ internal static class UriFunctions
             return EmptyIterator.Instance;
         }
 
-        if (!Uri.TryCreate(baseUri, UriKind.Absolute, out Uri? baseResult))
+        // F&O §8.1: the base must be an absolute URI, which has no fragment, and the relative reference at most one "#".
+        if (HasHash(baseUri) || !Uri.TryCreate(baseUri, UriKind.Absolute, out Uri? baseResult))
         {
             throw new XPathDynamicException(
                 XPathErrors.FORG0002,
@@ -58,7 +64,7 @@ internal static class UriFunctions
         }
 
         string relative = relativeItem.GetStringValue();
-        if (!Uri.TryCreate(baseResult, relative, out Uri? resolved))
+        if (relative.IndexOf('#') != relative.LastIndexOf('#') || !Uri.TryCreate(baseResult, relative, out Uri? resolved))
         {
             throw new XPathDynamicException(
                 XPathErrors.FORG0002,

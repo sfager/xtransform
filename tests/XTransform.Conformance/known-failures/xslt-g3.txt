@@ -122,7 +122,6 @@ include/include-0101  # [Compile] any-of: expected a result but got XTSE0010: Th
 include/include-0102  # [Compile] expected a result but got XTSE0165: Cannot retrieve stylesheet module at file:///C:/Code/dotnet/xtra...
 include/include-0103  # [Compile] expected a result but got XTSE0165: Cannot retrieve stylesheet module at file:///C:/Code/dotnet/xtra...
 initial-mode/initial-mode-002  # [Compare] expected error XTDE0045 but the transformation succeeded
-initial-template/initial-template-081  # [Compare] expected error XTDE0160 but the transformation succeeded
 key/key-026  # [Compare] XML differs. Expected: <out>Number of IDs accumulated: 10</out> Actual: <?xml version="1.0" encoding...
 key/key-047  # [Run] expected a result but got XTTE0790: Argument 1 of the function does not match its required type: Functio...
 key/key-055  # [Compare] XML differs. Expected: <?xml version="1.0" encoding="UTF-8"?>
@@ -238,8 +237,6 @@ regex-syntax-xslt20/regex-syntax-xslt20-0987  # [Compare] assert was false: /tru
 regex/regex-024  # [Compare] XML differs. Expected: <a>He said, "I don't" eat [grass](b5)</a> Actual: <?xml version="1.0" encodin...
 regex/regex-025  # [Compare] XML differs. Expected: <a>He said, [I don't]## eat [grass]##</a> Actual: <?xml version="1.0" encodin...
 regex/regex-031  # [Compare] XML differs. Expected: <?xml version="1.0" encoding="UTF-8"?>
-resolve-uri/resolve-uri-018  # [Compare] expected error FORG0002 but the transformation succeeded
-resolve-uri/resolve-uri-019  # [Compare] expected error FORG0002 but the transformation succeeded
 resolve-uri/resolve-uri-021  # [Compare] XML differs. Expected: <out><e>resolve-uri/level1/element.xml</e><p>resolve-uri/level1/pi.xml</p></o...
 result-document/result-document-0286  # [Compile] expected a result but got XTSE0020: xsl:output: 'Q{http://example.com}format2' is not a valid value ...
 result-document/result-document-0287  # [Compile] expected a result but got XTSE0020: xsl:output: 'Q{http://example.com/}format2' is not a valid value...
@@ -264,12 +261,10 @@ strip-space/strip-space-023  # [Compare] expected error XPDY0002 but the transfo
 strip-type-annotations/strip-type-annotations-023  # [Compare] assert was false: every $e in /out/* satisfies $e='falsetruetrue'
 strip-type-annotations/strip-type-annotations-024  # [Compare] assert was false: every $e in /out/* satisfies $e='falsetruetrue'
 strip-type-annotations/strip-type-annotations-025  # [Compare] assert was false: every $e in /out/* satisfies $e='falsetruetrue'
-system-property/system-property-019  # [Compare] assert was false: /out="yes"
 system-property/system-property-022  # [Compile] expected error XTDE3160, got XTSE0010: Unknown XSLT element xsl:evaluate
 try/try-015  # [Compare] XML differs. Expected: <out>5</out> Actual: <?xml version="1.0" encoding="UTF-8"?><out />
 try/try-017  # [Compare] XML differs. Expected: <out>5</out> Actual: <?xml version="1.0" encoding="UTF-8"?><out />
 try/try-026  # [Compare] XML differs. Expected: <out>5</out> Actual: <?xml version="1.0" encoding="UTF-8"?><out />
-type-available/type-available-0148  # [Compare] XML differs. Expected: <out><int>false</int><short>false</short><NCName>false</NCName><ID>false</ID>...
 type/type-0122  # [Compare] XML differs. Expected: <?xml version="1.0" encoding="UTF-8"?><out xmlns:xs="http://www.w3.org/2001/X...
 type/type-0166  # [Compare] expected error XPTY0004 but the transformation succeeded
 type/type-0168a  # [Compare] expected error XPTY0004 but the transformation succeeded
@@ -1526,9 +1521,6 @@ unicode-90/unicode90-Zs-035  # [Compare] assert was false: /res = 'true'
 unicode-90/unicode90-Zs-036  # [Compare] expected a result but got internal TimeoutException: transformation timed out
 unicode-90/unicode90-Zs-037  # [Compare] expected a result but got internal TimeoutException: transformation timed out
 unicode-90/unicode90-Zs-038  # [Compare] assert was false: /res = 'true'
-unparsed-entity-uri/unparsed-entity-05  # [Compare] assert was false: /out/a = 'true'
-unparsed-entity-uri/unparsed-entity-06  # [Compare] assert was false: /out/a = 'true'
-unparsed-entity-uri/unparsed-entity-11  # [Compare] assert was false: /out = 'true'
 unparsed-entity-uri/unparsed-entity-50  # [Compare] assert was false: //img/@src="images\epub\dgr-en-08sdexample06-a.jpg"
 unparsed-text/unparsed-text-2001  # [Run] expected a result but got FOUT1170: unparsed-text: the resource is not valid in its encoding
 unparsed-text/unparsed-text-2002  # [Run] expected a result but got FOUT1170: unparsed-text: 'https://www.w3.org/Consortium/mission.html' could no...
@@ -1550,7 +1542,6 @@ version/version-012  # [Compare] XML differs. Expected: <testing>fallback</testi
 version/version-020  # [Compare] XML differs. Expected: <a>12</a> Actual: <?xml version="1.0" encoding="UTF-8"?><a />
 version/version-022  # [Compare] XML differs. Expected: <o val="42"/> Actual: <?xml version="1.0" encoding="UTF-8"?>
 version/version-029  # [Compare] XML differs. Expected: <out>we fell back<a key="1"><b>a,b,c,d</b></a><a key="2"><b>e,f,g,h</b></a><a...
-version/version-031  # [Compare] expected error XTDE0160 but the transformation succeeded
 version/version-032  # [Compare] assert was false: /out="Fallback: extension was not found."
 whitespace/whitespace-001  # [Compile] expected a result but got XTSE0010: xsl:analyze-string may contain only xsl:matching-substring, xsl:...
 whitespace/whitespace-006  # [Run] expected a result but got XTDE0410: An attribute node follows content of the element it belongs to

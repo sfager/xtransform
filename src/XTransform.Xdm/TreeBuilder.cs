@@ -9,7 +9,7 @@ namespace XTransform.Xdm;
 /// <see cref="TreeBuilder"/> as the sink of a child <c>DynamicContext</c>, runs the
 /// template body, calls <see cref="Build"/>, and uses the returned node in the parent.
 /// </summary>
-internal sealed class TreeBuilder : IResultReceiver
+internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
 {
     private readonly TinyTreeBuilder _builder;
     private bool _documentStarted;
@@ -19,6 +19,9 @@ internal sealed class TreeBuilder : IResultReceiver
     {
         _builder = new TinyTreeBuilder(namePool, baseUri);
     }
+
+    /// <inheritdoc/>
+    public void UnparsedEntities(System.Collections.Generic.IReadOnlyDictionary<string, UnparsedEntity> entities) => _builder.UnparsedEntities(entities);
 
     /// <inheritdoc/>
     public void StartDocument()

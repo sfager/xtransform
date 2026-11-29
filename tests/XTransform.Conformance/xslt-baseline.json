@@ -4,11 +4,11 @@
   "suite": "xslt30-test",
   "xsltCommit": "see eng/test-suites.env",
   "measuredAt": "2026-11-28",
-  "coreInScope": 6006,
-  "corePassed": 5669,
+  "coreInScope": 6001,
+  "corePassed": 5673,
   "unicode90InScope": 1460,
   "unicode90Passed": 192,
-  "inScopeCount": 7466,
-  "passed": 5861,
+  "inScopeCount": 7461,
+  "passed": 5865,
   "minimumPassRate": 0.40
 }

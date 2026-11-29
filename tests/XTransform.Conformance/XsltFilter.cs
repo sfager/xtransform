@@ -60,6 +60,12 @@ internal static class XsltFilter
                 return false;
             }
 
+            // The same for backwards_compatibility (P4-25): the tests that describe a processor without it do not apply.
+            if (!dep.Satisfied && dep.Type == "feature" && dep.Value.Trim() == "backwards_compatibility")
+            {
+                return false;
+            }
+
             if (dep.Type == "feature" && dep.Satisfied && s_excludedFeatures.Contains(dep.Value.Trim()))
             {
                 return false;
