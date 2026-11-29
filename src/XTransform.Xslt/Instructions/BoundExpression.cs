@@ -18,12 +18,16 @@ namespace XTransform.Xslt.Instructions;
 internal sealed class BoundExpression
 {
     /// <summary>Initializes a bound expression.</summary>
-    public BoundExpression(ExpressionNode root, int slotCount, IReadOnlyList<QName> externals)
+    public BoundExpression(ExpressionNode root, int slotCount, IReadOnlyList<QName> externals, int[]? usedExternalSlots = null)
     {
         Root = root;
         SlotCount = slotCount;
         Externals = externals;
+        UsedExternalSlots = usedExternalSlots;
     }
+
+    /// <summary>The externals the expression refers to (indexes into <see cref="Externals"/>); null when all of them are filled.</summary>
+    public int[]? UsedExternalSlots { get; }
 
     /// <summary>Compiled expression root.</summary>
     public ExpressionNode Root { get; }
@@ -38,9 +42,20 @@ internal sealed class BoundExpression
     public DynamicContext Prepare(DynamicContext parent, XsltRunState run)
     {
         DynamicContext ctx = parent.WithFrame(SlotCount);
-        for (int i = 0; i < Externals.Count; i++)
+        int[]? used = UsedExternalSlots;
+        if (used is null)
         {
-            ctx.LocalFrame[i] = run.LookupVariable(Externals[i]);
+            for (int i = 0; i < Externals.Count; i++)
+            {
+                ctx.LocalFrame[i] = run.LookupVariable(Externals[i]);
+            }
+        }
+        else
+        {
+            for (int k = 0; k < used.Length; k++)
+            {
+                ctx.LocalFrame[used[k]] = run.LookupVariable(Externals[used[k]]);
+            }
         }
 
         return ctx;

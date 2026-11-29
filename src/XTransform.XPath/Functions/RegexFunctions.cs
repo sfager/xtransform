@@ -24,6 +24,13 @@ internal static class RegexFunctions
     private static readonly ConcurrentDictionary<string, Regex>
         s_regexCache = new ConcurrentDictionary<string, Regex>(StringComparer.Ordinal);
 
+    // The same cache for patterns used without flags (the usual case), looked up by the pattern itself so a call allocates no key.
+    private static readonly ConcurrentDictionary<string, Regex>
+        s_regexCacheNoFlags = new ConcurrentDictionary<string, Regex>(StringComparer.Ordinal);
+
+    // A cache that grows without bound is a leak in a long-lived process that sees many different patterns; past this size it is emptied.
+    private const int MaxCachedPatterns = 2000;
+
     // =========================================================================
     // F&O §7.6.2 — fn:matches
     // =========================================================================
@@ -182,6 +189,12 @@ internal static class RegexFunctions
     // F&O §7.6
     internal static Regex GetOrCompile(string xpathPattern, string flags, SourceSpan location)
     {
+        bool noFlags = flags.Length == 0;
+        if (noFlags && s_regexCacheNoFlags.TryGetValue(xpathPattern, out Regex? cachedNoFlags))
+        {
+            return cachedNoFlags;
+        }
+
         // Use '\x00' (NUL) as separator since it cannot appear in XPath patterns.
         string key = xpathPattern + "\x00" + flags;
         if (s_regexCache.TryGetValue(key, out Regex? cached))
@@ -213,7 +226,18 @@ internal static class RegexFunctions
         }
 
         // Store in cache; if another thread already stored a value, that is fine — use the cached one.
+        if (s_regexCache.Count >= MaxCachedPatterns)
+        {
+            s_regexCache.Clear();
+            s_regexCacheNoFlags.Clear();
+        }
+
         s_regexCache.TryAdd(key, rx);
+        if (noFlags)
+        {
+            s_regexCacheNoFlags.TryAdd(xpathPattern, rx);
+        }
+
         return rx;
     }
 

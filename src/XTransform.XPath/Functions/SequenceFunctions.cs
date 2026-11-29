@@ -62,7 +62,7 @@ internal static class SequenceFunctions
     /// Core distinct-values implementation: yields the first occurrence of each distinct value.
     /// Two values are distinct unless ValueEqual returns true.
     /// Special case: NaN == NaN per F&amp;O §15.1.3.
-    /// O(n²) — acceptable for typical sequence sizes.
+    /// Linear for strings, numbers and booleans; quadratic only among the values of other types.
     /// </summary>
     // F&O §15.1.3
     private static IXdmIterator DistinctValuesImpl(XdmSequence seq, XdmCollation? coll)
@@ -73,15 +73,30 @@ internal static class SequenceFunctions
         }
 
         List<XdmAtomicValue> result = new List<XdmAtomicValue>(seq.Count);
+        // Strings, numbers and booleans are found through a hash of a key; the other types (dates, durations, QNames) are compared one by one
+        // against the values of the other types seen so far.
+        HashSet<string> seenKeys = new HashSet<string>(StringComparer.Ordinal);
+        List<XdmAtomicValue> others = new List<XdmAtomicValue>();
         int seqCount = seq.Count;
         for (int i = 0; i < seqCount; i++)
         {
             XdmAtomicValue av = UntypedAsString((XdmAtomicValue)seq[i]);
+            string? key = Operators.AtomicKey.Of(av, coll);
+            if (key is not null)
+            {
+                if (seenKeys.Add(key))
+                {
+                    result.Add(av);
+                }
+
+                continue;
+            }
+
             bool alreadySeen = false;
-            int resultCount = result.Count;
+            int resultCount = others.Count;
             for (int j = 0; j < resultCount; j++)
             {
-                XdmAtomicValue existing = result[j];
+                XdmAtomicValue existing = others[j];
                 // F&O §15.1.3: NaN equals NaN in distinct-values (unlike op:numeric-equal).
                 if (BothNaN(av, existing))
                 {
@@ -98,6 +113,7 @@ internal static class SequenceFunctions
 
             if (!alreadySeen)
             {
+                others.Add(av);
                 result.Add(av);
             }
         }

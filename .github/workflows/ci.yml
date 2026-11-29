@@ -110,7 +110,7 @@ jobs:
 
   # XSLT conformance (gate G3) runs as two shards so a pull request gets fast feedback:
   #   core       everything except the Unicode 9.0 stress set (about 2 minutes)
-  #   unicode-90 the stress set (its inputs are up to 54 MB; about an hour at the time of writing)
+  #   unicode-90 the stress set (its inputs are up to 54 MB; about 20 minutes on a developer machine in Release)
   # A failing test that is not listed in known-failures/xslt-g3.txt fails the shard, and
   # eng/check-xslt-baseline.sh enforces the per-shard floors and the combined 40% gate.
   conformance-xslt:

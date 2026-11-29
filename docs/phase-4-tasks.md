@@ -679,6 +679,8 @@ a million-item `for` loop and a million-item sort.
 **Acceptance.**
 - Loading a 54 MB document in under 5 seconds and under 1.5 GB working set.
 - The full `unicode-90` shard (without a known-failures list) in under 15 minutes in CI.
+
+**Progress (branch `p4-27-large-input`).** Loading was already inside the limit: the 54 MB `unicode-C.xml` loads in 1.7 s with a 528 MB peak working set, so the cost is in the tests, not the reader. Each generated `unicode-90` test loops over about 1.1 million characters (`$validrange[not(. = $c)]`, then a `matches` per character), and `. = $c` against a large `$c` was a pairwise scan. Done: a hash-set index for `=` against a long integer or string variable, hashed `distinct-values`, expressions seeded with only the variables they use, no list allocation for function arguments of at most one item, an allocation-free regex lookup with a bounded cache, and `index-of` / `distinct-values` treating untyped values as strings. One test went from over 200 s to 6 s; the `fn-matches14` loop from 3.2 s to 1.05 s. The full `unicode-90` shard takes 21 minutes in Release (73 minutes in Debug before), with the same results (389 passed, 1,055 failed, 16 skipped); the 15-minute target is **not** reached. What is left is the per-iteration cost of `xsl:for-each` and function calls (about 1 KB allocated per character), and the lazy `1 to N` range kept as a compact sequence. Benchmarks and a regression threshold are in `bench/baseline.md`. Core shard: no change (5,659 of 6,006, none regressed).
 - Benchmarks committed with a baseline; a regression threshold documented.
 
 ## P4-28 XSLT 1.0 parity corpus (D6) and `docs/compat-differences.md`

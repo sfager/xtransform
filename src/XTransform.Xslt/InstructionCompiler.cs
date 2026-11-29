@@ -1853,7 +1853,7 @@ internal static class InstructionCompiler
             ExpressionNode root = firstItemInCompat && scopeElement.BackwardsCompatible
                 ? new CompatConversionNode(CompatConversion.FirstItem, ce.Root)
                 : ce.Root;
-            compiled = new BoundExpression(root, ce.SlotCount, new List<QName>(scope.Names));
+            compiled = new BoundExpression(root, ce.SlotCount, new List<QName>(scope.Names), ce.UsedExternalSlots);
             return true;
         }
         catch (XTransformException ex)
