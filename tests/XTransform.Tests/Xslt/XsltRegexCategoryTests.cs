@@ -32,6 +32,15 @@ internal sealed class XsltRegexCategoryTests
     [TestCase(@"matches(codepoints-to-string(65536), '\p{LC}')", "false")]
     [TestCase(@"matches(codepoints-to-string(66560), '\p{LC}')", "true")]
     [TestCase(@"matches(codepoints-to-string(66560), '\P{LC}')", "false")]
+    // The categories are Unicode 9.0 on every runtime: U+20BF (bitcoin sign) arrived in Unicode 10, U+20BE (lari) in 8.
+    [TestCase(@"matches(codepoints-to-string(8383), '\p{Cn}')", "true")]
+    [TestCase(@"matches(codepoints-to-string(8383), '\p{Sc}')", "false")]
+    [TestCase(@"matches(codepoints-to-string(8382), '\p{Sc}')", "true")]
+    [TestCase(@"matches(codepoints-to-string(129488), '\P{So}')", "true")]
+    [TestCase(@"matches(codepoints-to-string(129488), '[\p{Cn}]')", "true")]
+    [TestCase(@"matches(codepoints-to-string(128512), '\p{So}')", "true")]
+    [TestCase(@"matches('a', '\p{L}')", "true")]
+    [TestCase(@"matches(codepoints-to-string(918000), '\p{Cn}')", "true")]
     public void Category_LCAndCs_BehaveAsTheUnicodeClasses(string expression, string expected)
     {
         // Arrange

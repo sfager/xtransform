@@ -142,41 +142,7 @@ internal static class RegexUnicodeTables
         return result;
     }
 
-    /// <summary>All code points (BMP and supplementary) whose category is in <paramref name="categoryName"/>.</summary>
-    public static List<CodePointRange> CategoryRanges(string categoryName)
-    {
-        HashSet<UnicodeCategory> set = AstralCategories.CategorySet(categoryName)
-            ?? throw new ArgumentException("Not a category: " + categoryName, nameof(categoryName));
-        List<CodePointRange> ranges = new List<CodePointRange>();
-        int start = -1;
-        for (int cp = 0; cp <= 0xFFFF; cp++)
-        {
-            bool inSet = !(cp >= 0xD800 && cp <= 0xDFFF) && set.Contains(CharUnicodeInfo.GetUnicodeCategory((char)cp));
-            if (inSet)
-            {
-                if (start < 0)
-                {
-                    start = cp;
-                }
-            }
-            else if (start >= 0)
-            {
-                ranges.Add(new CodePointRange(start, cp - 1));
-                start = -1;
-            }
-        }
-
-        if (start >= 0)
-        {
-            ranges.Add(new CodePointRange(start, 0xFFFF));
-        }
-
-        List<CodePointRange>? astral = AstralCategories.GetRanges(categoryName, negate: false);
-        if (astral is not null)
-        {
-            ranges.AddRange(astral);
-        }
-
-        return AstralCategories.Union(ranges);
-    }
+    /// <summary>All code points (BMP and supplementary, surrogates excluded) whose Unicode 9.0 category is in <paramref name="categoryName"/>.</summary>
+    public static List<CodePointRange> CategoryRanges(string categoryName) =>
+        Unicode90.Ranges(categoryName) ?? throw new ArgumentException("Not a category: " + categoryName, nameof(categoryName));
 }

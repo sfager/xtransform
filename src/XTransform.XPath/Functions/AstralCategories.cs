@@ -1,4 +1,4 @@
-// Unicode general-category data for supplementary-plane code points (U+10000–U+10FFFF).
+// Helpers for supplementary-plane code points (U+10000–U+10FFFF): range arithmetic and surrogate-pair regex fragments.
 // .NET regexes work on UTF-16 code units, so \p{..} never matches a surrogate pair; the
 // translator uses these ranges to add explicit surrogate-pair alternatives (F&O §7.6.1 defines
 // the regex dialect over code points).
@@ -26,56 +26,6 @@ internal readonly struct CodePointRange
 
 internal static class AstralCategories
 {
-    private const int FirstAstral = 0x10000;
-    private const int LastAstral = 0x10FFFF;
-
-    // Immutable once built (derived from the runtime's Unicode data); built on first use.
-    private static readonly Lazy<byte[]> s_categories = new Lazy<byte[]>(Build);
-
-    /// <summary>The .NET categories making up the XSD category <paramref name="name"/>, or null when it is not one.</summary>
-    public static HashSet<UnicodeCategory>? CategorySet(string name) => TryGetCategories(name, out HashSet<UnicodeCategory>? set) ? set : null;
-
-    /// <summary>
-    /// Returns the supplementary-plane ranges whose general category is in
-    /// <paramref name="categoryName"/> (<c>L</c>, <c>Lu</c>, …), or whose category is
-    /// <em>not</em> in it when <paramref name="negate"/> is true. Returns null for names that are
-    /// not general categories (e.g. block names such as <c>IsBasicLatin</c>).
-    /// </summary>
-    public static List<CodePointRange>? GetRanges(string categoryName, bool negate)
-    {
-        if (!TryGetCategories(categoryName, out HashSet<UnicodeCategory>? wanted))
-        {
-            return null;
-        }
-
-        byte[] cats = s_categories.Value;
-        List<CodePointRange> ranges = new List<CodePointRange>();
-        int start = -1;
-        for (int cp = FirstAstral; cp <= LastAstral; cp++)
-        {
-            bool inSet = wanted!.Contains((UnicodeCategory)cats[cp - FirstAstral]);
-            if (inSet != negate)
-            {
-                if (start < 0)
-                {
-                    start = cp;
-                }
-            }
-            else if (start >= 0)
-            {
-                ranges.Add(new CodePointRange(start, cp - 1));
-                start = -1;
-            }
-        }
-
-        if (start >= 0)
-        {
-            ranges.Add(new CodePointRange(start, LastAstral));
-        }
-
-        return ranges;
-    }
-
     /// <summary>
     /// Renders <paramref name="ranges"/> as a .NET regex fragment (alternation of surrogate-pair
     /// patterns), or null when the set is empty.
@@ -183,66 +133,4 @@ internal static class AstralCategories
     }
 
     private static string Escape(int unit) => "\\u" + unit.ToString("X4", CultureInfo.InvariantCulture);
-
-    private static bool TryGetCategories(string name, out HashSet<UnicodeCategory>? set)
-    {
-        set = null;
-        switch (name)
-        {
-            case "L": set = Of(UnicodeCategory.UppercaseLetter, UnicodeCategory.LowercaseLetter, UnicodeCategory.TitlecaseLetter, UnicodeCategory.ModifierLetter, UnicodeCategory.OtherLetter); break;
-            case "Lu": set = Of(UnicodeCategory.UppercaseLetter); break;
-            case "Ll": set = Of(UnicodeCategory.LowercaseLetter); break;
-            case "Lt": set = Of(UnicodeCategory.TitlecaseLetter); break;
-            case "Lm": set = Of(UnicodeCategory.ModifierLetter); break;
-            case "Lo": set = Of(UnicodeCategory.OtherLetter); break;
-            case "M": set = Of(UnicodeCategory.NonSpacingMark, UnicodeCategory.SpacingCombiningMark, UnicodeCategory.EnclosingMark); break;
-            case "Mn": set = Of(UnicodeCategory.NonSpacingMark); break;
-            case "Mc": set = Of(UnicodeCategory.SpacingCombiningMark); break;
-            case "Me": set = Of(UnicodeCategory.EnclosingMark); break;
-            case "N": set = Of(UnicodeCategory.DecimalDigitNumber, UnicodeCategory.LetterNumber, UnicodeCategory.OtherNumber); break;
-            case "Nd": set = Of(UnicodeCategory.DecimalDigitNumber); break;
-            case "Nl": set = Of(UnicodeCategory.LetterNumber); break;
-            case "No": set = Of(UnicodeCategory.OtherNumber); break;
-            case "P": set = Of(UnicodeCategory.ConnectorPunctuation, UnicodeCategory.DashPunctuation, UnicodeCategory.OpenPunctuation, UnicodeCategory.ClosePunctuation, UnicodeCategory.InitialQuotePunctuation, UnicodeCategory.FinalQuotePunctuation, UnicodeCategory.OtherPunctuation); break;
-            case "Pc": set = Of(UnicodeCategory.ConnectorPunctuation); break;
-            case "Pd": set = Of(UnicodeCategory.DashPunctuation); break;
-            case "Ps": set = Of(UnicodeCategory.OpenPunctuation); break;
-            case "Pe": set = Of(UnicodeCategory.ClosePunctuation); break;
-            case "Pi": set = Of(UnicodeCategory.InitialQuotePunctuation); break;
-            case "Pf": set = Of(UnicodeCategory.FinalQuotePunctuation); break;
-            case "Po": set = Of(UnicodeCategory.OtherPunctuation); break;
-            case "S": set = Of(UnicodeCategory.MathSymbol, UnicodeCategory.CurrencySymbol, UnicodeCategory.ModifierSymbol, UnicodeCategory.OtherSymbol); break;
-            case "Sm": set = Of(UnicodeCategory.MathSymbol); break;
-            case "Sc": set = Of(UnicodeCategory.CurrencySymbol); break;
-            case "Sk": set = Of(UnicodeCategory.ModifierSymbol); break;
-            case "So": set = Of(UnicodeCategory.OtherSymbol); break;
-            case "Z": set = Of(UnicodeCategory.SpaceSeparator, UnicodeCategory.LineSeparator, UnicodeCategory.ParagraphSeparator); break;
-            case "Zs": set = Of(UnicodeCategory.SpaceSeparator); break;
-            case "Zl": set = Of(UnicodeCategory.LineSeparator); break;
-            case "Zp": set = Of(UnicodeCategory.ParagraphSeparator); break;
-            case "C": set = Of(UnicodeCategory.Control, UnicodeCategory.Format, UnicodeCategory.Surrogate, UnicodeCategory.PrivateUse, UnicodeCategory.OtherNotAssigned); break;
-            case "Cc": set = Of(UnicodeCategory.Control); break;
-            case "Cf": set = Of(UnicodeCategory.Format); break;
-            case "Co": set = Of(UnicodeCategory.PrivateUse); break;
-            case "Cs": set = Of(UnicodeCategory.Surrogate); break;
-            case "LC": set = Of(UnicodeCategory.UppercaseLetter, UnicodeCategory.LowercaseLetter, UnicodeCategory.TitlecaseLetter); break;
-            case "Cn": set = Of(UnicodeCategory.OtherNotAssigned); break;
-            default: return false;
-        }
-
-        return true;
-    }
-
-    private static HashSet<UnicodeCategory> Of(params UnicodeCategory[] categories) => new HashSet<UnicodeCategory>(categories);
-
-    private static byte[] Build()
-    {
-        byte[] cats = new byte[LastAstral - FirstAstral + 1];
-        for (int cp = FirstAstral; cp <= LastAstral; cp++)
-        {
-            cats[cp - FirstAstral] = (byte)CharUnicodeInfo.GetUnicodeCategory(char.ConvertFromUtf32(cp), 0);
-        }
-
-        return cats;
-    }
 }

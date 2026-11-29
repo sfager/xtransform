@@ -193,29 +193,9 @@ internal static class XPathRegexTranslator
 
         public void AddCategory(string name, bool negate)
         {
-            // .NET has no \p{LC} (the cased letters): it is Lu, Ll and Lt together, and its complement is not-L, Lm and Lo.
-            if (name == "LC")
-            {
-                Bmp.Append(negate ? @"\P{L}\p{Lm}\p{Lo}" : @"\p{Lu}\p{Ll}\p{Lt}");
-                NeedsGuard |= negate;
-                AddAstral(AstralCategories.GetRanges(name, negate));
-                return;
-            }
-
-            if (negate)
-            {
-                Bmp.Append("\\P{").Append(name).Append('}');
-                NeedsGuard = true;
-                AddAstral(AstralCategories.GetRanges(name, negate: true));
-            }
-            else
-            {
-                Bmp.Append("\\p{").Append(name).Append('}');
-
-                // .NET's C includes the surrogates (Cs), which XSD's C does not.
-                NeedsGuard |= name == "C";
-                AddAstral(AstralCategories.GetRanges(name, negate: false));
-            }
+            // Unicode 9.0 data, as explicit ranges: the same on every runtime, and surrogates are never members (nor non-members).
+            List<CodePointRange> ranges = Unicode90.Ranges(name) ?? throw new ArgumentException("Not a category: " + name, nameof(name));
+            AddRanges(negate ? RegexUnicodeTables.Complement(ranges) : ranges);
         }
 
         public void AddBlock(string name, bool negate)
