@@ -66,7 +66,7 @@ internal sealed class XsltSystemFunctionsTests
     [TestCase("xsl:product-name", "XTransform")]
     [TestCase("xsl:is-schema-aware", "no")]
     [TestCase("xsl:supports-serialization", "yes")]
-    [TestCase("xsl:supports-backwards-compatibility", "no")]
+    [TestCase("xsl:supports-backwards-compatibility", "yes")]
     [TestCase("xsl:nonexistent", "")]
     public void SystemProperty_ReturnsTheDocumentedValue(string name, string expected)
     {

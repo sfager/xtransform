@@ -9,7 +9,7 @@ using XTransform.Xdm;
 namespace XTransform.Xslt;
 
 /// <summary>Receiver that gathers the result sequence rather than serialising it.</summary>
-internal sealed class SequenceResultReceiver : IResultReceiver, ISequenceReceiver, IBaseUriReceiver
+internal sealed class SequenceResultReceiver : IResultReceiver, ISequenceReceiver, IBaseUriReceiver, IUnparsedEntityReceiver
 {
     private readonly NamePool _pool;
     private readonly List<XdmItem> _items = new List<XdmItem>();
@@ -35,6 +35,16 @@ internal sealed class SequenceResultReceiver : IResultReceiver, ISequenceReceive
     {
         FlushText();
         return XdmSequence.From(_items);
+    }
+
+    /// <inheritdoc/>
+    public void UnparsedEntities(IReadOnlyDictionary<string, UnparsedEntity> entities)
+    {
+        // Only a document node built as an item of the sequence keeps them.
+        if (_ownsDocument)
+        {
+            _current?.UnparsedEntities(entities);
+        }
     }
 
     /// <inheritdoc/>

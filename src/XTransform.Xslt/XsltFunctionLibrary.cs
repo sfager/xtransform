@@ -144,8 +144,8 @@ internal sealed class XsltFunctionLibrary : FunctionLibrary
         Register("unparsed-text-available", 2, SeqBoolOne(), new[] { SeqStringZeroOrOne(), SeqStringOne() }, SystemFunctions.UnparsedTextAvailable);
 
         // XSLT 2.0 §16.6.4: the unparsed entities declared by the DTD of the document that holds the context node.
-        Register("unparsed-entity-uri", 1, SeqStringOne(), new[] { SeqStringOne() },
-            (context, args) => new XTransform.Xdm.Iterators.SingleItemIterator(XdmAtomicValue.String(
+        Register("unparsed-entity-uri", 1, new SequenceType(ItemType.Atomic(XdmTypeCode.AnyUri), Occurrence.ExactlyOne), new[] { SeqStringOne() },
+            (context, args) => new XTransform.Xdm.Iterators.SingleItemIterator(XdmAtomicValue.AnyUri(
                 UnparsedEntityOf(context, args[0], XsltErrors.XTDE1370)?.SystemUri ?? string.Empty)));
         Register("unparsed-entity-public-id", 1, SeqStringOne(), new[] { SeqStringOne() },
             (context, args) => new XTransform.Xdm.Iterators.SingleItemIterator(XdmAtomicValue.String(

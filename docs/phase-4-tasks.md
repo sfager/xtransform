@@ -388,7 +388,7 @@ inside an included or imported module, P4-23). `next-match-012` needs `xsl:attri
 
 ## P4-13 System and environment functions
 
-- [ ] Done
+- [x] Done
 
 **Scope.** XSLT 2.0 §16: `generate-id` (stable per node, unique across documents in a run),
 `system-property` (`xsl:version`, `xsl:vendor`, `xsl:vendor-url`, `xsl:product-name`,
@@ -415,6 +415,8 @@ Core shard 3,655 → 3,720
 (65 fixed, 0 regressed). The unknown-function failures that remain are other tasks: `format-number`
 (P4-06), `format-date` / `format-time` / `format-dateTime` (P4-08), `document` with two arguments (P4-20),
 `collection`, `current-group` (P4-05).
+
+**Result (current).** The function sets pass 43 of 49 in scope (88%; was 38 of 51). Fixed since: `type-available` knows only the primitive types, `xs:integer`, the two duration subtypes and the XDM types (a basic processor; `xs:int`, `xs:NCName`, `xs:ID` and `xs:NOTATION` are not available), `resolve-uri` raises `FORG0002` for a relative reference with two `#` or a base with a fragment, `xsl:supports-backwards-compatibility` is `yes` (P4-25) and the tests for a processor without it are no longer run, `unparsed-entity-uri` returns `xs:anyURI`, and a copied document node (`xsl:copy`, `xsl:copy-of`) keeps its unparsed entities. Left: `unparsed-text-2002` and `-2003` need network access, `-2001` (an encoding case), `system-property-022` (`xsl:evaluate`, XSLT 3.0), `unparsed-entity-50` (backslashes in a system identifier) and `resolve-uri-021` (per-node base URIs of a source document). The remaining unknown-function failures are other tasks (`collection`, `exsl:node-set`, `doc` in `use-when`). Core shard 5,669 → 5,673 of 6,001 in scope (9 fixed, none regressed; 5 tests dropped out of scope).
 
 ## P4-14 Namespaces: `xsl:namespace`, `xsl:namespace-alias`, namespace fix-up
 

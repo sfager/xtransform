@@ -8,7 +8,7 @@ namespace XTransform.Xdm;
 /// Builds a <see cref="TinyTree"/> from a stream of <see cref="IResultReceiver"/> push events.
 /// After calling <see cref="EndDocument"/>, call <see cref="Build"/> to obtain the immutable tree.
 /// </summary>
-internal sealed class TinyTreeBuilder : IResultReceiver
+internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
 {
     // ── Configuration ────────────────────────────────────────────────────────
     private readonly NamePool _namePool;
@@ -176,6 +176,16 @@ internal sealed class TinyTreeBuilder : IResultReceiver
     private static readonly System.Text.RegularExpressions.Regex s_unparsedEntity = new System.Text.RegularExpressions.Regex(
         @"<!ENTITY\s+([^\s%]+)\s+(?:PUBLIC\s+(?:""([^""]*)""|'([^']*)')\s+(?:""([^""]*)""|'([^']*)')|SYSTEM\s+(?:""([^""]*)""|'([^']*)'))\s+NDATA\s",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <inheritdoc/>
+    public void UnparsedEntities(IReadOnlyDictionary<string, UnparsedEntity> entities)
+    {
+        _unparsedEntities ??= new Dictionary<string, UnparsedEntity>(StringComparer.Ordinal);
+        foreach (KeyValuePair<string, UnparsedEntity> entity in entities)
+        {
+            _unparsedEntities[entity.Key] = entity.Value;
+        }
+    }
 
     /// <summary>Records the unparsed entities the internal DTD subset declares, their system identifiers resolved against <paramref name="baseUri"/>.</summary>
     internal void AddUnparsedEntities(string internalSubset, string baseUri)
