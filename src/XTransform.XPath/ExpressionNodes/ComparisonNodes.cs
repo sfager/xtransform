@@ -66,14 +66,23 @@ internal sealed class GeneralComparisonNode : ExpressionNode
     /// <param name="op">The comparison operator.</param>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
+    /// <param name="compatibility">True when XPath 1.0 compatibility mode is in force.</param>
     internal GeneralComparisonNode(SourceSpan location, GeneralComparisonOp op,
-                                    ExpressionNode left, ExpressionNode right)
+                                    ExpressionNode left, ExpressionNode right, bool compatibility = false)
         : base(location, s_booleanType, left.Dependencies | right.Dependencies)
     {
+        Compatibility = compatibility;
         Op = op;
         Left = left;
         Right = right;
     }
+
+    /// <summary>True when XPath 1.0 compatibility mode is in force.</summary>
+    internal bool Compatibility { get; }
+
+    private bool Evaluate(DynamicContext context) => Compatibility
+        ? CompatComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location)
+        : GeneralComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location);
 
     /// <summary>Gets the comparison operator.</summary>
     internal GeneralComparisonOp Op { get; }
@@ -88,21 +97,21 @@ internal sealed class GeneralComparisonNode : ExpressionNode
     public override IXdmIterator Iterate(DynamicContext context)
     {
         // XPath 2.0 §3.5.2 — general comparison (existential semantics)
-        bool result = GeneralComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location);
+        bool result = Evaluate(context);
         return new SingleItemIterator(XdmAtomicValue.Boolean(result));
     }
 
     /// <inheritdoc/>
     public override XdmItem? EvaluateItem(DynamicContext context)
     {
-        bool result = GeneralComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location);
+        bool result = Evaluate(context);
         return XdmAtomicValue.Boolean(result);
     }
 
     /// <inheritdoc/>
     public override bool EffectiveBooleanValue(DynamicContext context)
     {
-        return GeneralComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location);
+        return Evaluate(context);
     }
 
     /// <inheritdoc/>

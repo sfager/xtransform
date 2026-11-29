@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using XTransform.Xdm;
 using XTransform.Xslt.Instructions;
 using XTransform.XPath;
+using XTransform.XPath.ExpressionNodes;
 
 namespace XTransform.Xslt;
 
@@ -609,7 +610,7 @@ internal static class InstructionCompiler
         }
 
         BoundExpression? value = null;
-        if (valueAttr is not null && !TryCompileXPath(valueAttr, element, scope, bag, out value))
+        if (valueAttr is not null && !TryCompileXPath(valueAttr, element, scope, bag, out value, firstItemInCompat: true))
         {
             return null;
         }
@@ -638,7 +639,10 @@ internal static class InstructionCompiler
         }
 
         return new NumberInstruction(
-            value, select, level, count, from, format, lang, letterValue, ordinal, groupSep, groupSize, element.Location);
+            value, select, level, count, from, format, lang, letterValue, ordinal, groupSep, groupSize, element.Location)
+        {
+            BackwardsCompatible = element.BackwardsCompatible,
+        };
     }
 
     private static CompiledAvt? CompileOptionalAvt(
@@ -747,7 +751,7 @@ internal static class InstructionCompiler
         XsltInstruction? body = null;
         if (!string.IsNullOrEmpty(selectExpr))
         {
-            if (!TryCompileXPath(selectExpr!, element, scope, bag, out select))
+            if (!TryCompileXPath(selectExpr!, element, scope, bag, out select, firstItemInCompat: true))
             {
                 return null;
             }
@@ -803,7 +807,7 @@ internal static class InstructionCompiler
         XsltInstruction? body = null;
         if (selectExpr is not null)
         {
-            if (!TryCompileXPath(selectExpr, element, scope, bag, out select))
+            if (!TryCompileXPath(selectExpr, element, scope, bag, out select, firstItemInCompat: true))
             {
                 return null;
             }
@@ -822,7 +826,7 @@ internal static class InstructionCompiler
         XsltInstruction? body = null;
         if (!string.IsNullOrEmpty(selectExpr))
         {
-            if (!TryCompileXPath(selectExpr!, element, scope, bag, out select))
+            if (!TryCompileXPath(selectExpr!, element, scope, bag, out select, firstItemInCompat: true))
             {
                 return null;
             }
@@ -852,7 +856,7 @@ internal static class InstructionCompiler
         XsltInstruction? body = null;
         if (!string.IsNullOrEmpty(selectExpr))
         {
-            if (!TryCompileXPath(selectExpr!, element, scope, bag, out select))
+            if (!TryCompileXPath(selectExpr!, element, scope, bag, out select, firstItemInCompat: true))
             {
                 return null;
             }
@@ -899,7 +903,7 @@ internal static class InstructionCompiler
                     break;
 
                 case AvtExpression expr:
-                    if (!TryCompileXPath(expr.ExpressionText, scopeElement, scope, bag, out BoundExpression? compiled))
+                    if (!TryCompileXPath(expr.ExpressionText, scopeElement, scope, bag, out BoundExpression? compiled, firstItemInCompat: true))
                     {
                         return null;
                     }
@@ -1014,7 +1018,7 @@ internal static class InstructionCompiler
             return new ValueOfInstruction(null, separator, element.Location, body) { DisableOutputEscaping = ValueOfDisablesEscaping(element) };
         }
 
-        if (!TryCompileXPath(selectAttr, element, scope, bag, out BoundExpression? select))
+        if (!TryCompileXPath(selectAttr, element, scope, bag, out BoundExpression? select, firstItemInCompat: separator is null))
         {
             return null;
         }
@@ -1210,7 +1214,7 @@ internal static class InstructionCompiler
                     break;
 
                 case AvtExpression expr:
-                    if (!TryCompileXPath(expr.ExpressionText, scopeElement, scope, bag, out BoundExpression? compiled))
+                    if (!TryCompileXPath(expr.ExpressionText, scopeElement, scope, bag, out BoundExpression? compiled, firstItemInCompat: true))
                     {
                         return null;
                     }
@@ -1404,7 +1408,7 @@ internal static class InstructionCompiler
                 return null;
             }
 
-            if (!TryCompileXPath(selectAttr, element, scope, bag, out select))
+            if (!TryCompileXPath(selectAttr, element, scope, bag, out select, firstItemInCompat: true))
             {
                 return null;
             }
@@ -1832,7 +1836,8 @@ internal static class InstructionCompiler
         StylesheetElement scopeElement,
         XsltCompileScope scope,
         DiagnosticBag bag,
-        out BoundExpression? compiled)
+        out BoundExpression? compiled,
+        bool firstItemInCompat = false)
     {
         try
         {
@@ -1843,8 +1848,12 @@ internal static class InstructionCompiler
 
             Dictionary<QName, SequenceType> externals = scope.AsExternalVariables();
             CompiledExpression ce = XPathCompiler.ParseAndCompile(
-                expression, scopeElement.Location, resolver, s_functions ?? BuiltInFunctionLibrary.Instance, externals);
-            compiled = new BoundExpression(ce.Root, ce.SlotCount, new List<QName>(scope.Names));
+                expression, scopeElement.Location, resolver, s_functions ?? BuiltInFunctionLibrary.Instance, externals, scopeElement.BackwardsCompatible);
+            // XSLT 2.0 §3.8: where one item is wanted, backwards-compatible code takes the first of a longer sequence.
+            ExpressionNode root = firstItemInCompat && scopeElement.BackwardsCompatible
+                ? new CompatConversionNode(CompatConversion.FirstItem, ce.Root)
+                : ce.Root;
+            compiled = new BoundExpression(root, ce.SlotCount, new List<QName>(scope.Names));
             return true;
         }
         catch (XTransformException ex)

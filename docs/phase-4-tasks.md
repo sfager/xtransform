@@ -632,7 +632,7 @@ reader / processor / compiler layer that owns the rule. Cite the spec section fo
 
 ## P4-25 Backwards-compatibility mode
 
-- [ ] Done
+- [x] Done
 
 **Scope.** XSLT 2.0 §3.8 / XPath 2.0 §3.6 and Appendix: `version="1.0"` (or any value < 2.0 on
 the instruction or an ancestor) switches XPath evaluation to backwards-compatible semantics —
@@ -644,6 +644,8 @@ atomic values, `xsl:copy-of` and `xsl:sort` behaviour under 1.0.
 
 **Acceptance.** `backwards`, `xpath-compat` and `xslt-compat` ≥ 85% passing; the XSLT 1.0 parity
 corpus (P4-28) is runnable.
+
+**Result.** `backwards`, `xpath-compat` and `xslt-compat`: 73 of 77 pass (95%; was 21). Core shard 5,547 → 5,624 of 6,006 (77 fixed, none regressed). Done: the XPath compiler takes a compatibility flag and adds the §3.1.5 / §3.4 / §3.5.2 conversions (first item, `fn:string` / `fn:number` on parameters, NaN for empty arithmetic operands, general comparisons with booleans and numbers); XSLT elements carry their effective version; first-item rule for `xsl:value-of` (without `separator`), `xsl:attribute`, `xsl:comment`, `xsl:processing-instruction`, `xsl:namespace`, `xsl:number` value, `xsl:sort` keys, AVTs and `to`; unknown functions and unmatched `xsl:with-param` are not static errors; `xsl:number` gives `NaN`; an explicit `xsl:result-document` for the principal result uses the xhtml default. Left: `backwards-046` (`xsl:initial-template`, XSLT 3.0), `xslt-compat-013` (extension-instruction fallback), `xpath-compat-0101` (xs:float / xs:double to string switches to scientific notation at 1e21; XPath 2.0 says 1e6), compatibility conversions for `as` on variables and parameters, and pattern predicates (compiled without the flag). The parity corpus (P4-28) can now run.
 
 ## P4-26 Triage sweep of the remaining sets
 

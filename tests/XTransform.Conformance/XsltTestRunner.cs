@@ -143,7 +143,7 @@ internal static class XsltTestRunner
         {
             try
             {
-                output = Execute(exe, tc, env, allParams, capture);
+                output = Execute(exe, tc, env, allParams, capture, set);
             }
             catch (SkipException sk)
             {
@@ -209,7 +209,7 @@ internal static class XsltTestRunner
         }
     }
 
-    private static string Execute(XsltExecutable exe, XsltTestCase tc, XsltTestEnvironment? env, List<XsltTestParam> parameters, XsltRunCapture capture)
+    private static string Execute(XsltExecutable exe, XsltTestCase tc, XsltTestEnvironment? env, List<XsltTestParam> parameters, XsltRunCapture capture, XsltTestSet set)
     {
         XsltTransformer transformer = exe.CreateTransformer();
         transformer.BaseOutputUri = XsltRunCapture.BaseOutputUri;
@@ -254,6 +254,12 @@ internal static class XsltTestRunner
             input = source.File is not null
                 ? new MemoryStream(File.ReadAllBytes(source.File))
                 : new MemoryStream(Encoding.UTF8.GetBytes(source.Content ?? string.Empty));
+        }
+
+        if (source is { File: null, Content: not null } && File.Exists(Path.Combine(set.Directory, "_" + set.Name + "-test-set.xml")))
+        {
+            // An inline source document takes the base URI of the catalog that holds it.
+            transformer.InputBaseUri = new Uri(Path.Combine(set.Directory, "_" + set.Name + "-test-set.xml"));
         }
 
         if (source?.File is not null)

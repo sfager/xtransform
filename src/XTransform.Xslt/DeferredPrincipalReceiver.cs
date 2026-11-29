@@ -13,7 +13,7 @@ internal sealed class DeferredPrincipalReceiver : IResultReceiver, IBaseUriRecei
     private IResultReceiver? _inner;
     private int _pendingStarts;
     private readonly NamePool? _pool;
-    private readonly bool _xhtmlDefault;
+    private bool _xhtmlDefault;
     private XsltOutputSettings _settings;
 
     /// <summary>
@@ -37,6 +37,9 @@ internal sealed class DeferredPrincipalReceiver : IResultReceiver, IBaseUriRecei
         }
 
         _settings = settings;
+
+        // XSLT 2.0 §20.1: only a result tree generated implicitly keeps XML as the default in a version 1.0 stylesheet.
+        _xhtmlDefault = true;
         return true;
     }
 

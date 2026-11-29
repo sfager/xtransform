@@ -40,6 +40,7 @@ internal static class XPathCompiler
     /// Each entry is a QName mapped to its declared <see cref="SequenceType"/>.
     /// Pass <see langword="null"/> when no external variables are in scope.
     /// </param>
+    /// <param name="backwardsCompatible">True when XPath 1.0 compatibility mode is in force for the expression.</param>
     /// <returns>A <see cref="CompiledExpression"/> holding the root node and slot count.</returns>
     /// <exception cref="XPathStaticException">
     /// Thrown for static errors: XPST0008 (undeclared variable), XPST0017 (unknown/arity-mismatch
@@ -49,7 +50,8 @@ internal static class XPathCompiler
         XPathAst ast,
         IStaticNamespaceResolver namespaces,
         FunctionLibrary functions,
-        IReadOnlyDictionary<QName, SequenceType>? externalVariables = null)
+        IReadOnlyDictionary<QName, SequenceType>? externalVariables = null,
+        bool backwardsCompatible = false)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (ast is null)
@@ -68,7 +70,7 @@ internal static class XPathCompiler
         }
 #pragma warning restore CA1510
 
-        CompilerState state = new CompilerState(namespaces, functions, externalVariables);
+        CompilerState state = new CompilerState(namespaces, functions, externalVariables, backwardsCompatible);
         ExpressionNode root = state.CompileAst(ast);
         return new CompiledExpression(root, state.Slots.SlotCount);
     }
@@ -83,6 +85,7 @@ internal static class XPathCompiler
     /// <param name="externalVariables">
     /// Optional externally-scoped variable bindings. See <see cref="Compile"/> for details.
     /// </param>
+    /// <param name="backwardsCompatible">True when XPath 1.0 compatibility mode is in force for the expression.</param>
     /// <returns>A <see cref="CompiledExpression"/> holding the root node and slot count.</returns>
     /// <exception cref="XPathStaticException">
     /// Thrown for both parser errors (XPST0003) and compiler static errors.
@@ -92,7 +95,8 @@ internal static class XPathCompiler
         SourceSpan span,
         IStaticNamespaceResolver namespaces,
         FunctionLibrary functions,
-        IReadOnlyDictionary<QName, SequenceType>? externalVariables = null)
+        IReadOnlyDictionary<QName, SequenceType>? externalVariables = null,
+        bool backwardsCompatible = false)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (expression is null)
@@ -102,7 +106,7 @@ internal static class XPathCompiler
 #pragma warning restore CA1510
 
         XPathAst ast = XPathParser.ParseExpression(expression, span, namespaces);
-        return Compile(ast, namespaces, functions, externalVariables);
+        return Compile(ast, namespaces, functions, externalVariables, backwardsCompatible);
     }
 
     // ── Internal compiler state ────────────────────────────────────────────────
@@ -117,12 +121,14 @@ internal static class XPathCompiler
         private readonly FunctionLibrary _functions;
         internal readonly SlotAllocator Slots = new SlotAllocator();
         private readonly CompileScope _scope;
+        private readonly bool _compat;
 
         internal CompilerState(IStaticNamespaceResolver namespaces, FunctionLibrary functions,
-                               IReadOnlyDictionary<QName, SequenceType>? externalVariables = null)
+                               IReadOnlyDictionary<QName, SequenceType>? externalVariables = null, bool backwardsCompatible = false)
         {
             _namespaces = namespaces;
             _functions = functions;
+            _compat = backwardsCompatible;
             _scope = new CompileScope(Slots);
 
             // Pre-seed any externally-provided variable bindings (e.g. xsl:param, xsl:variable).
@@ -319,17 +325,17 @@ internal static class XPathCompiler
             {
                 // General comparisons
                 case ComparisonOp.Equals:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.Equals, left, right);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.Equals, left, right, _compat);
                 case ComparisonOp.NotEquals:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.NotEquals, left, right);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.NotEquals, left, right, _compat);
                 case ComparisonOp.LessThan:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.LessThan, left, right);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.LessThan, left, right, _compat);
                 case ComparisonOp.LessThanOrEqual:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.LessThanOrEqual, left, right);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.LessThanOrEqual, left, right, _compat);
                 case ComparisonOp.GreaterThan:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.GreaterThan, left, right);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.GreaterThan, left, right, _compat);
                 case ComparisonOp.GreaterThanOrEqual:
-                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.GreaterThanOrEqual, left, right);
+                    return new GeneralComparisonNode(cmp.Span, GeneralComparisonOp.GreaterThanOrEqual, left, right, _compat);
 
                 // Value comparisons
                 case ComparisonOp.Eq:
@@ -367,7 +373,9 @@ internal static class XPathCompiler
         {
             ExpressionNode left = CompileAst(range.Left);
             ExpressionNode right = CompileAst(range.Right);
-            return new RangeNode(range.Span, left, right);
+            return _compat
+                ? new RangeNode(range.Span, Compat(CompatConversion.FirstItem, left), Compat(CompatConversion.FirstItem, right))
+                : new RangeNode(range.Span, left, right);
         }
 
         private ArithmeticNode CompileArithmetic(ArithmeticExpr arith)
@@ -375,7 +383,9 @@ internal static class XPathCompiler
             ExpressionNode left = CompileAst(arith.Left);
             ExpressionNode right = CompileAst(arith.Right);
             // Reuse the ArithmeticOp enum directly from the AST layer.
-            return new ArithmeticNode(arith.Span, arith.Op, left, right);
+            return _compat
+                ? new ArithmeticNode(arith.Span, arith.Op, Compat(CompatConversion.ArithmeticOperand, left), Compat(CompatConversion.ArithmeticOperand, right))
+                : new ArithmeticNode(arith.Span, arith.Op, left, right);
         }
 
         // ── Set operations ─────────────────────────────────────────────────────
@@ -444,7 +454,7 @@ internal static class XPathCompiler
             ExpressionNodes.UnaryOp op = unary.Op == Ast.UnaryOp.Negate
                 ? ExpressionNodes.UnaryOp.Negate
                 : ExpressionNodes.UnaryOp.Plus;
-            return new UnaryNode(unary.Span, op, operand);
+            return new UnaryNode(unary.Span, op, _compat ? Compat(CompatConversion.ArithmeticOperand, operand) : operand);
         }
 
         // ── Path ───────────────────────────────────────────────────────────────
@@ -488,12 +498,18 @@ internal static class XPathCompiler
 
         // ── Function calls ─────────────────────────────────────────────────────
 
-        private FunctionCallNode CompileFunctionCall(FunctionCall call)
+        private ExpressionNode CompileFunctionCall(FunctionCall call)
         {
             // XPath 2.0 §2.3.3 — XPST0017: unknown function or arity mismatch.
             int arity = call.Arguments.Length;
             if (!_functions.TryResolve(call.Name, arity, out FunctionSignature? signature))
             {
+                if (_compat)
+                {
+                    // XSLT 2.0 §3.8: in backwards-compatible code an unknown function is a dynamic error, raised only if the call is evaluated.
+                    return new DeferredErrorNode(call.Span, XPathErrors.XPST0017, "Unknown function '" + FormatQName(call.Name) + "' with arity " + arity);
+                }
+
                 throw new XPathStaticException(
                     XPathErrors.XPST0017,
                     "Unknown function '" + FormatQName(call.Name) + "' with arity " + arity,
@@ -505,6 +521,11 @@ internal static class XPathCompiler
             foreach (XPathAst arg in call.Arguments)
             {
                 argBuilder.Add(CompileAst(arg));
+                if (_compat)
+                {
+                    int index = argBuilder.Count - 1;
+                    argBuilder[index] = CompatArgument(argBuilder[index], signature!.ParameterTypes[index], IsNumericFunction(call.Name));
+                }
             }
 
             // A function that reads a lexical QName argument gets the namespaces in scope at this call.
@@ -514,6 +535,41 @@ internal static class XPathCompiler
             }
 
             return new FunctionCallNode(call.Span, signature!, argBuilder.MoveToImmutable());
+        }
+
+        // The numeric functions take a numeric argument, which compatibility mode converts with fn:number (as for an xs:double parameter).
+        private static bool IsNumericFunction(QName name) =>
+            name.LocalName is "abs" or "ceiling" or "floor" or "round" or "round-half-to-even";
+
+        private static CompatConversionNode Compat(CompatConversion conversion, ExpressionNode operand) => new CompatConversionNode(conversion, operand);
+
+        // XPath 2.0 §3.1.5: in compatibility mode a single-item parameter takes the first item, and a string or double parameter is converted with fn:string or fn:number.
+        private static ExpressionNode CompatArgument(ExpressionNode argument, SequenceType expected, bool isNumeric)
+        {
+            if (expected.Occurrence is not (Occurrence.ExactlyOne or Occurrence.ZeroOrOne))
+            {
+                return argument;
+            }
+
+            if (expected.ItemType is ItemType.AtomicItemType { TypeCode: XdmTypeCode.AnyAtomicType } && isNumeric)
+            {
+                return Compat(CompatConversion.Double, argument);
+            }
+
+            if (expected.ItemType is ItemType.AtomicItemType atomic)
+            {
+                if (atomic.TypeCode == XdmTypeCode.String)
+                {
+                    return Compat(CompatConversion.String, argument);
+                }
+
+                if (atomic.TypeCode == XdmTypeCode.Double)
+                {
+                    return Compat(CompatConversion.Double, argument);
+                }
+            }
+
+            return Compat(CompatConversion.FirstItem, argument);
         }
 
         // ── Helpers ────────────────────────────────────────────────────────────

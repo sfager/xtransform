@@ -169,7 +169,7 @@ internal static class NameBindingValidator
                 matches |= !d.Tunnel && d.Name.Equals(withName);
             }
 
-            if (!matches)
+            if (!matches && !call.BackwardsCompatible)
             {
                 bag.Error(
                     XsltErrors.XTSE0680,
