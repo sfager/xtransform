@@ -79,7 +79,7 @@ disable-output-escaping/doe-0409  # [Compile] expected a result but got XTSE0080
 docbook/docbook-001  # [Run] expected a result but got XPST0017: Unknown function 'exsl:node-set' with arity 1
 docbook/docbook-002  # [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared e...
 element/element-0306  # [Compare] assert was false: count(/out/*:profession/Business_Analyst/namespace::*) = 3
-error/error-0010bb  # [Compare] expected error XTSE0010 but the transformation succeeded
+error/error-0010bb  # [Run] expected error XTSE0010, got XTDE1450: The instruction {http://www.w3.org/1999/XSL/Transform}banana is n...
 error/error-0047a  # [Compare] expected error XTDE0047 but the transformation succeeded
 error/error-0420a  # [Compare] expected error XTDE0420 but the transformation succeeded
 error/error-0610c  # [Run] expected error XTDE0610, got XTTE0600: The value of $records does not match its required type: Function ...
@@ -90,8 +90,6 @@ error/error-1270b  # [Compare] expected error XTDE1270 but the transformation su
 error/error-1270c  # [Compare] expected error XTDE1270 but the transformation succeeded
 error/error-1370b  # [Compare] expected error XTDE1370 but the transformation succeeded
 error/error-1380b  # [Compare] expected error XTDE1380 but the transformation succeeded
-error/error-1450a  # [Compare] expected error XTDE1450 but the transformation succeeded
-error/error-1450b  # [Compare] expected error XTDE1450 but the transformation succeeded
 error/error-FODC0002a  # [Compare] any-of: expected error FODC0002 but the transformation succeeded | expected error FODC0005 but the t...
 expression/expression-0907  # [Compare] XML differs. Expected: <out><item val="2"/><item val="3"/><item val="5"/></out> Actual: <?xml versio...
 expression/expression-0908  # [Compare] assert was false: /out = "2 3 5"
@@ -262,9 +260,6 @@ strip-type-annotations/strip-type-annotations-023  # [Compare] assert was false:
 strip-type-annotations/strip-type-annotations-024  # [Compare] assert was false: every $e in /out/* satisfies $e='falsetruetrue'
 strip-type-annotations/strip-type-annotations-025  # [Compare] assert was false: every $e in /out/* satisfies $e='falsetruetrue'
 system-property/system-property-022  # [Compile] expected error XTDE3160, got XTSE0010: Unknown XSLT element xsl:evaluate
-try/try-015  # [Compare] XML differs. Expected: <out>5</out> Actual: <?xml version="1.0" encoding="UTF-8"?><out />
-try/try-017  # [Compare] XML differs. Expected: <out>5</out> Actual: <?xml version="1.0" encoding="UTF-8"?><out />
-try/try-026  # [Compare] XML differs. Expected: <out>5</out> Actual: <?xml version="1.0" encoding="UTF-8"?><out />
 type/type-0122  # [Compare] XML differs. Expected: <?xml version="1.0" encoding="UTF-8"?><out xmlns:xs="http://www.w3.org/2001/X...
 type/type-0166  # [Compare] expected error XPTY0004 but the transformation succeeded
 type/type-0168a  # [Compare] expected error XPTY0004 but the transformation succeeded
@@ -1535,14 +1530,6 @@ use-when/use-when-0222  # [Compile] expected a result but got XTSE0010: Root sty
 use-when/use-when-0227  # [Compile] expected error XTSE0110, got XTSE0010: Root stylesheet element was removed by use-when
 use-when/use-when-0406  # [Compile] expected a result but got XPST0017: Unknown function 'doc-available' with arity 1
 variable/variable-4802  # [Compare] assert was false: out = "/servlet/MyServlet/*"
-version/version-004  # [Compare] XML differs. Expected: <out>Fallback processing More fallback processing</out> Actual: <?xml version...
-version/version-005  # [Compare] XML differs. Expected: <out>Fallback processing More fallback processing</out> Actual: <?xml version...
-version/version-008  # [Compare] XML differs. Expected: <out>Fallback processing</out> Actual: <?xml version="1.0" encoding="UTF-8"?>...
-version/version-012  # [Compare] XML differs. Expected: <testing>fallback</testing> Actual: <?xml version="1.0" encoding="UTF-8"?><te...
-version/version-020  # [Compare] XML differs. Expected: <a>12</a> Actual: <?xml version="1.0" encoding="UTF-8"?><a />
-version/version-022  # [Compare] XML differs. Expected: <o val="42"/> Actual: <?xml version="1.0" encoding="UTF-8"?>
-version/version-029  # [Compare] XML differs. Expected: <out>we fell back<a key="1"><b>a,b,c,d</b></a><a key="2"><b>e,f,g,h</b></a><a...
-version/version-032  # [Compare] assert was false: /out="Fallback: extension was not found."
 whitespace/whitespace-001  # [Compile] expected a result but got XTSE0010: xsl:analyze-string may contain only xsl:matching-substring, xsl:...
 whitespace/whitespace-006  # [Run] expected a result but got XTDE0410: An attribute node follows content of the element it belongs to
 whitespace/whitespace-011  # [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared e...
@@ -1565,4 +1552,3 @@ xpath-compat/xpath-compat-0101  # [Compare] XML differs. Expected: <out><posInf>
 xpath-default-namespace/xpath-default-namespace-0107  # [Compare] assert evaluation failed: XPST0003: Unexpected character '{' (U+007B) at offset 10
 xpath-default-namespace/xpath-default-namespace-0201  # [Compare] XML differs. Expected: <out>abc</out> Actual: <?xml version="1.0" encoding="UTF-8"?>
 xsl-document/xsl-document-0601  # [Compare] XML differs. Expected: <out><!-- my document 9456798 P20DT3HOld**est**att**rib**ute--></out> Actual:...
-xslt-compat/xslt-compat-013  # [Run] expected a result but got XTTE0570: The value of variable $test does not match its required type
