@@ -63,6 +63,12 @@ public sealed class XsltOutputSettings
     /// <summary><c>normalization-form</c> as written, or <see langword="null"/> when absent.</summary>
     internal string? NormalizationForm { get; init; }
 
+    /// <summary>The character map of the declaration: the characters to replace by strings (XSLT 2.0 §20.1), after <c>use-character-maps</c> is resolved; <see langword="null"/> for none.</summary>
+    internal IReadOnlyDictionary<int, string>? CharacterMap { get; init; }
+
+    /// <summary><c>undeclare-prefixes</c>; absent means no.</summary>
+    internal bool? UndeclarePrefixes { get; init; }
+
     /// <summary>True when the declaration has no <c>method</c>: a result whose root element is <c>html</c> in no namespace is then serialized as HTML (XSLT 2.0 §20.1).</summary>
     internal bool MethodDefaulted { get; init; }
 
@@ -85,6 +91,8 @@ public sealed class XsltOutputSettings
         EscapeUriAttributes = EscapeUriAttributes,
         MediaType = MediaType,
         NormalizationForm = NormalizationForm,
+        CharacterMap = CharacterMap,
+        UndeclarePrefixes = UndeclarePrefixes,
     };
 
     /// <summary>The settings used when a stylesheet has no <c>xsl:output</c>.</summary>
@@ -107,7 +115,50 @@ public sealed class XsltOutputSettings
     }
 
     /// <summary>Maps to <see cref="XmlEmitterOptions"/> for <c>method="xml"</c>.</summary>
-    internal XmlEmitterOptions ToXmlOptions() => new XmlEmitterOptions
+    internal XmlEmitterOptions ToXmlOptions()
+    {
+        CheckPublicIdentifier();
+
+        // Serialization 2.0 §5.1 and 3.0 §5.1: parameters that cannot be combined.
+        if (OmitXmlDeclaration && (Standalone is not null || (Version != "1.0" && DoctypeSystem is not null)))
+        {
+            throw new XsltDynamicException(
+                XsltErrors.SEPM0009,
+                "omit-xml-declaration is yes, and standalone is specified or the version is not 1.0 with a doctype-system",
+                SourceSpan.None);
+        }
+
+        if (UndeclarePrefixes == true && Version == "1.0")
+        {
+            throw new XsltDynamicException(XsltErrors.SEPM0010, "undeclare-prefixes is yes but the version is 1.0", SourceSpan.None);
+        }
+
+        return CreateXmlOptions();
+    }
+
+    // doctype-public is a public identifier: only the characters #x20, #xD, #xA, letters, digits and -'()+,./:=?;!*#@$_% (Serialization 2.0 §3).
+    private void CheckPublicIdentifier()
+    {
+        if (DoctypePublic is null)
+        {
+            return;
+        }
+
+        foreach (char c in DoctypePublic)
+        {
+            bool valid = c is ' ' or '\r' or '\n' || (c is >= 'a' and <= 'z') || (c is >= 'A' and <= 'Z') || (c is >= '0' and <= '9')
+                || c is '-' or '\'' or '(' or ')' or '+' or ',' or '.' or '/' or ':' or '=' or '?' or ';' or '!' or '*' or '#' or '@' or '$' or '_' or '%';
+            if (!valid)
+            {
+                throw new XsltDynamicException(
+                    XsltErrors.SEPM0016,
+                    $"The doctype-public value '{DoctypePublic}' is not a public identifier",
+                    SourceSpan.None);
+            }
+        }
+    }
+
+    private XmlEmitterOptions CreateXmlOptions() => new XmlEmitterOptions
     {
         Encoding = ResolveEncoding(),
         Indent = Indent,
@@ -119,6 +170,7 @@ public sealed class XsltOutputSettings
         CdataSectionElements = CdataSectionElements,
         Xhtml = Method == "xhtml",
         Html5 = IsHtml5(),
+        RawSpans = true,
         ByteOrderMark = ByteOrderMark,
     };
 
@@ -127,6 +179,7 @@ public sealed class XsltOutputSettings
     {
         Encoding = ResolveEncoding(),
         ByteOrderMark = ByteOrderMark,
+        RawSpans = true,
     };
 
     /// <summary>True when <see cref="HtmlVersion"/> (or, for the html method, <see cref="RawVersion"/>) asks for HTML 5.</summary>
@@ -142,6 +195,8 @@ public sealed class XsltOutputSettings
     /// </summary>
     internal HtmlEmitterOptions ToHtmlOptions()
     {
+        CheckPublicIdentifier();
+
         // The version of the html method is the HTML version: 4.0, 4.01 or 5.0 (a stylesheet written for XSLT 1.0 may say 1.0).
         string? raw = (HtmlVersion ?? RawVersion)?.Trim();
         if (raw is not null && raw is not ("1.0" or "4.0" or "4.01" or "5" or "5.0"))
@@ -160,11 +215,12 @@ public sealed class XsltOutputSettings
             DoctypePublic = DoctypePublic,
             DoctypeSystem = DoctypeSystem,
             Html5 = IsHtml5(),
+            RawSpans = true,
         };
     }
 
-    /// <summary>Maps to <see cref="HtmlFilterOptions"/> for <c>method="html"</c> or <c>method="xhtml"</c>; raises <c>SESU0011</c> for an unsupported normalization form.</summary>
-    internal HtmlFilterOptions ToHtmlFilterOptions(bool xhtml)
+    /// <summary>The Unicode normalization form to apply, or <see langword="null"/> for none; raises <c>SESU0011</c> for a form that is not supported.</summary>
+    internal System.Text.NormalizationForm? ParseNormalizationForm()
     {
         System.Text.NormalizationForm? form = null;
         string? raw = NormalizationForm?.Trim();
@@ -193,6 +249,12 @@ public sealed class XsltOutputSettings
                     SourceSpan.None);
         }
 
+        return form;
+    }
+
+    /// <summary>Maps to <see cref="HtmlFilterOptions"/> for <c>method="html"</c> or <c>method="xhtml"</c>; raises <c>SESU0011</c> for an unsupported normalization form.</summary>
+    internal HtmlFilterOptions ToHtmlFilterOptions(bool xhtml)
+    {
         return new HtmlFilterOptions
         {
             Xhtml = xhtml,
@@ -201,7 +263,6 @@ public sealed class XsltOutputSettings
             MediaType = string.IsNullOrWhiteSpace(MediaType) ? "text/html" : MediaType!.Trim(),
             CharsetName = ResolveEncoding().WebName.ToUpperInvariant(),
             EscapeUriAttributes = EscapeUriAttributes ?? true,
-            Normalization = form,
         };
     }
 }

@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using XTransform.Xdm;
 
 namespace XTransform.Xslt;
@@ -18,7 +19,10 @@ internal static class OutputDeclarationCollector
     /// Returns one merged <see cref="XsltOutputSettings"/> per output name; the unnamed
     /// definition is keyed by <see cref="Principal"/> and is always present.
     /// </summary>
-    public static IReadOnlyDictionary<QName, XsltOutputSettings> Collect(StylesheetAssembly assembly, DiagnosticBag bag)
+    public static IReadOnlyDictionary<QName, XsltOutputSettings> Collect(
+        StylesheetAssembly assembly,
+        DiagnosticBag bag,
+        IReadOnlyDictionary<QName, IReadOnlyDictionary<int, string>> characterMaps)
     {
         Dictionary<QName, List<RawOutput>> byName = new Dictionary<QName, List<RawOutput>>();
         for (int m = 0; m < assembly.Modules.Count; m++)
@@ -44,7 +48,7 @@ internal static class OutputDeclarationCollector
         Dictionary<QName, XsltOutputSettings> result = new Dictionary<QName, XsltOutputSettings>();
         foreach (KeyValuePair<QName, List<RawOutput>> kv in byName)
         {
-            result[kv.Key] = Merge(kv.Value, bag);
+            result[kv.Key] = Merge(kv.Value, bag, characterMaps);
         }
 
         if (!result.ContainsKey(Principal))
@@ -94,7 +98,7 @@ internal static class OutputDeclarationCollector
         list.Add(new RawOutput(element, precedence, values));
     }
 
-    private static XsltOutputSettings Merge(List<RawOutput> decls, DiagnosticBag bag)
+    private static XsltOutputSettings Merge(List<RawOutput> decls, DiagnosticBag bag, IReadOnlyDictionary<QName, IReadOnlyDictionary<int, string>> characterMaps)
     {
         Dictionary<string, string> effective = new Dictionary<string, string>(StringComparer.Ordinal);
         Dictionary<string, RawOutput> source = new Dictionary<string, RawOutput>(StringComparer.Ordinal);
@@ -150,6 +154,8 @@ internal static class OutputDeclarationCollector
         {
             Method = ParseMethod(effective, source, bag),
             MethodDefaulted = !effective.ContainsKey("method"),
+            CharacterMap = BuildCharacterMap(decls, characterMaps),
+            UndeclarePrefixes = ParseBool(effective, source, "undeclare-prefixes", bag),
             Encoding = effective.TryGetValue("encoding", out string? enc) ? enc : "utf-8",
             Version = effective.TryGetValue("version", out string? outputVersion) && outputVersion.Trim() == "1.1" ? "1.1" : "1.0",
             Indent = ParseBool(effective, source, "indent", bag) ?? false,
@@ -166,6 +172,22 @@ internal static class OutputDeclarationCollector
             MediaType = effective.TryGetValue("media-type", out string? mediaType) ? mediaType : null,
             NormalizationForm = effective.TryGetValue("normalization-form", out string? normalization) ? normalization : null,
         };
+    }
+
+    // use-character-maps accumulates over the declarations of one name; a map named later, or in a declaration of higher import precedence, wins.
+    private static Dictionary<int, string>? BuildCharacterMap(List<RawOutput> decls, IReadOnlyDictionary<QName, IReadOnlyDictionary<int, string>> characterMaps)
+    {
+        Dictionary<int, string>? map = null;
+        foreach (RawOutput decl in decls.OrderBy(d => d.Precedence))
+        {
+            if (decl.Values.TryGetValue("use-character-maps", out string? names))
+            {
+                map ??= new Dictionary<int, string>();
+                CharacterMapCollector.Merge(names, decl.Element.InScopeNamespaces, characterMaps, map);
+            }
+        }
+
+        return map;
     }
 
     private static bool IsAccumulating(string attribute) =>

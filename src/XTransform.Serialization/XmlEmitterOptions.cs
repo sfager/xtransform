@@ -45,4 +45,7 @@ internal sealed class XmlEmitterOptions
 
     /// <summary>HTML 5 (<c>html-version</c>): the list of empty elements grows, and <c>&lt;!DOCTYPE html&gt;</c> is written when there is no <c>doctype-system</c>.</summary>
     public bool Html5 { get; init; }
+
+    /// <summary>Text between raw-span markers (<see cref="RawSpan"/>) is written as it is, without escaping.</summary>
+    public bool RawSpans { get; init; }
 }

@@ -53,6 +53,13 @@ internal static class XsltFilter
                 return false;
             }
 
+            // disabling_output_escaping with satisfied="false" describes a processor that cannot do it, and expects the recovery or XTRE1620.
+            // XTransform supports it (P4-18), so those tests do not apply.
+            if (!dep.Satisfied && dep.Type == "feature" && dep.Value.Trim() == "disabling_output_escaping")
+            {
+                return false;
+            }
+
             if (dep.Type == "feature" && dep.Satisfied && s_excludedFeatures.Contains(dep.Value.Trim()))
             {
                 return false;

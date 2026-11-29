@@ -98,7 +98,7 @@ internal sealed class XsltCopyTests
     // ── xsl:text @disable-output-escaping warning ──────────────────────────
 
     [Test]
-    public void Text_DisableOutputEscaping_EmitsWarning()
+    public void Text_DisableOutputEscaping_EmitsNoWarning()
     {
         // Arrange
         string xsl = Wrap(
@@ -107,8 +107,8 @@ internal sealed class XsltCopyTests
         // Act
         CompiledStylesheet compiled = Compile(xsl);
 
-        // Assert — one warning carrying the DOE text.
-        Assert.That(compiled.Warnings.Any(w => w.Message.Contains("disable-output-escaping")), Is.True);
+        // Assert — the attribute is honoured when the result is serialized, so there is nothing to warn about.
+        Assert.That(compiled.Warnings, Is.Empty);
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────

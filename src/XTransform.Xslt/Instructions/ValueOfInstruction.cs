@@ -5,6 +5,7 @@
 
 using System.Collections.Generic;
 using System.Text;
+using XTransform.Serialization;
 using XTransform.Xdm;
 using XTransform.XPath;
 
@@ -34,6 +35,9 @@ internal sealed class ValueOfInstruction : XsltInstruction
 
     /// <summary>The <c>separator</c> AVT; null means the default (" " with select, "" with content).</summary>
     public CompiledAvt? Separator { get; }
+
+    /// <summary><c>disable-output-escaping="yes"</c>: the text is written as it is when the result is serialized (XSLT 2.0 §20.2).</summary>
+    public bool DisableOutputEscaping { get; init; }
 
     /// <inheritdoc/>
     public override void Execute(DynamicContext context, IResultReceiver receiver, XsltRunState run)
@@ -67,6 +71,7 @@ internal sealed class ValueOfInstruction : XsltInstruction
             sb.Append(items[i].GetStringValue());
         }
 
-        receiver.EmitTextNode(sb.ToString());
+        string text = sb.ToString();
+        receiver.EmitTextNode(DisableOutputEscaping && run.RawOutputAllowed && text.Length > 0 ? RawSpan.Encode(text) : text);
     }
 }

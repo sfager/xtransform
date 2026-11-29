@@ -97,7 +97,7 @@ public sealed class XsltTransformer
     public void Transform(XmlReader? input, TextWriter output)
     {
         Require(output, nameof(output));
-        Execute(input, (pool, settings) => OutputEmitterFactory.Create(settings, output, pool), CancellationToken.None);
+        Execute(input, (pool, settings) => OutputEmitterFactory.Create(settings, output, pool), serializing: true, cancellationToken: CancellationToken.None);
     }
 
     /// <summary>Transforms <paramref name="input"/> into <paramref name="output"/>; the writer's settings, not <c>xsl:output</c>, govern formatting.</summary>
@@ -106,7 +106,7 @@ public sealed class XsltTransformer
     public void Transform(XmlReader? input, XmlWriter output)
     {
         Require(output, nameof(output));
-        Execute(input, (pool, _) => OutputEmitterFactory.CreateForXmlWriter(output, pool), CancellationToken.None);
+        Execute(input, (pool, _) => OutputEmitterFactory.CreateForXmlWriter(output, pool), serializing: false, cancellationToken: CancellationToken.None);
     }
 
     /// <summary>Transforms and returns the raw result sequence instead of serialising it.</summary>
@@ -122,7 +122,8 @@ public sealed class XsltTransformer
                 receiver = new SequenceResultReceiver(pool, principalResult: true);
                 return receiver;
             },
-            CancellationToken.None);
+            serializing: false,
+            cancellationToken: CancellationToken.None);
         return receiver!.ToSequence();
     }
 
@@ -143,10 +144,10 @@ public sealed class XsltTransformer
     {
         Require(output, nameof(output));
         using XmlReader? reader = input is null ? null : XsltInput.CreateReader(input, InputBaseUri?.AbsoluteUri);
-        Execute(reader, (pool, settings) => OutputEmitterFactory.Create(settings, output, pool), cancellationToken);
+        Execute(reader, (pool, settings) => OutputEmitterFactory.Create(settings, output, pool), serializing: true, cancellationToken: cancellationToken);
     }
 
-    private void Execute(XmlReader? input, Func<NamePool, XsltOutputSettings, IResultReceiver> createSink, CancellationToken cancellationToken)
+    private void Execute(XmlReader? input, Func<NamePool, XsltOutputSettings, IResultReceiver> createSink, bool serializing, CancellationToken cancellationToken)
     {
         if (input is null && InitialTemplate is null)
         {
@@ -159,7 +160,8 @@ public sealed class XsltTransformer
         DeferredPrincipalReceiver sink = new DeferredPrincipalReceiver(
             settings => createSink(pool, ForceXmlPrincipal && (settings.Method is "html" or "xhtml") ? settings.WithMethod("xml") : settings),
             _compiled.PrincipalOutput,
-            pool);
+            pool,
+            xhtmlDefault: !IsBackwardsCompatible());
         try
         {
             Warnings = XsltRunner.Transform(
@@ -173,7 +175,7 @@ public sealed class XsltTransformer
                 MaxRecursionDepth,
                 InitialMode,
                 InitialTemplate,
-                CreateHooks(sink));
+                CreateHooks(sink, serializing));
         }
         finally
         {
@@ -181,13 +183,18 @@ public sealed class XsltTransformer
         }
     }
 
-    private XsltRunHooks CreateHooks(DeferredPrincipalReceiver principal)
+    // A version 1.0 stylesheet keeps XML as the default method for an XHTML result (XSLT 2.0 §20.1).
+    private bool IsBackwardsCompatible() =>
+        double.TryParse(_compiled.Assembly.Modules[0].Module.DeclaredVersion, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double version) && version < 2.0;
+
+    private XsltRunHooks CreateHooks(DeferredPrincipalReceiver principal, bool serializing)
     {
         Action<XsltMessage>? listener = MessageListener;
         IResultDocumentHandler? handler = ResultDocumentHandler;
         return new XsltRunHooks
         {
             BaseOutputUri = BaseOutputUri,
+            RawOutput = serializing,
             ChangePrincipalSettings = principal.TryChangeSettings,
             MessageSink = listener is null
                 ? null

@@ -25,6 +25,18 @@ public static class XsltErrors
     /// <summary>Serialization error: the requested output encoding is not supported. (Serialization 1.0 §3)</summary>
     public static readonly QName SESU0007 = new QName("err", XPathErrors.Namespace, "SESU0007");
 
+    /// <summary>Serialization error: standalone or doctype-system is specified and the result has more than one element, or any text, child of its document node. (Serialization 2.0 §5.1)</summary>
+    public static readonly QName SEPM0004 = new QName("err", XPathErrors.Namespace, "SEPM0004");
+
+    /// <summary>Serialization error: omit-xml-declaration is yes while standalone is given, or the version is not 1.0 and doctype-system is given. (Serialization 2.0 §5.1)</summary>
+    public static readonly QName SEPM0009 = new QName("err", XPathErrors.Namespace, "SEPM0009");
+
+    /// <summary>Serialization error: undeclare-prefixes is yes with XML 1.0. (Serialization 3.0 §5.1)</summary>
+    public static readonly QName SEPM0010 = new QName("err", XPathErrors.Namespace, "SEPM0010");
+
+    /// <summary>Serialization error: a serialization parameter has an invalid value, such as a doctype-public that is not a public identifier. (Serialization 2.0 §3)</summary>
+    public static readonly QName SEPM0016 = new QName("err", XPathErrors.Namespace, "SEPM0016");
+
     /// <summary>Serialization error: the html method was asked to serialize a character in the range #x7F-#x9F. (Serialization 2.0 §7.1)</summary>
     public static readonly QName SERE0014 = new QName("err", XPathErrors.Namespace, "SERE0014");
 

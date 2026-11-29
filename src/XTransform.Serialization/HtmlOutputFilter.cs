@@ -272,12 +272,15 @@ internal sealed class HtmlOutputFilter : IResultReceiver, IDisposable
 
     // Serialization 2.0 §6: the xhtml method treats the elements in the XHTML namespace specially; §7: the html method treats the
     // elements in no namespace (and, for HTML 5, in the XHTML namespace) as HTML elements.
-    private bool IsHtmlElement(QName element)
+    private bool IsHtmlElement(QName element) => IsHtmlElement(_options, element);
+
+    /// <summary>True when <paramref name="element"/> is an HTML element for the method the options name.</summary>
+    internal static bool IsHtmlElement(HtmlFilterOptions options, QName element)
     {
         bool xhtmlNamespace = string.Equals(element.NamespaceUri, HtmlNames.XhtmlNamespace, StringComparison.Ordinal);
-        return _options.Xhtml
+        return options.Xhtml
             ? xhtmlNamespace
-            : element.NamespaceUri.Length == 0 || (_options.Html5 && xhtmlNamespace);
+            : element.NamespaceUri.Length == 0 || (options.Html5 && xhtmlNamespace);
     }
 
     // The html method compares names without regard to case; the xhtml method, which is XML, does not.

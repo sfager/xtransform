@@ -471,7 +471,7 @@ element tables.
 
 ## P4-18 Serialization parameters and `xsl:character-map`
 
-- [ ] Done
+- [x] Done
 
 **Scope.** `xsl:character-map` / `xsl:output-character` / `use-character-maps`, the remaining
 `xsl:output` parameters across all methods (`normalization-form`, `undeclare-prefixes` is 3.0
@@ -481,6 +481,8 @@ and not implemented, `byte-order-mark`, `cdata-section-elements` edge cases, `st
 
 **Acceptance.** `character-map` ≥ 90% passing; every serialization error code reachable has a
 test asserting the exact code.
+
+**Result (branch `p4-18-serialization-params`).** `character-map` passes **27 of 29 (93%)**; the two failures need XSLT 3.0 (`character-map-026`: `method="adaptive"`; `-901`: `xsl:initial-template`). `disable-output-escaping` 6 of 7. Core shard (eight groups of sets): **5,547 of 6,006** in scope pass, up from 5,490 (57 more, 61 tests fixed, none regressed); four tests that assume a processor without `disable-output-escaping` (`doe-0177`, `-0402` and two like them, `satisfied="false"`) left the scope. **Engine:** `xsl:character-map`, `xsl:output-character`, `use-character-maps` on `xsl:output` and `xsl:result-document` (`CharacterMapCollector`, `CharacterMapFilter`); the replacement and `disable-output-escaping` text travel through the emitters as *raw spans* (noncharacters `U+FDD2` / `U+FDD3` around hexadecimal digits that no escaping touches) and a writer under the emitter (`RawSpanWriter`) writes them as they are; `disable-output-escaping` on `xsl:text` and `xsl:value-of` (no longer a compile warning); `normalization-form` for the `xml` and `text` methods (`NormalizationFilter`: map first, then normalize the rest) and `SESU0011` for every method; `SEPM0004`, `SEPM0009`, `SEPM0010`, `SEPM0016` (new constants in `XsltErrors`); `undeclare-prefixes` parsed (an error with version 1.0); the default output method is `xhtml` for an `html` element in the XHTML namespace (not for a version 1.0 stylesheet). A character map is not applied to the URI attributes that `html` / `xhtml` escape. **Harness:** expected files with CRLF line endings are compared with LF; tests that need `disable-output-escaping` to be unsupported are out of scope. **Left over:** `output-0285` and `-0311` (`<a/>` against `<a />`), `xml-version-029` and `-030` (`SERE0005` / `SERE0006` for characters of XML 1.1 documents), `suppress-indentation` and the other XSLT 3.0 attributes, the exact limit of the version 1.0 default and secondary result documents without a `method` (`result-document-0209`). Every serialization error code that is reachable has a unit test that asserts the exact code (`SERE0014`, `SERE0015`, `SESU0007`, `SESU0011`, `SESU0013`, `SEPM0004`, `SEPM0009`, `SEPM0010`, `SEPM0016`); `SERE0008` for the `text` method, `SERE0012` and `SERE0005` / `SERE0006` are not raised yet. Implementation-defined choices are in `implementation-defined.md`. `eng/check-xslt-baseline.sh` was not run, because the run is split into groups; `xslt-baseline.json` (core floor 5,490 → 5,547 passed of 6,006) and `known-failures/xslt-g3.txt` are updated, and the `unicode-90` figures were not re-measured. QT3 was not re-run on this branch: the run was stopped for low memory, and the branch changes no XPath code.
 
 ## P4-19 Body forms for `value-of` / `sequence`; `as` attribute and variable typing
 

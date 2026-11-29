@@ -559,7 +559,7 @@ internal static class XsltResultComparer
     {
         string? file = (string?)assertion.Attribute("file");
         string expected = file is not null
-            ? File.ReadAllText(Path.GetFullPath(Path.Combine(actual.SetDirectory, file)))
+            ? File.ReadAllText(Path.GetFullPath(Path.Combine(actual.SetDirectory, file))).Replace("\r\n", "\n")
             : assertion.Value;
 
         XElement? e = ParseFragment(expected);
@@ -668,7 +668,7 @@ internal static class XsltResultComparer
     {
         string? file = (string?)assertion.Attribute("file");
         string expected = file is not null
-            ? File.ReadAllText(Path.GetFullPath(Path.Combine(actual.SetDirectory, file)))
+            ? File.ReadAllText(Path.GetFullPath(Path.Combine(actual.SetDirectory, file))).Replace("\r\n", "\n")
             : assertion.Value;
         if (string.Equals(expected.Trim(), actual.Output!.Trim(), StringComparison.Ordinal))
         {

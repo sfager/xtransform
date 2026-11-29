@@ -15,6 +15,9 @@ internal sealed class XsltRunHooks
     /// <summary>The base URI against which a relative <c>href</c> of xsl:result-document resolves; null for the current directory.</summary>
     public Uri? BaseOutputUri { get; init; }
 
+    /// <summary>True when the principal result is serialized as text, so text from <c>disable-output-escaping</c> can be passed through as it is.</summary>
+    public bool RawOutput { get; init; }
+
     /// <summary>Receives <c>xsl:message</c> output; messages are discarded when null.</summary>
     public XsltMessageSink? MessageSink { get; init; }
 

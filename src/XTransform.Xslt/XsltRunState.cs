@@ -71,6 +71,12 @@ internal sealed class XsltRunState
     /// </summary>
     public int TemporaryOutputDepth { get; set; }
 
+    /// <summary>True while the content of an <c>xsl:result-document</c> is written, which is always serialized.</summary>
+    public bool RawOutputInResultDocument { get; set; }
+
+    /// <summary>True when text with <c>disable-output-escaping</c> reaches a serializer: not in a temporary tree, and the result is serialized.</summary>
+    public bool RawOutputAllowed => TemporaryOutputDepth == 0 && (RawOutputInResultDocument || Hooks.RawOutput);
+
     /// <summary>The receiver of the principal result tree; the target of an xsl:result-document without an href.</summary>
     public SequenceNormalizer? PrincipalReceiver { get; set; }
 
