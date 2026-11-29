@@ -153,6 +153,19 @@ internal sealed class XsltBackwardsCompatibilityTests
         Assert.That(result, Is.EqualTo("3"));
     }
 
+
+    [Test]
+    public void FormatNumber_NonNumericValue_IsNaNInCompatibilityMode()
+    {
+        // Arrange
+        string xsl = Wrap("1.0", "<xsl:template match='/'><xsl:value-of select=\"format-number('abc', '#.0')\"/></xsl:template>");
+
+        // Act
+        string result = Transform(xsl, "<doc/>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("NaN"));
+    }
     [Test]
     public void Range_SequenceOperand_UsesFirstItemInCompatibilityMode()
     {
