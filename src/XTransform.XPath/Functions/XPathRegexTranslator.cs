@@ -193,6 +193,15 @@ internal static class XPathRegexTranslator
 
         public void AddCategory(string name, bool negate)
         {
+            // .NET has no \p{LC} (the cased letters): it is Lu, Ll and Lt together, and its complement is not-L, Lm and Lo.
+            if (name == "LC")
+            {
+                Bmp.Append(negate ? @"\P{L}\p{Lm}\p{Lo}" : @"\p{Lu}\p{Ll}\p{Lt}");
+                NeedsGuard |= negate;
+                AddAstral(AstralCategories.GetRanges(name, negate));
+                return;
+            }
+
             if (negate)
             {
                 Bmp.Append("\\P{").Append(name).Append('}');

@@ -22,6 +22,15 @@ when the error code matches.
 | **G3 — XSLT core** | ≥ 40% of in-scope XSLT tests pass, and 5 real-world stylesheets (chosen by Stephen, stored under `tests/XTransform.Tests/Stylesheets/RealWorld/`) produce byte-identical output to a reference run. NuGet preview `0.3.0-preview.1` published. |
 | **G4 — XSLT 2.0 complete** | ≥ 90% of in-scope XSLT tests pass; the XSLT 1.0 parity corpus (D6) matches `XslCompiledTransform` output or every difference is listed in `docs/compat-differences.md`. |
 
+**G4 denominator (decided by Stephen, 2026-11-29, P4-01).** The `unicode-90` set stays in the G4 denominator and the 90% threshold
+stays. Its generated tests choose the character class they check by the name of their source document (`docs/unicode-Cn.xml`) but
+never pass it to the stylesheet, whose `charclass` parameter defaults to `Ll`, so most of them could not pass in any processor. The
+conformance harness therefore supplies `charclass` from the name of the source document (`XsltTestRunner`, set `unicode-90` only);
+this is a harness decision about a defect in the suite, not an engine behaviour. With it the set passes 922 of 1,460 tests and the
+whole run 6,625 of 7,461 (88.8%), 90 passes short of G4. What is left is mostly Unicode-version drift: the test data is Unicode 9.0
+and the regex classes use the runtime's own, newer, character tables. `eng/check-xslt-baseline.sh` reports the distance to G4; it
+enforces only the G3 floor.
+
 Reference sizes at the pinned commits (counted 2026-11-20 with the D2 filters): about
 **15,300** in-scope QT3 tests (`prod` ≈ 5,900, `fn` ≈ 5,700, `op` ≈ 3,300) and about
 **7,200** in-scope XSLT tests (`misc` ≈ 3,300, `insn` ≈ 940, `fn` ≈ 820, `type` ≈ 650,

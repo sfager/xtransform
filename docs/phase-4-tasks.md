@@ -12,28 +12,21 @@ backwards-compatibility mode — plus the XSLT function library, the static and 
 catalogue, and the regex dialect gaps found by the G3 run. Schema-aware features stay out of
 scope (decisions.md D2).
 
-## Read this first: G4 cannot be reached as written
+## Read this first: the G4 denominator (decided in P4-01)
 
-G4 needs 90% of 7,489 = **6,741** passing tests. The `unicode-90` set (1,460 tests, 19.5% of
-scope) cannot supply them:
+G4 needs 90% of the in-scope XSLT tests. The `unicode-90` set (1,460 tests, 19.6% of scope) stays in the denominator (decisions.md D1).
+Its generated tests check a character class chosen by the name of their source document but never pass it to the stylesheet, so
+the harness supplies the `charclass` parameter itself (a harness fix for a suite defect). With that, the state at the end of P4-01 is:
 
-- About 35 of every 38 tests in most of its category groups cannot pass in any processor: the
-  catalog supplies no `charclass` parameter, so a `Cc` document is checked with the default
-  `Ll` class. Its realistic ceiling is **about 650 passes** (597 today).
-- Even a perfect `core` shard (6,029 tests) plus 650 gives **6,679 = 89.2%** — below 90%.
+| | In scope | Passed | Rate |
+| --- | ---: | ---: | ---: |
+| `core` | 6,001 | 5,703 | 95.0% |
+| `unicode-90` | 1,460 | 922 | 63.2% |
+| Together | 7,461 | 6,625 | 88.8% |
 
-So G4 is unreachable while `unicode-90` counts in full, however good the engine becomes.
-**P4-01 resolves this before any other work is sized.** The options are in that task. Everything
-below is written to be useful under any of them; pass-count targets are stated for the `core`
-shard.
-
-> **Correction (P4-11).** The `unicode-90` figures quoted earlier in this document and in the G3 / P4-07 / P4-22 /
-> P4-10 PRs (597 passing, ceiling about 650) were inflated. The Gen stylesheet computes its verdict in a local
-> `xsl:variable` defined by content, and until P4-11 such variables were silently empty, so checks that compare
-> against nothing passed. With variable bodies implemented the same tests evaluate for real and fail unless the
-> document's category equals the default `charclass` (`Ll`). The shard's true pass count, re-measured in P4-11,
-> is **192** (a lower bound: the 847 tests that already failed before were not re-run), not 597. The conclusion in
-> "G4 cannot be reached as written" is therefore stronger, not weaker; G3 still holds (core alone: 3,613 of 7,489).
+G4 needs 6,715: **90 more passes**. Of the 538 `unicode-90` tests still failing, 511 are the Unicode-version drift described in
+P4-01 (the test data is Unicode 9.0; the regex classes use the .NET runtime's newer character tables), 10 time out, and the
+rest are suite defects. Everything else in this document is written to be useful under that target.
 
 ## How to work through this list
 
@@ -95,7 +88,7 @@ P4-13, P4-08, P4-09**, then the rest. Tasks with no dependencies can run in any 
 
 ## P4-01 Decide the G4 denominator; classify the known-failures list
 
-- [ ] Done
+- [x] Done
 
 **Scope.** Resolve the arithmetic in "G4 cannot be reached as written" with a decision recorded
 in [decisions.md](decisions.md), and give every entry in `known-failures/xslt-g3.txt` a *category*
@@ -117,6 +110,8 @@ Categories for the known-failures list (a leading token, e.g. `# [missing-instru
 - `eng/generate-xslt-known-failures.ps1` emits a category per line; the file is regenerated;
   a per-category count table is added to `artifacts/conformance/xslt-summary.md`.
 - `xslt-baseline.json` and `eng/check-xslt-baseline.sh` implement the chosen denominator.
+
+**Result.** Decision (Stephen, option 3 of the task): `unicode-90` stays in the denominator at 90%, and the harness supplies the missing `charclass` parameter (decisions.md D1). The shim lifted `unicode-90` from 389 to 893 passes; accepting `\p{LC}` (cased letter) and `\p{Cs}` (surrogate), which the stress tests use and XSD 1.0 does not define, made it 922. `eng/generate-xslt-known-failures.ps1` now puts a category on every line of the list (`# [category] [stage] reason`) and prints the count per category; the conformance summary has a "Known failures, by category" table and a "Skipped by the harness, by reason" table. Categories now: unicode-version 511, output-mismatch 117, regex 41, dynamic-error-not-raised 24, harness-limit 23, spurious-static-error 21, out-of-scope 20, spurious-dynamic-error 16, xml-input 12, performance 10, static-error-not-raised 10, missing-function 7, wrong-error-code 7, missing-instruction 1, other 1. `xslt-baseline.json` has the new figures and `g4MinimumPassRate`; `eng/check-xslt-baseline.sh` prints the distance to G4 (90 passes) and enforces only the G3 floor. G4 is not reached: the gap is the Unicode 9.0 data, which needs category tables built from the test documents (a follow-up, not part of this task).
 
 ## P4-02 Harness: stop skipping assertions the engine can now check
 

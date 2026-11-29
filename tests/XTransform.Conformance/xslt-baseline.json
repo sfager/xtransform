@@ -7,8 +7,9 @@
   "coreInScope": 6001,
   "corePassed": 5703,
   "unicode90InScope": 1460,
-  "unicode90Passed": 192,
+  "unicode90Passed": 922,
   "inScopeCount": 7461,
-  "passed": 5895,
-  "minimumPassRate": 0.40
+  "passed": 6625,
+  "minimumPassRate": 0.40,
+  "g4MinimumPassRate": 0.90
 }

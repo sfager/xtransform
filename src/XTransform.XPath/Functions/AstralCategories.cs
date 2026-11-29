@@ -224,6 +224,8 @@ internal static class AstralCategories
             case "Cc": set = Of(UnicodeCategory.Control); break;
             case "Cf": set = Of(UnicodeCategory.Format); break;
             case "Co": set = Of(UnicodeCategory.PrivateUse); break;
+            case "Cs": set = Of(UnicodeCategory.Surrogate); break;
+            case "LC": set = Of(UnicodeCategory.UppercaseLetter, UnicodeCategory.LowercaseLetter, UnicodeCategory.TitlecaseLetter); break;
             case "Cn": set = Of(UnicodeCategory.OtherNotAssigned); break;
             default: return false;
         }
