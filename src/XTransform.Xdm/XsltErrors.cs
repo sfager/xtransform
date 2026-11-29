@@ -299,6 +299,9 @@ public static class XsltErrors
     /// <summary>XTDE1440: the argument of element-available has a prefix with no namespace binding. (XSLT 2.0 §16.6.2)</summary>
     public static readonly QName XTDE1440 = new QName("err", XPathErrors.Namespace, "XTDE1440");
 
+    /// <summary>XTDE1450: an instruction that is not available (an unknown XSLT instruction in forwards-compatible mode, or an extension instruction this processor lacks) was evaluated and has no xsl:fallback. (XSLT 2.0 §3.9, §18.2)</summary>
+    public static readonly QName XTDE1450 = new QName("err", XPathErrors.Namespace, "XTDE1450");
+
     /// <summary>FOUT1170: unparsed-text could not read the resource (not found, bad encoding, invalid characters).</summary>
     public static readonly QName FOUT1170 = new QName("err", XPathErrors.Namespace, "FOUT1170");
     /// <summary>XTDE1270: the third argument of key() is not a single node in a document. (XSLT 2.0 §16.4)</summary>

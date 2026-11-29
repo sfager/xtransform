@@ -136,7 +136,7 @@ compiler option to supply them.
 
 ## P4-03 No silent no-ops: deferred instructions fail loudly until built
 
-- [ ] Done
+- [x] Done
 
 **Scope.** `InstructionCompiler` currently maps `xsl:analyze-string`, `xsl:for-each-group`,
 `xsl:next-match`, `xsl:apply-imports`, `xsl:perform-sort` and `xsl:fallback` to `null`, so a
@@ -149,6 +149,8 @@ unknown instructions).
 - One test per element asserting the diagnostic and location.
 - Conformance: tests that used these instructions move from "wrong output" to "compile error"
   in the known-failures categories; the pass count does not drop.
+
+**Result.** The five instructions the task names (`analyze-string`, `for-each-group`, `next-match`, `apply-imports`, `perform-sort`) were implemented by P4-04, P4-09, P4-12 and P4-17, so nothing compiles to a silent no-op any more except what was left of `xsl:fallback`: an unknown XSLT instruction (met under forwards-compatible processing) and an extension instruction (an element in an `extension-element-prefixes` namespace) were dropped, with their fallback. They now compile to an instruction that runs its `xsl:fallback` children, and raises `XTDE1450` (new constant) when evaluated with none (XSLT 2.0 §3.9, §18.2); an instruction that is never reached is not an error. Core shard 5,673 → 5,687 of 6,001 (14 fixed: `error-1450a/b`, `try-015/017/026`, eight `version` tests and `xslt-compat-013`; none regressed).
 
 ## P4-04 `xsl:sort`, `xsl:perform-sort`, sort keys
 

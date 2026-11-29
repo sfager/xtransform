@@ -160,6 +160,83 @@ internal sealed class XsltLargeSequenceTests
     }
 
     [Test]
+    public void UnknownXsltInstruction_WithFallback_RunsTheFallback()
+    {
+        // Arrange: version 3.0 puts the stylesheet under forwards-compatible processing, where an unknown instruction is allowed.
+        string xsl =
+            "<xsl:stylesheet version='3.0' xmlns:xsl='" + XsltNs + "'><xsl:template match='/'>" +
+            "<xsl:future-instruction><xsl:fallback>fallback</xsl:fallback></xsl:future-instruction></xsl:template></xsl:stylesheet>";
+
+        // Act
+        string result = Transform(xsl, "<doc/>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("fallback"));
+    }
+
+    [Test]
+    public void UnknownXsltInstruction_WithoutFallback_IsXTDE1450WhenEvaluated()
+    {
+        // Arrange
+        string xsl =
+            "<xsl:stylesheet version='3.0' xmlns:xsl='" + XsltNs + "'><xsl:template match='/'>" +
+            "<xsl:future-instruction/></xsl:template></xsl:stylesheet>";
+
+        // Act
+        string result = Run(xsl, "<doc/>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("XTDE1450"));
+    }
+
+    [Test]
+    public void UnknownXsltInstruction_NeverEvaluated_IsNotAnError()
+    {
+        // Arrange
+        string xsl =
+            "<xsl:stylesheet version='3.0' xmlns:xsl='" + XsltNs + "'><xsl:template match='/'>" +
+            "<xsl:if test='false()'><xsl:future-instruction/></xsl:if>ok</xsl:template></xsl:stylesheet>";
+
+        // Act
+        string result = Transform(xsl, "<doc/>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("ok"));
+    }
+
+    [TestCase("<ext:thing><xsl:fallback>fb</xsl:fallback></ext:thing>", "fb")]
+    [TestCase("<ext:thing><xsl:fallback>one</xsl:fallback><xsl:fallback>two</xsl:fallback></ext:thing>", "onetwo")]
+    [TestCase("<ext:thing/>", "XTDE1450")]
+    public void ExtensionInstruction_RunsItsFallbackOrIsXTDE1450(string instruction, string expected)
+    {
+        // Arrange
+        string xsl =
+            "<xsl:stylesheet version='2.0' xmlns:xsl='" + XsltNs + "' xmlns:ext='http://example.com/ext' extension-element-prefixes='ext'>" +
+            "<xsl:template match='/'>" + instruction + "</xsl:template></xsl:stylesheet>";
+
+        // Act
+        string result = Run(xsl, "<doc/>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void ElementInAnExtensionNamespaceNotListedAsExtension_IsAResultElement()
+    {
+        // Arrange: without extension-element-prefixes the element is literal result content.
+        string xsl =
+            "<xsl:stylesheet version='2.0' xmlns:xsl='" + XsltNs + "' xmlns:ext='http://example.com/ext'>" +
+            "<xsl:template match='/'><ext:thing/></xsl:template></xsl:stylesheet>";
+
+        // Act
+        string result = Transform(xsl, "<doc/>");
+
+        // Assert
+        Assert.That(result, Does.StartWith("<ext:thing"));
+    }
+
+    [Test]
     public void Variable_UsedOnlyInAnInnerExpression_IsStillSeeded()
     {
         // Arrange: $a is used in the for-each select, $b only inside the body, $c not at all.

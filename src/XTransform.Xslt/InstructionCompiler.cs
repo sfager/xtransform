@@ -339,6 +339,13 @@ internal static class InstructionCompiler
             return null;
         }
 
+        // An extension instruction (an element in an extension namespace) and an XSLT element this version does not define are not
+        // available here: their xsl:fallback runs instead (XSLT 2.0 §3.9, §18.2).
+        if (element.IsUnknownXsltElement || (!element.IsXsltElement && IsExtensionElement(element)))
+        {
+            return CompileUnavailable(element, scope, bag);
+        }
+
         if (!element.IsXsltElement)
         {
             return CompileLiteralResultElement(element, scope, bag);
@@ -374,6 +381,37 @@ internal static class InstructionCompiler
             "fallback" => null,
             _ => null,
         };
+    }
+
+    private static bool IsExtensionElement(StylesheetElement element)
+    {
+        foreach (string uri in element.ExtensionNamespaceUris)
+        {
+            if (string.Equals(uri, element.Name.NamespaceUri, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static XsltInstruction CompileUnavailable(StylesheetElement element, XsltCompileScope scope, DiagnosticBag bag)
+    {
+        List<XsltInstruction> fallbacks = new List<XsltInstruction>();
+        foreach (StylesheetNode child in element.Children)
+        {
+            if (child is StylesheetElement fallback && fallback.IsXsltElement && string.Equals(fallback.Name.LocalName, "fallback", StringComparison.Ordinal))
+            {
+                fallbacks.Add(CompileChildren(fallback, scope, bag));
+            }
+        }
+
+        XsltInstruction? body = fallbacks.Count == 0
+            ? null
+            : fallbacks.Count == 1 ? fallbacks[0] : new SequenceInstruction(fallbacks, element.Location);
+        string name = element.Name.NamespaceUri.Length == 0 ? element.Name.LocalName : "{" + element.Name.NamespaceUri + "}" + element.Name.LocalName;
+        return new UnavailableInstruction(name, body, element.Location);
     }
 
     // ── xsl:message (XSLT 2.0 §17) and xsl:result-document (§19.1) ───────────────
