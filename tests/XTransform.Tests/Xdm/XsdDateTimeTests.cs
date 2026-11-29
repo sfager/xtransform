@@ -24,8 +24,8 @@ public sealed class XsdDateTimeTests
         // Fractional seconds
         new object[] { "2000-01-01T00:00:00.5",       "2000-01-01T00:00:00.5"       },
         new object[] { "2000-01-01T12:00:00.123456789012345678", "2000-01-01T12:00:00.123456789012345678" },
-        // 24:00:00 — end of day
-        new object[] { "2000-01-01T24:00:00",         "2000-01-01T24:00:00"         },
+        // 24:00:00 is the first instant of the next day (XML Schema Part 2 §3.2.7)
+        new object[] { "2000-01-01T24:00:00",         "2000-01-02T00:00:00"         },
         // Negative year (year < 0: proleptic Gregorian)
         new object[] { "-0001-01-01T00:00:00",        "-0001-01-01T00:00:00"        },
         // Year 0 — input "-0000" stores as year 0; canonical output uses "0000"
@@ -80,7 +80,7 @@ public sealed class XsdDateTimeTests
         new object[] { "10:30:00",         "10:30:00"         },
         new object[] { "10:30:00Z",        "10:30:00Z"        },
         new object[] { "10:30:00.5",       "10:30:00.5"       },
-        new object[] { "24:00:00",         "24:00:00"         },
+        new object[] { "24:00:00",         "00:00:00"         },
         new object[] { "00:00:00.123456",  "00:00:00.123456"  },
     };
 
@@ -352,20 +352,20 @@ public sealed class XsdDateTimeTests
     }
 
     // -------------------------------------------------------------------------
-    // Edge: 24:00:00 round-trip
+    // Edge: 24:00:00 is normalised to 00:00:00 of the next day
     // -------------------------------------------------------------------------
 
     [Test]
-    public void DateTime_24Hour_RoundTrips()
+    public void DateTime_24Hour_IsMidnightOfTheNextDay()
     {
         // Arrange / Act
         XsdDateTime dt = XsdDateTime.Parse("2000-01-01T24:00:00", XsdDateTimeKind.DateTime);
 
         // Assert
-        Assert.That(dt.Hour, Is.EqualTo(24));
+        Assert.That(dt.Hour, Is.EqualTo(0));
         Assert.That(dt.Minute, Is.EqualTo(0));
         Assert.That((decimal)dt.Second, Is.EqualTo(0m));
-        Assert.That(dt.ToString(), Is.EqualTo("2000-01-01T24:00:00"));
+        Assert.That(dt.ToString(), Is.EqualTo("2000-01-02T00:00:00"));
     }
 
     // -------------------------------------------------------------------------

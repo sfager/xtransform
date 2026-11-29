@@ -80,6 +80,7 @@ rest are suite defects. Everything else in this document is written to be useful
 | P4-27 | Large-input performance and memory | `unicode-90` wall time | — |
 | P4-28 | XSLT 1.0 parity corpus (D6) and `docs/compat-differences.md` | — | P4-25 |
 | P4-29 | Gate G4 run, baseline, NuGet preview `0.4.0-preview.1` | — | all |
+| P4-31 | Output-mismatch long tail | 86 | P4-26 |
 | P4-30 | Unicode 9.0 character tables for the regex classes (closes the G4 gap) | ~500 unicode-90 tests | P4-01 |
 
 Suggested order by tests unlocked per unit of effort: **P4-22 (pattern predicates first), P4-07 (done), P4-10, P4-23, P4-06, P4-04,
@@ -670,6 +671,16 @@ category has more than 25 entries, or each remaining one has a written reason.
 **Acceptance.** Per-category count table in the summary; the remaining list is reviewed by
 hand and each cluster has a reason that says why it is not fixable (suite defect, schema-aware,
 streaming, out of scope) or links to a new task.
+
+**Progress (branch `p4-26-triage-sweep`, partly done; not ticked).** After P4-30 the whole run is 7,057 of 7,461 (94.6%); the known-failures list is 388 entries. Reclassified with a written reason: the 104 `unicode-90` tests that cannot pass in any processor (`suite-defect`: replace tests that compare with empty elements, empty `Cs` document, U+FFFE/U+FFFF with no character, a range that omits U+10000, a negative quantifier), 29 `regex-classes` and 3 `regex-syntax-xslt20` tests that compare with other Unicode versions (`unicode-version`), 16 `serialization` and 9 `implementation-limit` tests (`eng/known-failure-causes.txt` holds the hand-found causes; the generator applies it). Fixed (24 tests, 0 regressed; core 5,703 → 5,727): `xsl:number` count/from patterns see local variables; `fn:replace` handles `$N` for a group that does not exist (empty) and `$NN` by the group count; `regex-group()` is empty inside a stylesheet function or a pattern; `fn:substring` rounds halves up and treats -INF with +INF as empty; `fn:round` of -0.5 up to 0 is negative zero; a path step that is not an axis step is sorted into document order; the `following` axis from an attribute includes the content of its element; `24:00:00` is the next day's midnight. Left: `output-mismatch` 86 (no single cause: accessor 7, bug 10, number 4, copy 5, construct-node 4, and about 25 sets with one to three each), see P4-31.
+
+## P4-31 Output-mismatch long tail
+
+- [ ] Done
+
+**Scope.** The 86 `output-mismatch` entries of `known-failures/xslt-g3.txt`, one cause at a time, in the order of the clusters found in P4-26: text-node merging in `xsl:value-of` and `xsl:comment` content (construct-node-013, -030, copy-4101, -4102), the `accessor` set, `bug`, `date` arithmetic (date-072), XML 1.1 namespace undeclarations and the `<a/>` empty-element form in the serializer (16 tests), and the rest.
+
+**Acceptance.** No single category has more than 25 entries, or each remaining entry has a reason in `eng/known-failure-causes.txt`.
 
 ## P4-27 Large-input performance and memory
 

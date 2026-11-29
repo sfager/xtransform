@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
 using XTransform.Xdm;
@@ -107,11 +108,10 @@ internal static class RegexFunctions
                 default);
         }
 
-        // Translate the XPath 2.0 replacement string to .NET replacement string.
-        // F&O §7.6.3
-        string netReplacement = TranslateReplacement(replacement, default);
-
-        string result = rx.Replace(input, netReplacement);
+        // F&O §7.6.3: parse the replacement string, then build each replacement from its match.
+        List<ReplacementPart> parts = ParseReplacement(replacement, default);
+        int groupCount = rx.GetGroupNumbers().Length - 1;
+        string result = rx.Replace(input, match => ApplyReplacement(match, parts, groupCount));
         return new SingleItemIterator(XdmAtomicValue.String(result));
     }
 
@@ -241,68 +241,55 @@ internal static class RegexFunctions
         return rx;
     }
 
-    /// <summary>
-    /// Translates an XPath 2.0 replacement string to a .NET replacement string.
-    /// XPath replacement syntax per F&amp;O §7.6.3:
-    /// <list type="bullet">
-    ///   <item>$0 → whole match; $1..$9 → captured groups</item>
-    ///   <item>\$ → literal dollar sign (translated to .NET $$)</item>
-    ///   <item>\\ → literal backslash</item>
-    ///   <item>$ not followed by a digit → FORX0004</item>
-    /// </list>
-    /// </summary>
-    // F&O §7.6.3
-    private static string TranslateReplacement(string replacement, SourceSpan location)
+    /// <summary>A piece of a parsed replacement string: literal text, or the digits that follow a <c>$</c>.</summary>
+    private readonly struct ReplacementPart
     {
-        if (replacement.Length == 0)
+        public ReplacementPart(string? text, string? digits)
         {
-            return replacement;
+            Text = text;
+            Digits = digits;
         }
 
-        StringBuilder sb = new StringBuilder(replacement.Length + 4);
-        int i = 0;
-        int len = replacement.Length;
+        public string? Text { get; }
 
-        while (i < len)
+        public string? Digits { get; }
+    }
+
+    /// <summary>
+    /// Parses an XPath 2.0 replacement string (F&amp;O §7.6.3): <c>$N</c> is a captured group (<c>$0</c> the whole match),
+    /// backslash-dollar a literal dollar sign, two backslashes a literal backslash; a <c>$</c> not followed by a digit, or any other escape, is FORX0004.
+    /// </summary>
+    // F&O §7.6.3
+    private static List<ReplacementPart> ParseReplacement(string replacement, SourceSpan location)
+    {
+        List<ReplacementPart> parts = new List<ReplacementPart>();
+        StringBuilder literal = new StringBuilder();
+        int i = 0;
+        while (i < replacement.Length)
         {
             char c = replacement[i];
-
-            if (c == '\\')
+            if (c == (char)92)
             {
-                // Escape sequence in replacement.
-                if (i + 1 >= len)
+                if (i + 1 >= replacement.Length)
                 {
-                    throw new XPathDynamicException(
-                        XPathErrors.FORX0004,
-                        "Trailing backslash in fn:replace replacement string.",
-                        location);
+                    throw new XPathDynamicException(XPathErrors.FORX0004, "Trailing backslash in fn:replace replacement string.", location);
                 }
 
                 char next = replacement[i + 1];
-                switch (next)
+                if (next != '$' && next != (char)92)
                 {
-                    case '$':
-                        // \$ → literal dollar sign: .NET replacement uses $$ for literal $.
-                        sb.Append("$$");
-                        i += 2;
-                        break;
-                    case '\\':
-                        // \\ → literal backslash: in .NET replacement, backslash is literal.
-                        sb.Append('\\');
-                        i += 2;
-                        break;
-                    default:
-                        // F&O §7.6.3: \x for other x is an error in the replacement string.
-                        throw new XPathDynamicException(
-                            XPathErrors.FORX0004,
-                            $"Invalid escape '\\{next}' in fn:replace replacement string. Only \\$ and \\\\ are valid escapes.",
-                            location);
+                    throw new XPathDynamicException(
+                        XPathErrors.FORX0004,
+                        "Invalid escape '" + (char)92 + next + "' in fn:replace replacement string; only a backslash before a dollar sign or a backslash is valid",
+                        location);
                 }
+
+                literal.Append(next);
+                i += 2;
             }
             else if (c == '$')
             {
-                // F&O §7.6.3: $ must be followed by a digit (0-9) or it is an error (FORX0004).
-                if (i + 1 >= len)
+                if (i + 1 >= replacement.Length)
                 {
                     throw new XPathDynamicException(
                         XPathErrors.FORX0004,
@@ -310,25 +297,81 @@ internal static class RegexFunctions
                         location);
                 }
 
-                char next = replacement[i + 1];
-                if (next < '0' || next > '9')
+                if (replacement[i + 1] < '0' || replacement[i + 1] > '9')
                 {
                     throw new XPathDynamicException(
                         XPathErrors.FORX0004,
-                        $"'$' in fn:replace replacement string must be followed by a digit (0-9), not '{next}'.",
+                        $"'$' in fn:replace replacement string must be followed by a digit (0-9), not '{replacement[i + 1]}'.",
                         location);
                 }
 
-                // $N → .NET ${N} syntax — pass through $N directly; .NET supports $0..$9.
-                sb.Append('$');
-                sb.Append(next);
-                i += 2;
+                int end = i + 1;
+                while (end < replacement.Length && replacement[end] >= '0' && replacement[end] <= '9')
+                {
+                    end++;
+                }
+
+                if (literal.Length > 0)
+                {
+                    parts.Add(new ReplacementPart(literal.ToString(), null));
+                    literal.Clear();
+                }
+
+                parts.Add(new ReplacementPart(null, replacement.Substring(i + 1, end - i - 1)));
+                i = end;
             }
             else
             {
-                sb.Append(c);
+                literal.Append(c);
                 i++;
             }
+        }
+
+        if (literal.Length > 0)
+        {
+            parts.Add(new ReplacementPart(literal.ToString(), null));
+        }
+
+        return parts;
+    }
+
+    /// <summary>
+    /// Builds the replacement for one match. A <c>$</c> followed by several digits takes as many of them as still name an existing group
+    /// (the rest are literal digits); a group that does not exist, or did not take part in the match, is the empty string (F&amp;O §7.6.3).
+    /// </summary>
+    // F&O §7.6.3
+    private static string ApplyReplacement(Match match, List<ReplacementPart> parts, int groupCount)
+    {
+        StringBuilder sb = new StringBuilder();
+        foreach (ReplacementPart part in parts)
+        {
+            if (part.Digits is null)
+            {
+                sb.Append(part.Text);
+                continue;
+            }
+
+            string digits = part.Digits;
+            int n = digits[0] - '0';
+            int used = 1;
+            while (used < digits.Length)
+            {
+                int longer = (n * 10) + (digits[used] - '0');
+                if (longer > groupCount)
+                {
+                    break;
+                }
+
+                n = longer;
+                used++;
+            }
+
+            if (n <= groupCount)
+            {
+                sb.Append(match.Groups[n].Value);
+            }
+
+            sb.Append(digits, used, digits.Length - used);
         }
 
         return sb.ToString();

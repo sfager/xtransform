@@ -26,9 +26,10 @@ internal sealed class FollowingAxisIterator : IXdmIterator
 
     private void Reset()
     {
-        // Start after the subtree of the owner element (for attr/ns) or origin node.
+        // An attribute or namespace node comes before the children of its element in document order and has no descendants
+        // of its own, so the element's content is on the following axis; any other node starts after its own subtree.
         int ownerIdx = _origin.OwnerElementIndex;
-        _current = _tree.SubtreeEnd(ownerIdx);
+        _current = _origin.IsAttribute || _origin.IsNamespace ? ownerIdx + 1 : _tree.SubtreeEnd(ownerIdx);
     }
 
     /// <inheritdoc/>

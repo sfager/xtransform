@@ -1,0 +1,28 @@
+# Causes found by hand for known XSLT conformance failures (P4-26). eng/generate-xslt-known-failures.ps1 reads this file and
+# gives a failing test listed here the category and reason below instead of the one it infers from the failure message.
+# Format: set/test <TAB> category <TAB> reason
+output/output-0285	serialization	an empty element is written as "<ok />" and the test matches the text "<ok/>"
+output/output-0311	serialization	a DOCTYPE with both public and system identifiers is not written as the test's text pattern expects
+namespace/namespace-2608	serialization	an empty element is written as "<b />" and the test matches the text "<b/>"
+namespace/namespace-2603	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:n=""
+namespace/namespace-2604	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:n=""
+namespace/namespace-2605	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:m=""
+namespace/namespace-2606	serialization	XML 1.1 output does not write the namespace undeclaration
+namespace/namespace-2607	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:n=""
+namespace/namespace-2610	serialization	XML 1.1 output does not write the namespace undeclarations
+normalize-unicode/normalize-unicode-010	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
+normalize-unicode/normalize-unicode-011	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
+normalize-unicode/normalize-unicode-012	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
+normalize-unicode/normalize-unicode-013	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
+normalize-unicode/normalize-unicode-015	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
+normalize-unicode/normalize-unicode-017	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
+normalize-unicode/normalize-unicode-018	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
+math/math-3311	implementation-limit	xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 41 digits
+math/math-3313	implementation-limit	xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 35 digits
+math/math-3315	implementation-limit	decimal literals with more than 28 digits are rejected
+number/number-0802	implementation-limit	xsl:number words are English only; the test asks for another language
+number/number-0812	implementation-limit	xsl:number words are English only; the test asks for another language
+number/number-0813	implementation-limit	xsl:number words are English only; the test asks for another language
+number/number-0828	implementation-limit	xsl:number words are English only; the test asks for another language
+number/number-0829	implementation-limit	xsl:number words are English only; the test asks for another language
+number/number-2506	implementation-limit	xsl:number words are English only; the test asks for another language
