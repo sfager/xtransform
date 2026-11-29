@@ -320,8 +320,34 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
         private readonly Dictionary<string, Group> _hashed = new Dictionary<string, Group>(StringComparer.Ordinal);
         private readonly List<Group> _others = new List<Group>();
 
+        // Equality between float, double and the exact numbers (integer, decimal) is not transitive: a float and a decimal can be
+        // equal, a decimal and a double equal, and the float and the double not. XSLT 2.0 erratum E25 compares an item with the
+        // key of each group in the order the groups were made and takes the first that is equal. While the numeric keys are of
+        // one kind the hash answers the same, so it is used; once two kinds meet, numeric keys are compared one group at a time.
+        private readonly List<Group> _numeric = new List<Group>();
+        private int _numericKinds;
+        private bool _mixedNumbers;
+
         public Group? Find(XdmAtomicValue key)
         {
+            if (XTransform.XPath.Operators.NumericPromotion.IsNumeric(key.TypeCode))
+            {
+                _numericKinds |= NumericKind(key);
+                _mixedNumbers |= (_numericKinds & (_numericKinds - 1)) != 0;
+                if (_mixedNumbers)
+                {
+                    foreach (Group candidate in _numeric)
+                    {
+                        if (NumbersEqual(candidate.Key!, key))
+                        {
+                            return candidate;
+                        }
+                    }
+
+                    return null;
+                }
+            }
+
             if (IsHashable(key))
             {
                 return _hashed.TryGetValue(KeyId(key, _collation), out Group? found) ? found : null;
@@ -340,6 +366,11 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
 
         public void Add(XdmAtomicValue key, Group group)
         {
+            if (XTransform.XPath.Operators.NumericPromotion.IsNumeric(key.TypeCode))
+            {
+                _numeric.Add(group);
+            }
+
             if (IsHashable(key))
             {
                 _hashed[KeyId(key, _collation)] = group;
@@ -349,6 +380,25 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
                 _others.Add(group);
             }
         }
+
+        // 1 for the exact numbers, 2 for xs:float, 4 for xs:double.
+        private static int NumericKind(XdmAtomicValue key) =>
+            key.TypeCode == XdmTypeCode.Float ? 2 : key.TypeCode == XdmTypeCode.Double ? 4 : 1;
+
+        // The grouping keys are equal as eq says, except that NaN is equal to NaN (§14.3).
+        internal static bool NumbersEqual(XdmAtomicValue a, XdmAtomicValue b)
+        {
+            if (IsNaN(a) && IsNaN(b))
+            {
+                return true;
+            }
+
+            return EqualUnderEq(a, b);
+        }
+
+        private static bool IsNaN(XdmAtomicValue value) =>
+            (value.TypeCode == XdmTypeCode.Double && double.IsNaN(value.AsDouble())) ||
+            (value.TypeCode == XdmTypeCode.Float && float.IsNaN(value.AsFloat()));
     }
 
     private static bool IsHashable(XdmAtomicValue key)
@@ -364,6 +414,12 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
     // Whether two grouping keys are the same key.
     private static bool SameKey(XdmAtomicValue a, XdmAtomicValue b, XdmCollation? collation)
     {
+        // Numbers are compared as eq compares them (NaN equal to NaN), which is not what the hash says when a float meets a decimal.
+        if (XTransform.XPath.Operators.NumericPromotion.IsNumeric(a.TypeCode) && XTransform.XPath.Operators.NumericPromotion.IsNumeric(b.TypeCode))
+        {
+            return KeyTable.NumbersEqual(a, b);
+        }
+
         bool ha = IsHashable(a);
         bool hb = IsHashable(b);
         if (ha != hb)

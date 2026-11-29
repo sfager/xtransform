@@ -73,12 +73,12 @@ public sealed class XsltOutputSettings
     internal bool MethodDefaulted { get; init; }
 
     /// <summary>Returns these settings with another method, which is no longer a default.</summary>
-    internal XsltOutputSettings WithMethod(string method) => new XsltOutputSettings
+    internal XsltOutputSettings WithMethod(string method, bool? indent = null) => new XsltOutputSettings
     {
         Method = method,
         Encoding = Encoding,
         Version = Version,
-        Indent = Indent,
+        Indent = indent ?? Indent,
         OmitXmlDeclaration = OmitXmlDeclaration,
         Standalone = Standalone,
         DoctypePublic = DoctypePublic,

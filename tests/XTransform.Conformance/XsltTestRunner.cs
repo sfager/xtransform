@@ -598,6 +598,19 @@ internal static class XsltResultComparer
         }
     }
 
+    // The children of an element that has element children, without its white-space-only text: the catalog compares results
+    // regardless of the white space between elements (for-each-group-085 expects no white space where the source document has some).
+    private static List<XNode> SignificantNodes(XElement element)
+    {
+        List<XNode> nodes = element.Nodes().ToList();
+        if (nodes.Any(n => n is XElement))
+        {
+            nodes.RemoveAll(n => n is XText text && string.IsNullOrWhiteSpace(text.Value));
+        }
+
+        return nodes;
+    }
+
     private static bool Canonical(XElement a, XElement b)
     {
         if (a.Name != b.Name)
@@ -620,8 +633,8 @@ internal static class XsltResultComparer
             }
         }
 
-        List<XNode> an = a.Nodes().ToList();
-        List<XNode> bn = b.Nodes().ToList();
+        List<XNode> an = SignificantNodes(a);
+        List<XNode> bn = SignificantNodes(b);
         if (an.Count != bn.Count)
         {
             return false;

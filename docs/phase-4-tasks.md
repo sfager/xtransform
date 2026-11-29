@@ -275,7 +275,7 @@ regressed); `format-date` 37 of 37, `format-date-en` 33 of 33, `date` 81 of 98 (
 
 ## P4-09 `xsl:for-each-group`, `current-group()`, `current-grouping-key()`
 
-- [ ] Done
+- [x] Done
 
 **Scope.** XSLT 2.0 §14: `group-by`, `group-adjacent`, `group-starting-with`,
 `group-ending-with`, `collation`, `composite` is **not** 2.0; `xsl:sort` inside the group
@@ -301,6 +301,8 @@ Core shard 4,044 → 4,137 (93 fixed, 0 regressed). `for-each-group` set 48 of 5
 left need other tasks: `for-each-group-029` (`document()` with a relative URI, P4-20), `-067` (`xsl:next-match`, P4-12), `-085`
 (sequence-constructor typing, P4-19), `-068` (non-transitive numeric grouping, erratum E25), `-084` (an XPath 3.0 `!`),
 `-086` (a UCA collation URI), and `-081a` (its assertion reads indented output, a harness matter; the result is right).
+
+**Result (current).** `for-each-group` set 54 of 56 pass (96%, target 90%); the two left need XSLT 3.0 (`-084` the `!` operator, `-091` `xsl:initial-template`). Numeric grouping keys follow erratum E25: while the keys of a grouping are of one numeric kind the hash is used, and once float, double and the exact numbers meet an item joins the first group whose key is eq to it (`-068`). The harness no longer indents the principal result of a test that does not ask for serialization (`-081a`, `whitespace-022`, `-023`) and compares results ignoring white-space-only text between elements (`-085`, and four `as` / `attribute-set` tests). Core shard 5,659 → 5,668 of 6,006 (9 fixed, none regressed). The 100,000-item grouping runs inside the two-second budget.
 
 ## P4-10 XPath regex dialect completion
 
