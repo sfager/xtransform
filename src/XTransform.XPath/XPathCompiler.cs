@@ -14,7 +14,11 @@ namespace XTransform.XPath;
 /// The result of compiling an XPath expression: the root <see cref="ExpressionNode"/> and
 /// the total local-variable slot count required to evaluate it.
 /// </summary>
-internal sealed record CompiledExpression(ExpressionNode Root, int SlotCount);
+internal sealed record CompiledExpression(ExpressionNode Root, int SlotCount)
+{
+    /// <summary>The external-variable slots (counted from 0, in the order of the externals) the expression refers to; a caller that seeds the frame needs to fill only these.</summary>
+    public int[] UsedExternalSlots { get; init; } = System.Array.Empty<int>();
+}
 
 /// <summary>
 /// Compiles an XPath 2.0 AST into an executable <see cref="ExpressionNode"/> tree.
@@ -74,7 +78,7 @@ internal static class XPathCompiler
 
         CompilerState state = new CompilerState(namespaces, functions, externalVariables, backwardsCompatible, defaultCollation);
         ExpressionNode root = state.CompileAst(ast);
-        return new CompiledExpression(root, state.Slots.SlotCount);
+        return new CompiledExpression(root, state.Slots.SlotCount) { UsedExternalSlots = state.UsedExternalSlots() };
     }
 
     /// <summary>
@@ -125,6 +129,8 @@ internal static class XPathCompiler
         private readonly FunctionLibrary _functions;
         internal readonly SlotAllocator Slots = new SlotAllocator();
         private readonly CompileScope _scope;
+        private readonly int _externalCount;
+        private readonly SortedSet<int> _usedExternals = new SortedSet<int>();
         private readonly bool _compat;
         private readonly XdmCollation? _collation;
         private readonly string _collationUri;
@@ -142,6 +148,7 @@ internal static class XPathCompiler
 
             _collationUri = _collation is null ? XdmCollation.CodepointUri : _collation.Uri;
             _scope = new CompileScope(Slots);
+            _externalCount = externalVariables?.Count ?? 0;
 
             // Pre-seed any externally-provided variable bindings (e.g. xsl:param, xsl:variable).
             if (externalVariables != null)
@@ -151,6 +158,13 @@ internal static class XPathCompiler
                     _scope.PushBinding(kv.Key, kv.Value);
                 }
             }
+        }
+
+        internal int[] UsedExternalSlots()
+        {
+            int[] slots = new int[_usedExternals.Count];
+            _usedExternals.CopyTo(slots);
+            return slots;
         }
 
         // ── Entry ──────────────────────────────────────────────────────────────
@@ -205,6 +219,11 @@ internal static class XPathCompiler
                     XPathErrors.XPST0008,
                     "Undeclared variable '$" + FormatQName(varRef.Name) + "'",
                     varRef.Span);
+            }
+
+            if (binding.Slot < _externalCount)
+            {
+                _usedExternals.Add(binding.Slot);
             }
 
             return new VariableRefNode(varRef.Span, varRef.Name, binding.Slot, binding.Type);

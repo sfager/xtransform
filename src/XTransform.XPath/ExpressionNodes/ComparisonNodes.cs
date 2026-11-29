@@ -85,7 +85,61 @@ internal sealed class GeneralComparisonNode : ExpressionNode
     /// <summary>The default collation for string operands; null for the codepoint collation.</summary>
     internal XdmCollation? Collation { get; }
 
-    private bool Evaluate(DynamicContext context) => Compatibility
+    private bool Evaluate(DynamicContext context)
+    {
+        // A comparison of a value with a long sequence in a variable, evaluated again and again (a predicate, a loop body), is
+        // answered from a hash set built once for the sequence.
+        if (Op == GeneralComparisonOp.Equals && !Compatibility && (Collation is null || Collation.IsCodepoint))
+        {
+            if (Right is VariableRefNode rightVariable && TryIndexed(context, rightVariable, Left, out bool answer))
+            {
+                return answer;
+            }
+
+            if (Left is VariableRefNode leftVariable && TryIndexed(context, leftVariable, Right, out answer))
+            {
+                return answer;
+            }
+        }
+
+        return EvaluateGeneral(context);
+    }
+
+    private static bool TryIndexed(DynamicContext context, VariableRefNode variable, ExpressionNode other, out bool answer)
+    {
+        answer = false;
+        XdmSequence sequence = context.LocalFrame[variable.SlotIndex];
+        if (sequence.Count < MembershipIndex.MinimumSize)
+        {
+            return false;
+        }
+
+        MembershipIndex? index = MembershipIndex.For(sequence);
+        if (index is null)
+        {
+            return false;
+        }
+
+        IXdmIterator values = Atomization.Atomize(other.Iterate(context));
+        XdmItem? item;
+        while ((item = values.Next()) is not null)
+        {
+            if (!index.TryContains((XdmAtomicValue)item, out bool found))
+            {
+                return false;
+            }
+
+            if (found)
+            {
+                answer = true;
+                return true;
+            }
+        }
+
+        return true;
+    }
+
+    private bool EvaluateGeneral(DynamicContext context) => Compatibility
         ? CompatComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location, Collation)
         : GeneralComparison.Evaluate(Op, Left.Iterate(context), Right.Iterate(context), Location, Collation);
 

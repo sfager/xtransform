@@ -36,25 +36,40 @@ internal static class FunctionConversion
         // 2-4. Per-item conversion.
         XdmTypeCode? targetAtomicCode = (expected.ItemType as ItemType.AtomicItemType)?.TypeCode;
 
-        List<XdmItem> buffer = new List<XdmItem>();
-        while (true)
+        // The common case, an argument of no more than one item, needs no list.
+        XdmItem? first = step.Next();
+        if (first is null)
         {
-            XdmItem? item = step.Next();
-            if (item is null)
-            {
-                break;
-            }
+            ValidateCardinality(0, expected.Occurrence, location);
+            return XdmSequence.Empty;
+        }
 
+        if (targetAtomicCode.HasValue && first is XdmAtomicValue firstAtom)
+        {
+            first = ConvertAtomic(firstAtom, targetAtomicCode.Value, location);
+        }
+
+        XdmItem? item = step.Next();
+        if (item is null)
+        {
+            ValidateCardinality(1, expected.Occurrence, location);
+            return XdmSequence.Of(first);
+        }
+
+        List<XdmItem> buffer = new List<XdmItem> { first };
+        while (item is not null)
+        {
             if (targetAtomicCode.HasValue && item is XdmAtomicValue av)
             {
                 item = ConvertAtomic(av, targetAtomicCode.Value, location);
             }
 
             buffer.Add(item);
+            item = step.Next();
         }
 
         // 5. Cardinality check.
-        ValidateCardinality(buffer, expected.Occurrence, location);
+        ValidateCardinality(buffer.Count, expected.Occurrence, location);
 
         // 6. Materialise.
         if (buffer.Count == 0)
@@ -153,10 +168,8 @@ internal static class FunctionConversion
         }
     }
 
-    private static void ValidateCardinality(
-        List<XdmItem> items, Occurrence occ, SourceSpan location)
+    private static void ValidateCardinality(int count, Occurrence occ, SourceSpan location)
     {
-        int count = items.Count;
         bool ok;
         switch (occ)
         {
