@@ -110,12 +110,6 @@ for-each-group/for-each-group-081a  # [Compare] assert was false: /out = 'true'
 for-each-group/for-each-group-084  # [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 41
 for-each-group/for-each-group-085  # [Compare] XML differs. Expected: <out><t n="T"><tt n="U"/><tt n="U"/></t><t n="U"><tt n="U"/><tt n="U"/></t><t...
 for-each-group/for-each-group-091  # [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namesp...
-format-number/format-number-014  # [Run] expected a result but got XPTY0004: format-number: the first argument must be numeric
-format-number/format-number-035  # [Run] expected a result but got XPTY0004: format-number: the first argument must be numeric
-format-number/format-number-038  # [Run] expected a result but got XPTY0004: format-number: the first argument must be numeric
-format-number/format-number-039  # [Run] expected a result but got XPTY0004: format-number: the first argument must be numeric
-format-number/format-number-040  # [Run] expected a result but got XPTY0004: format-number: the first argument must be numeric
-format-number/format-number-041  # [Run] expected a result but got XPTY0004: format-number: the first argument must be numeric
 format-number/format-number-047  # [Compile] expected a result but got XPST0003: Invalid decimal literal: 000123456789012345678901234567890.12345...
 format-number/format-number-070  # [Run] expected a result but got XTDE0040: The initial template 'main' is not declared in the stylesheet
 function/function-0119a  # [Compare] expected error XTSE0090 but the transformation succeeded

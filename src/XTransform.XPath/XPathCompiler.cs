@@ -574,7 +574,7 @@ internal static class XPathCompiler
 
         // The numeric functions take a numeric argument, which compatibility mode converts with fn:number (as for an xs:double parameter).
         private static bool IsNumericFunction(QName name) =>
-            name.LocalName is "abs" or "ceiling" or "floor" or "round" or "round-half-to-even";
+            name.LocalName is "abs" or "ceiling" or "floor" or "round" or "round-half-to-even" or "format-number";
 
         private static CompatConversionNode Compat(CompatConversion conversion, ExpressionNode operand) => new CompatConversionNode(conversion, operand);
 

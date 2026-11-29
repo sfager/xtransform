@@ -195,7 +195,7 @@ tags are supported) recorded in `docs/implementation-defined.md`.
 
 ## P4-06 `xsl:decimal-format` and `fn:format-number`
 
-- [ ] Done
+- [x] Done
 
 **Scope.** XSLT 2.0 §16.4: named and default decimal formats, the picture-string grammar
 (`#`, `0`, `.`, `,`, `%`, `‰`, exponent not in 2.0, prefix/suffix, negative sub-picture),
@@ -219,6 +219,8 @@ just under the 90% target. The eight left: six use `version="1.0"` backwards-com
 non-numeric argument becomes NaN; P4-25), one needs a decimal literal with more than 28 digits (`XsdDecimal` is
 backed by `System.Decimal`), and one (`format-number-070`) names an initial template its stylesheet never
 declares. Reaching 90% needs P4-25 or arbitrary-precision decimals.
+
+**Result (after P4-25).** `format-number` set 68 of 70 (97%): the value of `format-number` is converted with `fn:number` in backwards-compatible code, which fixed the six version 1.0 tests (core shard 5,653 → 5,659, none regressed). Left: `format-number-047` (decimal literal over 28 digits) and `-070` (undeclared initial template).
 
 ## P4-07 `xsl:number` and picture tokens
 
