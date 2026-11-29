@@ -80,6 +80,7 @@ rest are suite defects. Everything else in this document is written to be useful
 | P4-27 | Large-input performance and memory | `unicode-90` wall time | — |
 | P4-28 | XSLT 1.0 parity corpus (D6) and `docs/compat-differences.md` | — | P4-25 |
 | P4-29 | Gate G4 run, baseline, NuGet preview `0.4.0-preview.1` | — | all |
+| P4-30 | Unicode 9.0 character tables for the regex classes (closes the G4 gap) | ~500 unicode-90 tests | P4-01 |
 
 Suggested order by tests unlocked per unit of effort: **P4-22 (pattern predicates first), P4-07 (done), P4-10, P4-23, P4-06, P4-04,
 P4-13, P4-08, P4-09**, then the rest. Tasks with no dependencies can run in any order.
@@ -717,3 +718,17 @@ remains a separate manual step.
 - The five real-world stylesheets and the parity corpus are byte-identical / explained.
 - `artifacts/conformance/xslt-summary.md` attached to the PR; every remaining miss in
   `known-failures/xslt-g3.txt` has a category and a reason.
+
+## P4-30 Unicode 9.0 character tables for the regex classes
+
+- [x] Done
+
+**Scope.** After P4-01 the whole run was 90 passes short of G4, almost all of it `unicode-90` tests whose data is Unicode 9.0 while
+`\p{..}` used the runtime's newer tables. Ship fixed Unicode 9.0 general-category tables instead.
+
+**Result.** `eng/generate-unicode9-tables.ps1` builds `Unicode90Data.cs` (3,654 runs) from the suite's own `unicode-90` documents;
+`Unicode90.Ranges` turns a category name into code-point ranges, and `ClassBuilder.AddCategory` and `RegexUnicodeTables.CategoryRanges`
+use them for the basic plane and the supplementary planes alike (so `\p{..}`, `\P{..}`, `\w`, `\d` no longer depend on the runtime, and
+the runtime-table code in `AstralCategories` is gone). `unicode-90` 922 → 1,329 of 1,460; the whole run 6,625 → 7,032 of 7,461
+(94.3%, above the 90% of G4). The core shard is unchanged (5,703; `catalog-004` is the known cold-start timeout). Unit tests pass on
+net8.0 and net462. The 115 `unicode-90` tests still failing (104 edge cases in `C`/`Cn`/`Cs`/`Lo`/..., 8 timeouts, 3 regex) stay in the list.

@@ -26,10 +26,10 @@ when the error code matches.
 stays. Its generated tests choose the character class they check by the name of their source document (`docs/unicode-Cn.xml`) but
 never pass it to the stylesheet, whose `charclass` parameter defaults to `Ll`, so most of them could not pass in any processor. The
 conformance harness therefore supplies `charclass` from the name of the source document (`XsltTestRunner`, set `unicode-90` only);
-this is a harness decision about a defect in the suite, not an engine behaviour. With it the set passes 922 of 1,460 tests and the
-whole run 6,625 of 7,461 (88.8%), 90 passes short of G4. What is left is mostly Unicode-version drift: the test data is Unicode 9.0
-and the regex classes use the runtime's own, newer, character tables. `eng/check-xslt-baseline.sh` reports the distance to G4; it
-enforces only the G3 floor.
+this is a harness decision about a defect in the suite, not an engine behaviour. With it the set passed 922 of 1,460 tests and the
+whole run 6,625 of 7,461 (88.8%), 90 passes short of G4, because the test data is Unicode 9.0 and the regex classes used the runtime's
+newer character tables. P4-30 moved the regex classes to fixed Unicode 9.0 tables: the set now passes 1,329 and the whole run 7,032 of
+7,461 (94.3%), above G4. `eng/check-xslt-baseline.sh` reports the distance to G4; it enforces only the G3 floor.
 
 Reference sizes at the pinned commits (counted 2026-11-20 with the D2 filters): about
 **15,300** in-scope QT3 tests (`prod` ≈ 5,900, `fn` ≈ 5,700, `op` ≈ 3,300) and about
