@@ -275,7 +275,7 @@ regressed); `format-date` 37 of 37, `format-date-en` 33 of 33, `date` 81 of 98 (
 
 ## P4-09 `xsl:for-each-group`, `current-group()`, `current-grouping-key()`
 
-- [ ] Done
+- [x] Done
 
 **Scope.** XSLT 2.0 §14: `group-by`, `group-adjacent`, `group-starting-with`,
 `group-ending-with`, `collation`, `composite` is **not** 2.0; `xsl:sort` inside the group
@@ -301,6 +301,8 @@ Core shard 4,044 → 4,137 (93 fixed, 0 regressed). `for-each-group` set 48 of 5
 left need other tasks: `for-each-group-029` (`document()` with a relative URI, P4-20), `-067` (`xsl:next-match`, P4-12), `-085`
 (sequence-constructor typing, P4-19), `-068` (non-transitive numeric grouping, erratum E25), `-084` (an XPath 3.0 `!`),
 `-086` (a UCA collation URI), and `-081a` (its assertion reads indented output, a harness matter; the result is right).
+
+**Result (current).** `for-each-group` set 51 of 56 pass (91%, target 90%), after the later tasks (P4-12, P4-19, P4-20, P4-05 fixed `-029`, `-067` and `-086`). Left: `-068` (erratum E25, a non-transitive `eq` across float, decimal and double keys), `-081a` (its assertion reads indented output: a harness matter), `-085` (whitespace of the copied source nodes in a tunnel-parameter case), `-084` (an XPath 3.0 `!`) and `-091` (`xsl:initial-template`, XSLT 3.0). The 100,000-item grouping runs inside the two-second budget.
 
 ## P4-10 XPath regex dialect completion
 
