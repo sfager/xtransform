@@ -359,7 +359,7 @@ with it, because the tests exposed them:
 
 ## P4-12 `xsl:next-match`, `xsl:apply-imports`, import precedence in dispatch
 
-- [ ] Done
+- [x] Done
 
 **Scope.** XSLT 2.0 §6.7 and §6.6: the "next best" rule for the current template rule (the mode
 table already orders by precedence, priority and position; record the currently running rule in
@@ -383,6 +383,8 @@ and only match untyped nodes. Core shard 4,137 → 4,269 (132 fixed, 0 regressed
 (attribute sets, P4-15), `-1201` (`FORG0001` on a long `xs:integer` list), `-0502b` and `-0902b` (`XTRE0540`; see
 implementation-defined.md: the suite has paired tests that need opposite policies), `-2402` and `-2404` (static errors
 inside an included or imported module, P4-23). `next-match-012` needs `xsl:attribute-set` (P4-15). The `apply-imports` set holds one XSLT 3.0 test and is out of scope.
+
+**Result (current).** `next-match`, `apply-imports` and `import` pass 65 of 65 in scope (target 85%): the attribute sets, namespace nodes and static-error cases listed above were fixed by P4-14, P4-15 and P4-23, and a dynamic error in a pattern predicate is now a non-match (XSLT 2.0 §5.5.3), which fixed `import-1201` (`match="*[. = 117]"` on text that is not a number). Core shard 5,668 → 5,669, none regressed.
 
 ## P4-13 System and environment functions
 
