@@ -79,6 +79,8 @@ disable-output-escaping/doe-0409  # [Compile] expected a result but got XTSE0080
 docbook/docbook-001  # [Run] expected a result but got XPST0017: Unknown function 'exsl:node-set' with arity 1
 docbook/docbook-002  # [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared e...
 element/element-0306  # [Compare] assert was false: count(/out/*:profession/Business_Analyst/namespace::*) = 3
+embedded-stylesheet/embedded-stylesheet-014  # [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
+embedded-stylesheet/embedded-stylesheet-015  # [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
 error/error-0010bb  # [Run] expected error XTSE0010, got XTDE1450: The instruction {http://www.w3.org/1999/XSL/Transform}banana is n...
 error/error-0047a  # [Compare] expected error XTDE0047 but the transformation succeeded
 error/error-0420a  # [Compare] expected error XTDE0420 but the transformation succeeded

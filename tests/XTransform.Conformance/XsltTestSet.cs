@@ -16,7 +16,7 @@ internal sealed record XsltDependency(string Type, string Value, bool Satisfied)
 internal sealed record XsltTestParam(string Name, string? Select, bool IsStatic, XElement Element);
 
 /// <summary>A source document: either a file (absolute path) or inline content.</summary>
-internal sealed record XsltTestSource(string Role, string? File, string? Content);
+internal sealed record XsltTestSource(string Role, string? File, string? Content, bool DefinesStylesheet = false);
 
 /// <summary>An environment: source documents, parameters and resources.</summary>
 internal sealed class XsltTestEnvironment
@@ -162,7 +162,8 @@ internal sealed class XsltTestSet
                 env.Sources.Add(new XsltTestSource(
                     role,
                     file is null ? null : Path.GetFullPath(Path.Combine(dir, file)),
-                    content?.Value));
+                    content?.Value,
+                    (string?)child.Attribute("defines-stylesheet") == "true"));
             }
         }
 

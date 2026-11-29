@@ -19,6 +19,9 @@ internal sealed class XsltConformanceTests
     private static readonly Lazy<DiscoveryState> s_state = new(Discover);
     private static readonly ConcurrentDictionary<string, XsltAreaStats> s_areas = new(StringComparer.Ordinal);
 
+    // Why tests the harness cannot check were skipped, with a count each (the reasons the harness itself gives; known failures are not skips).
+    private static readonly ConcurrentDictionary<string, int> s_skipReasons = new(StringComparer.Ordinal);
+
     private sealed record DiscoveryState(string? Root, IReadOnlyList<XsltTestInstance> Cases, KnownFailures KnownFailures);
 
     private static DiscoveryState Discover()
@@ -122,6 +125,7 @@ internal sealed class XsltConformanceTests
             case XsltOutcome.Pass:
                 break;
             case XsltOutcome.Skip:
+                s_skipReasons.AddOrUpdate(result.Detail ?? "unsupported", 1, (_, n) => n + 1);
                 Assert.Ignore(result.Detail ?? "unsupported");
                 break;
             default:
@@ -181,6 +185,20 @@ internal sealed class XsltConformanceTests
         w.WriteLine($"| Run | {runFails:N0} |");
         w.WriteLine($"| Output comparison | {compareFails:N0} |");
         w.WriteLine();
+        if (!s_skipReasons.IsEmpty)
+        {
+            w.WriteLine("## Skipped by the harness, by reason");
+            w.WriteLine();
+            w.WriteLine("| Reason | Tests |");
+            w.WriteLine("| --- | ---: |");
+            foreach (KeyValuePair<string, int> reason in s_skipReasons.OrderByDescending(r => r.Value).ThenBy(r => r.Key, StringComparer.Ordinal))
+            {
+                w.WriteLine($"| {reason.Key.Replace('|', '/')} | {reason.Value:N0} |");
+            }
+
+            w.WriteLine();
+        }
+
         w.WriteLine("## Per area");
         w.WriteLine();
         w.WriteLine("| Area | Executed | Passed | Failed | Compile | Run | Compare | Skipped | Pass-rate |");
