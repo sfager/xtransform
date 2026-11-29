@@ -120,7 +120,7 @@ Categories for the known-failures list (a leading token, e.g. `# [missing-instru
 
 ## P4-02 Harness: stop skipping assertions the engine can now check
 
-- [ ] Done
+- [x] Done
 
 **Scope.** The G3 harness skips tests whose assertions it cannot check: `assert-serialization`
 (44), `assert-serialization-error` (7), `assert-message` (26), `assert-result-document` (6),
@@ -133,6 +133,8 @@ compiler option to supply them.
 - Each supported assertion kind has a unit test of the comparer itself (passing and failing case).
 - Skips only remain for features still outside scope (packages, schema-aware, streaming).
 - The summary reports remaining skips grouped by reason.
+
+**Result.** Most of the skips listed in the scope were removed by earlier tasks (`assert-serialization`, `assert-serialization-error`, `assert-message` and `assert-result-document` by P4-16 to P4-18). What remained in the core shard were 15 `embedded-stylesheet` tests (a source document that holds its stylesheet, named by an `xml-stylesheet` processing instruction) and 3 tests with a `not` assertion. Done: the harness supports `not`; the stylesheet reader takes a URI with a fragment to mean the element of the document with that ID (`XsltCompiler.Compile(new Uri("doc.xml#style1"))`), with the namespaces of its ancestors in scope; the harness reads the processing instruction and compiles from it; and the summary lists the tests it skipped by reason. No test is skipped in the core shard now; the `unicode-90` shard still skips 16 tests that need XSLT 3.0 static parameters. `embedded-stylesheet` passes 16 of 18 (`-014`, `-015`: `use-when` on included modules of an embedded stylesheet). Core shard 5,687 → 5,703 of 6,001 (16 more tests pass, none regressed; `-014` and `-015` now run and fail instead of being skipped).
 
 ## P4-03 No silent no-ops: deferred instructions fail loudly until built
 

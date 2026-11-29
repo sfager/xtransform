@@ -31,7 +31,18 @@ internal static class StylesheetReader
         }
 #pragma warning restore CA1510
 
+        // A fragment in the base URI names an embedded stylesheet module: the element with that ID in the document (XSLT 2.0 §3.7).
+        string? fragmentId = baseUri is not null && baseUri.OriginalString.IndexOf('#') is int hash && hash >= 0 && hash < baseUri.OriginalString.Length - 1
+            ? System.Uri.UnescapeDataString(baseUri.OriginalString.Substring(hash + 1))
+            : null;
         string? moduleUri = baseUri?.OriginalString ?? reader.BaseURI;
+#pragma warning disable CA2249 // string.Contains(char) is not in the netstandard2.0 API surface we write against
+        if (moduleUri is not null && moduleUri.IndexOf('#') >= 0)
+        {
+            moduleUri = moduleUri.Substring(0, moduleUri.IndexOf('#'));
+        }
+#pragma warning restore CA2249
+
         if (string.IsNullOrEmpty(moduleUri))
         {
             moduleUri = null;
@@ -39,6 +50,42 @@ internal static class StylesheetReader
 
         DiagnosticBag diagnostics = new DiagnosticBag();
         StylesheetElement? root = null;
+
+        NamespaceBindings inherited = NamespaceBindings.Root;
+        if (fragmentId is not null)
+        {
+            // Find the element with the ID; the namespaces declared on its ancestors are in scope in the module.
+            bool found = false;
+            while (!found && reader.Read())
+            {
+                found = reader.NodeType == XmlNodeType.Element &&
+                    (string.Equals(reader.GetAttribute("id"), fragmentId, System.StringComparison.Ordinal) ||
+                     string.Equals(reader.GetAttribute("id", "http://www.w3.org/XML/1998/namespace"), fragmentId, System.StringComparison.Ordinal));
+            }
+
+            if (!found)
+            {
+                throw new XsltStaticException(new Diagnostic[]
+                {
+                    new Diagnostic(
+                        DiagnosticSeverity.Error,
+                        XsltErrors.XTSE0010,
+                        $"The document has no element with the ID '{fragmentId}' to be the stylesheet module",
+                        new SourceSpan(moduleUri, 1, 1)),
+                });
+            }
+
+            Dictionary<string, string> scope = new Dictionary<string, string>(System.StringComparer.Ordinal);
+            if (reader is IXmlNamespaceResolver resolver)
+            {
+                foreach (KeyValuePair<string, string> binding in resolver.GetNamespacesInScope(XmlNamespaceScope.ExcludeXml))
+                {
+                    scope[binding.Key] = binding.Value;
+                }
+            }
+
+            inherited = NamespaceBindings.Root.Extend(scope);
+        }
 
         // Advance to the root element.
         while (reader.NodeType != XmlNodeType.Element)
@@ -56,7 +103,7 @@ internal static class StylesheetReader
             }
         }
 
-        root = ReadElement(reader, NamespaceBindings.Root.WithBaseUri(moduleUri is not null && System.Uri.TryCreate(moduleUri, System.UriKind.Absolute, out System.Uri? moduleAbsolute) ? moduleAbsolute.AbsoluteUri : null), effectiveVersion: null, defaultCollation: string.Empty, xpathDefaultNamespace: string.Empty, System.Array.Empty<string>(), System.Array.Empty<string>(), moduleUri, diagnostics);
+        root = ReadElement(reader, inherited.WithBaseUri(moduleUri is not null && System.Uri.TryCreate(moduleUri, System.UriKind.Absolute, out System.Uri? moduleAbsolute) ? moduleAbsolute.AbsoluteUri : null), effectiveVersion: null, defaultCollation: string.Empty, xpathDefaultNamespace: string.Empty, System.Array.Empty<string>(), System.Array.Empty<string>(), moduleUri, diagnostics);
 
         // The reader may have more siblings at the top level if the document is malformed;
         // XmlReader will have thrown already if it's not well-formed XML.

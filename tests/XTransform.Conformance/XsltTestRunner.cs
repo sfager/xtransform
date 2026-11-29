@@ -100,6 +100,9 @@ internal static class XsltTestRunner
 
         // The principal stylesheet comes from the test, or else from its environment.
         string? stylesheetFile = tc.StylesheetFile ?? env?.StylesheetFile;
+        // A source document can hold the stylesheet (an xml-stylesheet processing instruction naming an element of the document by its ID).
+        string? embedded = stylesheetFile is null ? EmbeddedStylesheetUri(env) : null;
+        stylesheetFile ??= embedded;
         if (stylesheetFile is null || tc.Result is null)
         {
             return Skip("no principal stylesheet file or result");
@@ -187,6 +190,27 @@ internal static class XsltTestRunner
         }
 
         return new XsltTestResult(XsltOutcome.Fail, stage, detail);
+    }
+
+    // The URI of the stylesheet module an embedded-stylesheet test names: the href of the xml-stylesheet processing instruction of its
+    // source document, resolved against the document (XSLT 2.0 §3.7).
+    private static string? EmbeddedStylesheetUri(XsltTestEnvironment? env)
+    {
+        XsltTestSource? source = env?.Sources.FirstOrDefault(s => s.DefinesStylesheet && s.File is not null);
+        if (source is null)
+        {
+            return null;
+        }
+
+        string text = File.ReadAllText(source.File!);
+        Match pi = Regex.Match(text, @"<\?xml-stylesheet\s[^>]*?href\s*=\s*['""]([^'""]*)['""]");
+        if (!pi.Success)
+        {
+            return null;
+        }
+
+        string href = pi.Groups[1].Value;
+        return href.Length > 0 && href[0] == (char)35 ? new Uri(source.File!).AbsoluteUri + href : new Uri(new Uri(source.File!), href).AbsoluteUri;
     }
 
     private static XsltTestResult Skip(string? why) => new XsltTestResult(XsltOutcome.Skip, XsltFailureStage.None, why);
@@ -450,6 +474,19 @@ internal static class XsltResultComparer
                 return expected == "*" || actual.ErrorCodes.Contains(expected, StringComparer.Ordinal)
                     ? (true, null)
                     : (false, $"expected error {expected}, got {actual.ErrorDetail}");
+            }
+
+            case "not":
+            {
+                // The assertion holds when the one assertion inside it does not.
+                XElement? inner = assertion.Elements().FirstOrDefault();
+                if (inner is null)
+                {
+                    return (false, "not: no assertion inside");
+                }
+
+                (bool innerOk, _) = Check(inner, actual);
+                return innerOk ? (false, "not: the assertion inside it holds") : (true, null);
             }
 
             case "all-of":
