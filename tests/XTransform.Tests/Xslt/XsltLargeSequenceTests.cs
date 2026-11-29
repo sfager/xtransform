@@ -144,6 +144,22 @@ internal sealed class XsltLargeSequenceTests
     }
 
     [Test]
+    public void Pattern_PredicateRaisingADynamicError_DoesNotMatch()
+    {
+        // Arrange: "x" cannot be compared with a number, which is an error in an expression but a non-match in a pattern.
+        string xsl = Wrap(
+            "<xsl:template match='/'><xsl:apply-templates select='doc/*'/></xsl:template>" +
+            "<xsl:template match='*[. = 117]'>match;</xsl:template>" +
+            "<xsl:template match='*'>other;</xsl:template>");
+
+        // Act
+        string result = Transform(xsl, "<doc><a>117</a><b>x</b><c>5</c></doc>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("match;other;other;"));
+    }
+
+    [Test]
     public void Variable_UsedOnlyInAnInnerExpression_IsStillSeeded()
     {
         // Arrange: $a is used in the for-each select, $b only inside the body, $c not at all.

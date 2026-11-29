@@ -186,6 +186,20 @@ internal static class PatternMatcher
     // satisfy the node test and the earlier predicates. current() is the node being matched.
     private static bool MatchPredicates(StepPatternAst step, XdmNode node, DynamicContext context)
     {
+        try
+        {
+            return MatchPredicatesCore(step, node, context);
+        }
+        catch (XPathDynamicException)
+        {
+            // A dynamic error in a predicate of a pattern means the node does not match (XSLT 2.0 §5.5.3); for example
+            // match="*[. = 117]" on an element whose text is not a number.
+            return false;
+        }
+    }
+
+    private static bool MatchPredicatesCore(StepPatternAst step, XdmNode node, DynamicContext context)
+    {
         XsltRunState? run = context.Run.Tag as XsltRunState;
         BoundExpression[]? predicates = run?.Stylesheet.PatternPredicates.Get(step);
         if (run is null || predicates is null)
