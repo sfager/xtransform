@@ -108,6 +108,41 @@ internal sealed class XsltLargeSequenceTests
         Assert.That(result, Is.EqualTo(expected));
     }
 
+    // XSLT 2.0 erratum E25: float = decimal and decimal = double, but float != double; an item joins the first group whose key it equals.
+    [TestCase("xs:float('1.0'), xs:decimal('1.0000000000100000000001'), xs:double('1.00000000001')", "2")]
+    [TestCase("xs:double('1.00000000001'), xs:float('1.0'), xs:decimal('1.0000000000100000000001'), xs:double('1.00000000001')", "2")]
+    [TestCase("xs:decimal('1.0000000000100000000001'), xs:float('1.0'), xs:decimal('1.0000000000100000000001'), xs:double('1.00000000001')", "1")]
+    [TestCase("1, 1.0, xs:double('1'), xs:float('1'), 2", "2")]
+    [TestCase("xs:double('NaN'), xs:float('NaN'), 1", "2")]
+    public void ForEachGroup_NumericKeysOfDifferentTypes_JoinTheFirstEqualGroup(string items, string expected)
+    {
+        // Arrange
+        string xsl = Wrap(
+            "<xsl:template match='/'><xsl:variable name='g' as='element(g)*'><xsl:for-each-group select=\"" + items + "\" group-by='.'><g/></xsl:for-each-group></xsl:variable>" +
+            "<xsl:value-of select='count($g)'/></xsl:template>");
+
+        // Act
+        string result = Transform(xsl, "<doc/>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void ForEachGroup_GroupAdjacentWithFloatAndDecimalKeys_UsesEqBetweenTheTypes()
+    {
+        // Arrange: the float and the decimal are eq (promoted to float), so they are one group; the double after them is not eq to the float.
+        string xsl = Wrap(
+            "<xsl:template match='/'><xsl:variable name='g' as='element(g)*'><xsl:for-each-group select=\"xs:float('1.0'), xs:decimal('1.0000000000100000000001'), xs:double('1.00000000001')\" group-adjacent='.'><g/></xsl:for-each-group></xsl:variable>" +
+            "<xsl:value-of select='count($g)'/></xsl:template>");
+
+        // Act
+        string result = Transform(xsl, "<doc/>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("2"));
+    }
+
     [Test]
     public void Variable_UsedOnlyInAnInnerExpression_IsStillSeeded()
     {

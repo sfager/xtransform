@@ -302,7 +302,7 @@ left need other tasks: `for-each-group-029` (`document()` with a relative URI, P
 (sequence-constructor typing, P4-19), `-068` (non-transitive numeric grouping, erratum E25), `-084` (an XPath 3.0 `!`),
 `-086` (a UCA collation URI), and `-081a` (its assertion reads indented output, a harness matter; the result is right).
 
-**Result (current).** `for-each-group` set 51 of 56 pass (91%, target 90%), after the later tasks (P4-12, P4-19, P4-20, P4-05 fixed `-029`, `-067` and `-086`). Left: `-068` (erratum E25, a non-transitive `eq` across float, decimal and double keys), `-081a` (its assertion reads indented output: a harness matter), `-085` (whitespace of the copied source nodes in a tunnel-parameter case), `-084` (an XPath 3.0 `!`) and `-091` (`xsl:initial-template`, XSLT 3.0). The 100,000-item grouping runs inside the two-second budget.
+**Result (current).** `for-each-group` set 54 of 56 pass (96%, target 90%); the two left need XSLT 3.0 (`-084` the `!` operator, `-091` `xsl:initial-template`). Numeric grouping keys follow erratum E25: while the keys of a grouping are of one numeric kind the hash is used, and once float, double and the exact numbers meet an item joins the first group whose key is eq to it (`-068`). The harness no longer indents the principal result of a test that does not ask for serialization (`-081a`, `whitespace-022`, `-023`) and compares results ignoring white-space-only text between elements (`-085`, and four `as` / `attribute-set` tests). Core shard 5,659 → 5,668 of 6,006 (9 fixed, none regressed). The 100,000-item grouping runs inside the two-second budget.
 
 ## P4-10 XPath regex dialect completion
 

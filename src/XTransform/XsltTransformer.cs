@@ -48,7 +48,8 @@ public sealed class XsltTransformer
     /// <summary>The non-fatal diagnostics of the most recent run, such as a result document discarded for want of a handler; replaced at the start of each run.</summary>
     public IReadOnlyList<Diagnostic> Warnings { get; private set; } = Array.Empty<Diagnostic>();
 
-    // Serialize the principal result as XML whatever the stylesheet's output method; the conformance harness reads results as XML.
+    // Serialize the principal result as unindented XML whatever the stylesheet's output method and indent setting; the conformance harness
+    // compares the result tree, which indentation would change by adding white space.
     internal bool ForceXmlPrincipal { get; set; }
 
     /// <summary>Maximum template call depth before <c>XTDE0810</c>; default 10,000.</summary>
@@ -158,7 +159,7 @@ public sealed class XsltTransformer
         NamePool pool = new NamePool();
         XdmNode? document = input is null ? null : XsltInput.Load(input, pool, _compiled.Declarations.Whitespace);
         DeferredPrincipalReceiver sink = new DeferredPrincipalReceiver(
-            settings => createSink(pool, ForceXmlPrincipal && (settings.Method is "html" or "xhtml") ? settings.WithMethod("xml") : settings),
+            settings => createSink(pool, ForceXmlPrincipal ? settings.WithMethod(settings.Method is "html" or "xhtml" ? "xml" : settings.Method, indent: false) : settings),
             _compiled.PrincipalOutput,
             pool,
             xhtmlDefault: !IsBackwardsCompatible());
