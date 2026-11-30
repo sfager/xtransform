@@ -352,7 +352,7 @@ internal static class XsltTestRunner
         }
     }
 
-    // The principal result as text. UTF-16 and UTF-32 output starts with a byte-order mark; anything else is read as UTF-8.
+    // The principal result as text. UTF-16 and UTF-32 output starts with a byte-order mark; otherwise the encoding of the XML declaration is used, and UTF-8 when there is none.
     private static string DecodeOutput(byte[] bytes)
     {
         if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
@@ -363,6 +363,25 @@ internal static class XsltTestRunner
         if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
         {
             return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
+        }
+
+        // An XML declaration names the encoding of the bytes that follow (a serialized result in ISO-8859-1 is not UTF-8).
+        string head = Encoding.GetEncoding(28591).GetString(bytes, 0, Math.Min(bytes.Length, 200));
+        System.Text.RegularExpressions.Match declared = System.Text.RegularExpressions.Regex.Match(head, @"^<\?xml[^>]*?encoding\s*=\s*[""']([A-Za-z0-9._-]+)[""']");
+        if (declared.Success)
+        {
+            try
+            {
+                Encoding encoding = Encoding.GetEncoding(declared.Groups[1].Value);
+                if (!(encoding is UTF8Encoding))
+                {
+                    return encoding.GetString(bytes);
+                }
+            }
+            catch (ArgumentException)
+            {
+                // An encoding this runtime does not know: read the bytes as UTF-8, as before.
+            }
         }
 
         return new UTF8Encoding(false).GetString(bytes);

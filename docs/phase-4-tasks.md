@@ -80,7 +80,7 @@ rest are suite defects. Everything else in this document is written to be useful
 | P4-27 | Large-input performance and memory | `unicode-90` wall time | — |
 | P4-28 | XSLT 1.0 parity corpus (D6) and `docs/compat-differences.md` | — | P4-25 |
 | P4-29 | Gate G4 run, baseline, NuGet preview `0.4.0-preview.1` | — | all |
-| P4-31 | Output-mismatch long tail | 86 | P4-26 |
+| P4-31 | Output-mismatch long tail | 86 → 24 | P4-26 |
 | P4-30 | Unicode 9.0 character tables for the regex classes (closes the G4 gap) | ~500 unicode-90 tests | P4-01 |
 
 Suggested order by tests unlocked per unit of effort: **P4-22 (pattern predicates first), P4-07 (done), P4-10, P4-23, P4-06, P4-04,
@@ -676,11 +676,13 @@ streaming, out of scope) or links to a new task.
 
 ## P4-31 Output-mismatch long tail
 
-- [ ] Done
+- [x] Done
 
 **Scope.** The 86 `output-mismatch` entries of `known-failures/xslt-g3.txt`, one cause at a time, in the order of the clusters found in P4-26: text-node merging in `xsl:value-of` and `xsl:comment` content (construct-node-013, -030, copy-4101, -4102), the `accessor` set, `bug`, `date` arithmetic (date-072), XML 1.1 namespace undeclarations and the `<a/>` empty-element form in the serializer (16 tests), and the rest.
 
 **Acceptance.** No single category has more than 25 entries, or each remaining entry has a reason in `eng/known-failure-causes.txt`.
+
+**Result (branch `p4-31-output-tail`).** `output-mismatch` 86 → 24 (the other 7 of the 31 left were reclassified to `serialization`, `harness-limit` and `implementation-limit`); each has a reason in `eng/known-failure-causes.txt`, 12 of them "cause not found". Core shard 5,728 → 5,794 of 6,001, `unicode-90` 1,329 (unchanged), whole run 7,123 of 7,461 (95.5%). Fixed: simple content (adjacent text nodes merged, nodes and atomics joined by a space) for `xsl:value-of`, `xsl:comment`, `xsl:processing-instruction` and `xsl:document`; `fn:nilled` empty for non-elements; namespace-node typed value is `xs:string`; namespace nodes are per element (inherited nodes are distinct) and `xmlns=""` masks the inherited default; the source document is in the document cache (`doc(document-uri(.))`); keys on attributes; prefix fixup for attributes copied with one prefix and two URIs; `xml:id` in constructed trees; `function-available` in `use-when` sees `doc` and friends; `lt`/`le`/`gt`/`ge` with NaN are false; exact `round-half-to-even` on doubles; double/float to string uses the XPath 2.0 range (decimal below 1e6) and always `d.dE±n`; `//` in a pattern tries every matching ancestor. The harness decodes serialized output with the encoding of its XML declaration. QT3 not run (the NaN, string-form and round changes touch XPath).
 
 ## P4-27 Large-input performance and memory
 

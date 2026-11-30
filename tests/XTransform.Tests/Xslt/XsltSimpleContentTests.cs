@@ -128,6 +128,53 @@ internal sealed class XsltSimpleContentTests
         Assert.That(result, Is.EqualTo(expected));
     }
 
+    [TestCase("<xsl:variable name='v'><e><xsl:sequence select='1,2'/></e></xsl:variable><xsl:value-of select='$v'/>", "1 2")]
+    [TestCase("<xsl:variable name='v'><xsl:sequence select='1,2'/></xsl:variable><xsl:value-of select='$v'/>", "1 2")]
+    [TestCase("<xsl:comment><xsl:document><xsl:sequence select='1,2'/></xsl:document></xsl:comment>", "<!--1 2-->")]
+    [TestCase("<xsl:comment><xsl:document><xsl:sequence select=\"'a','b'\"/><xsl:text>c</xsl:text><xsl:sequence select='3,4'/></xsl:document></xsl:comment>", "<!--a bc3 4-->")]
+    public void ConstructedContent_AdjacentAtomicValues_AreSeparatedBySpaces(string body, string expected)
+    {
+        // Arrange
+        // XSLT 2.0 §5.7.1: adjacent atomic values in the content of a constructed node are joined with a space.
+
+        // Act
+        string result = Transform(body);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void NamespaceAxis_UndeclaredDefaultNamespace_MasksTheInheritedOne()
+    {
+        // Arrange
+        // XDM §6.4: xmlns="" leaves the element without a default-namespace node, whatever its ancestors declare.
+        string body = "<xsl:value-of select=\"count(//*[local-name() = 'b']/namespace::*), count(/*/namespace::*), count(//*[local-name() = 'b']/namespace::*[name() = ''])\" separator=','/>";
+
+        // Act
+        string result = Transform(body, "<a xmlns='urn:d' xmlns:p='urn:p'><b xmlns=''/></a>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("2,3,0"));
+    }
+
+    [TestCase("/a//b/c", "ok")]
+    [TestCase("/a/b/c", "no")]
+    [TestCase("a//b/c", "ok")]
+    public void Pattern_DescendantStep_TriesEveryMatchingAncestor(string pattern, string expected)
+    {
+        // Arrange
+        // XSLT 2.0 §5.5.3: in a/b//c the nearest b ancestor need not be the one that is a child of a.
+        string xsl = $"<xsl:stylesheet version='2.0' xmlns:xsl='{XsltNs}'>"
+            + $"<xsl:template match='/'><xsl:apply-templates select='//c'/></xsl:template><xsl:template match='{pattern}'>ok</xsl:template><xsl:template match='c'>no</xsl:template></xsl:stylesheet>";
+
+        // Act
+        string result = Transform(xsl, "<a><b><x><b><c/></b></x></b></a>", wrap: false);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
     private static string Transform(string body, string input = "<doc>foo<a>x</a><b>y</b></doc>", bool wrap = true)
     {
         string xsl = wrap ? $"<xsl:stylesheet version='2.0' xmlns:xsl='{XsltNs}'><xsl:template match='/'>{body}</xsl:template></xsl:stylesheet>" : body;

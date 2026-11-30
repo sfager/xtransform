@@ -13,6 +13,7 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
 {
     private readonly TinyTreeBuilder _builder;
     private bool _documentStarted;
+    private bool _lastWasAtomic;
 
     /// <summary>Initializes the builder.</summary>
     public TreeBuilder(NamePool namePool, string? baseUri = null)
@@ -42,6 +43,7 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
     public void StartElement(int nameCode, SourceSpan location)
     {
         EnsureDocument();
+        _lastWasAtomic = false;
         _builder.StartElement(nameCode, location);
     }
 
@@ -56,12 +58,17 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
     public void SetBaseUri(string baseUri) => _builder.SetCurrentBaseUri(baseUri);
 
     /// <inheritdoc/>
-    public void EndElement() => _builder.EndElement();
+    public void EndElement()
+    {
+        _lastWasAtomic = false;
+        _builder.EndElement();
+    }
 
     /// <inheritdoc/>
     public void Text(string text)
     {
         EnsureDocument();
+        _lastWasAtomic = false;
         _builder.Text(text);
     }
 
@@ -76,6 +83,7 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
     public void Comment(string text)
     {
         EnsureDocument();
+        _lastWasAtomic = false;
         _builder.Comment(text);
     }
 
@@ -83,6 +91,7 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
     public void ProcessingInstruction(string target, string data)
     {
         EnsureDocument();
+        _lastWasAtomic = false;
         _builder.ProcessingInstruction(target, data);
     }
 
@@ -94,13 +103,20 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
         {
             // Walk the node's subtree and emit its events into this builder — the receiver
             // chain treats Append on a node as a serialisation-visible deep copy.
+            _lastWasAtomic = false;
             TinyTreeEmitter.EmitSubtree(node.Handle.Tree, node.Handle.Index, this);
             return;
         }
 
         if (item is XdmAtomicValue atomic)
         {
-            // Atomics contribute their string value.
+            // Atomics contribute their string value; adjacent ones are separated by a space (XSLT 2.0 §5.7.1).
+            if (_lastWasAtomic)
+            {
+                _builder.Text(" ");
+            }
+
+            _lastWasAtomic = true;
             _builder.Text(atomic.GetStringValue());
             return;
         }

@@ -100,25 +100,46 @@ internal static class PatternMatcher
         // Walk up for the preceding steps. Each preceding step must match an ancestor; the
         // combinator on the step DIRECTLY FOLLOWING it determines whether the match is
         // strict parent (/) or any ancestor (//).
-        XdmNode? current = node;
-        for (int i = stepIndex - 1; i >= 0; i--)
+        return MatchAncestors(path, stepIndex - 1, node, context);
+    }
+
+    // The node `current` matched Steps[i + 1]; Steps[i] must match its parent (/) or one of its ancestors (//), and so on up to the anchor.
+    // With // every ancestor that matches is tried: the nearest one need not be the one that leads to a match of the steps above it.
+    private static bool MatchAncestors(PathPatternAst path, int i, XdmNode current, DynamicContext context)
+    {
+        if (i < 0)
         {
-            StepPatternAst step = path.Steps[i];
-            // Look at the following step's combinator to know whether to require immediate parent or any ancestor.
-            StepCombinator combinator = path.Steps[i + 1].Combinator;
-            current = AscendMatching(step, current!, combinator, context);
-            if (current is null)
+            return AnchorSatisfied(path, current);
+        }
+
+        StepPatternAst step = path.Steps[i];
+
+        // The combinator of the following step says whether the parent or any ancestor has to match.
+        if (path.Steps[i + 1].Combinator != StepCombinator.DoubleSlash)
+        {
+            XdmNode? parent = current.Parent;
+            return parent is not null && MatchStep(step, parent, context) && MatchAncestors(path, i - 1, parent, context);
+        }
+
+        for (XdmNode? ancestor = current.Parent; ancestor is not null; ancestor = ancestor.Parent)
+        {
+            if (MatchStep(step, ancestor, context) && MatchAncestors(path, i - 1, ancestor, context))
             {
-                return false;
+                return true;
             }
         }
 
-        // Anchor check: if the pattern is rooted, we must now be at (or anchor to) the document node.
+        return false;
+    }
+
+    // Anchor check: if the pattern is rooted, `current` (the node matched by the first step) must hang from the document node.
+    private static bool AnchorSatisfied(PathPatternAst path, XdmNode current)
+    {
         if (path.Anchor == PatternAnchor.Root)
         {
             // The step just before the first step must be the document node.
             StepCombinator firstComb = path.Steps[0].Combinator;
-            XdmNode? parent = current!.Parent;
+            XdmNode? parent = current.Parent;
             if (firstComb == StepCombinator.DoubleSlash)
             {
                 // Walk ancestors until we hit the document node; satisfied unconditionally.
