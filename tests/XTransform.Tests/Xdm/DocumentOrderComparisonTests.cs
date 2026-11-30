@@ -123,7 +123,7 @@ internal sealed class DocumentOrderComparisonTests
     {
         // Arrange — namespace node comes before attribute node
         TinyTree tree = LoadXml("<root xmlns:x=\"http://example.com\" id=\"1\"/>");
-        XdmNode ns = new XdmNode(NodeHandle.ForNamespace(tree, 0));
+        XdmNode ns = new XdmNode(NodeHandle.ForNamespace(tree, 0, tree.GetNamespaceParent(0)));
         XdmNode attr = new XdmNode(NodeHandle.ForAttribute(tree, 0));
 
         // Act

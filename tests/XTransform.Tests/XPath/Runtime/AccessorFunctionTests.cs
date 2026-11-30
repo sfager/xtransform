@@ -258,4 +258,49 @@ internal sealed class AccessorFunctionTests
         Assert.That(result, Has.Count.EqualTo(1));
         Assert.That(((XdmAtomicValue)result[0]).AsBoolean(), Is.False);
     }
+
+    [TestCase("fn:nilled(.)")]
+    [TestCase("fn:nilled()")]
+    public void FnNilled_DocumentNode_ReturnsEmpty(string expression)
+    {
+        // Arrange
+        // F&O §2.5: only an element has a nilled property.
+        (_, XdmNode doc, _) = LoadFixture();
+        DynamicContext ctx = NewRoot().WithContextItem(doc, 1, 1);
+
+        // Act
+        List<XdmItem> result = Drain(Compile(expression).Root.Iterate(ctx));
+
+        // Assert
+        Assert.That(result, Is.Empty);
+    }
+
+    [Test]
+    public void FnNilled_AttributeNode_ReturnsEmpty()
+    {
+        // Arrange
+        (_, _, XdmNode root) = LoadFixture();
+        DynamicContext ctx = NewRoot().WithContextItem(root, 1, 1);
+
+        // Act
+        List<XdmItem> result = Drain(Compile("fn:nilled(@id)").Root.Iterate(ctx));
+
+        // Assert
+        Assert.That(result, Is.Empty);
+    }
+
+    [Test]
+    public void FnData_NamespaceNode_IsAString()
+    {
+        // Arrange
+        // XDM §6.4: the typed value of a namespace node is an xs:string.
+        (_, _, XdmNode root) = LoadFixture();
+        DynamicContext ctx = NewRoot().WithContextItem(root, 1, 1);
+
+        // Act
+        List<XdmItem> result = Drain(Compile("fn:data(namespace::xml) instance of xs:string").Root.Iterate(ctx));
+
+        // Assert
+        Assert.That(((XdmAtomicValue)result[0]).AsBoolean(), Is.True);
+    }
 }

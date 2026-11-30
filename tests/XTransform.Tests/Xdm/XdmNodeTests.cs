@@ -82,7 +82,7 @@ internal sealed class XdmNodeTests
         TinyTree tree = LoadXml("<root xmlns:x=\"http://example.com\"/>");
 
         // Act
-        XdmNode ns = new XdmNode(NodeHandle.ForNamespace(tree, 0));
+        XdmNode ns = new XdmNode(NodeHandle.ForNamespace(tree, 0, tree.GetNamespaceParent(0)));
 
         // Assert
         Assert.That(ns.NodeKind, Is.EqualTo(XdmNodeKind.Namespace));
@@ -150,7 +150,7 @@ internal sealed class XdmNodeTests
         // Arrange
         TinyTree tree = LoadXml("<root xmlns:x=\"http://example.com\"/>");
         // Node 0 is the xml node of the outermost element; the declared one follows.
-        XdmNode ns = new XdmNode(NodeHandle.ForNamespace(tree, 1));
+        XdmNode ns = new XdmNode(NodeHandle.ForNamespace(tree, 1, tree.GetNamespaceParent(1)));
 
         // Act
         QName? name = ns.NodeName;

@@ -77,6 +77,12 @@ internal static class XsltRunner
         // Expose XsltRunState to XPath built-ins (fn:document, fn:key, user functions).
         xpathRun.Tag = run;
 
+        // F&O §14.6.1 (fn:doc): the source document is the one its document URI names, so doc(document-uri(.)) is that node.
+        if (input is { NodeKind: XdmNodeKind.Document, DocumentUri: { } sourceUri } && Uri.TryCreate(sourceUri, UriKind.Absolute, out Uri? sourceAbsolute))
+        {
+            run.DocumentCache[sourceAbsolute.AbsoluteUri] = input;
+        }
+
         if (parameters is not null)
         {
             foreach (KeyValuePair<QName, XdmSequence> kv in parameters)

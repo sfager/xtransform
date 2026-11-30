@@ -31,24 +31,14 @@ internal sealed class CommentInstruction : XsltInstruction
         string content;
         if (Select is not null)
         {
-            StringBuilder sb = new StringBuilder();
-            IXdmIterator iter = Select.Iterate(context, run);
-            XdmItem? item;
-            bool first = true;
-            while ((item = iter.Next()) is not null)
-            {
-                if (!first) { sb.Append(' '); }
-                sb.Append(item.GetStringValue());
-                first = false;
-            }
-
-            content = sb.ToString();
+            content = SimpleContent.Join(Select.Iterate(context, run), " ");
         }
         else if (Body is not null)
         {
-            CommentStringCollector collector = new CommentStringCollector();
+            // XSLT 2.0 §5.7.2: the content is atomized and joined with a single space, adjacent text nodes merged.
+            SequenceResultReceiver collector = new SequenceResultReceiver(run.NamePool);
             Body.ExecuteTemporary(context, collector, run);
-            content = collector.Result;
+            content = SimpleContent.Join(collector.ToSequence().GetIterator(), " ");
         }
         else
         {
@@ -68,29 +58,6 @@ internal sealed class CommentInstruction : XsltInstruction
                 XsltErrors.XTDE0450,
                 "xsl:comment content must not contain '--' or end with '-'",
                 Location);
-        }
-    }
-
-    private sealed class CommentStringCollector : IResultReceiver
-    {
-        private readonly StringBuilder _sb = new StringBuilder();
-        public string Result => _sb.ToString();
-
-        public void StartDocument() { }
-        public void EndDocument() { }
-        public void StartElement(int nameCode, SourceSpan location) { }
-        public void Namespace(string prefix, string uri) { }
-        public void Attribute(int nameCode, string value, SourceSpan location) { }
-        public void EndElement() { }
-        public void Text(string text) => _sb.Append(text);
-        public void Comment(string text) { }
-        public void ProcessingInstruction(string target, string data) { }
-        public void Append(XdmItem item)
-        {
-            if (item is not null)
-            {
-                _sb.Append(item.GetStringValue());
-            }
         }
     }
 }

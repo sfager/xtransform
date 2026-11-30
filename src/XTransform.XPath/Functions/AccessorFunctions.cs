@@ -70,12 +70,12 @@ internal static class AccessorFunctions
                 default);
         }
 
-        if (ci is not XdmNode)
+        // F&O §2.5: the empty sequence for a node that is not an element; false for an untyped element.
+        if (ci is not XdmNode { NodeKind: XdmNodeKind.Element })
         {
             return EmptyIterator.Instance;
         }
 
-        // F&O §2.2: nilled property is false for untyped nodes.
         return new SingleItemIterator(XdmAtomicValue.Boolean(false));
     }
 
@@ -85,12 +85,12 @@ internal static class AccessorFunctions
     internal static IXdmIterator FnNilled1(DynamicContext context, XdmSequence[] args)
     {
         XdmNode? node = GetOptionalNode(args[0], context);
-        if (node is null)
+        if (node is not { NodeKind: XdmNodeKind.Element })
         {
             return EmptyIterator.Instance;
         }
 
-        // F&O §2.2: nilled property is false for untyped nodes.
+        // F&O §2.5: nilled is false for an untyped element.
         return new SingleItemIterator(XdmAtomicValue.Boolean(false));
     }
 

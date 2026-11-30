@@ -63,7 +63,7 @@ internal sealed class NamespaceAxisIterator : IXdmIterator
                         xmlAdded = true;
                     }
 
-                    NodeHandle handle = NodeHandle.ForNamespace(tree, nsIdx);
+                    NodeHandle handle = NodeHandle.ForNamespace(tree, nsIdx, origin.Index);
                     XdmNode? node = test == null ? new XdmNode(handle) : tree.WrapIfMatches(handle, test);
                     if (node != null)
                     {

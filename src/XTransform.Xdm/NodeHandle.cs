@@ -16,11 +16,16 @@ internal readonly struct NodeHandle : IEquatable<NodeHandle>
     // 2 = namespace
     private readonly byte _kindTag;
 
-    private NodeHandle(TinyTree tree, int index, byte kindTag)
+    // For a namespace node: the element whose in-scope namespaces it belongs to. A declaration is shared by every descendant that inherits it,
+    // but each inheriting element has its own namespace node (XDM §6.4), so identity needs the element as well as the declaration.
+    private readonly int _namespaceOwner;
+
+    private NodeHandle(TinyTree tree, int index, byte kindTag, int namespaceOwner = -1)
     {
         Tree = tree;
         Index = index;
         _kindTag = kindTag;
+        _namespaceOwner = namespaceOwner;
     }
 
     // ── Factories ──────────────────────────────────────────────────────────────
@@ -31,8 +36,8 @@ internal readonly struct NodeHandle : IEquatable<NodeHandle>
     /// <summary>Creates a handle for the attribute at <paramref name="attrIndex"/> in the attribute array.</summary>
     internal static NodeHandle ForAttribute(TinyTree tree, int attrIndex) => new NodeHandle(tree, attrIndex, 1);
 
-    /// <summary>Creates a handle for the namespace at <paramref name="nsIndex"/> in the namespace array.</summary>
-    internal static NodeHandle ForNamespace(TinyTree tree, int nsIndex) => new NodeHandle(tree, nsIndex, 2);
+    /// <summary>Creates a handle for the namespace at <paramref name="nsIndex"/> in the namespace array, as a node of element <paramref name="ownerElement"/>.</summary>
+    internal static NodeHandle ForNamespace(TinyTree tree, int nsIndex, int ownerElement) => new NodeHandle(tree, nsIndex, 2, ownerElement);
 
     /// <summary>
     /// Backward-compatible constructor that treats <paramref name="index"/> as a regular node index.
@@ -80,7 +85,7 @@ internal readonly struct NodeHandle : IEquatable<NodeHandle>
         _kindTag switch
         {
             1 => Tree.GetAttributeParent(Index),
-            2 => Tree.GetNamespaceParent(Index),
+            2 => _namespaceOwner,
             _ => Index,
         };
 
@@ -88,7 +93,7 @@ internal readonly struct NodeHandle : IEquatable<NodeHandle>
 
     /// <inheritdoc/>
     public bool Equals(NodeHandle other) =>
-        ReferenceEquals(Tree, other.Tree) && Index == other.Index && _kindTag == other._kindTag;
+        ReferenceEquals(Tree, other.Tree) && Index == other.Index && _kindTag == other._kindTag && _namespaceOwner == other._namespaceOwner;
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is NodeHandle h && Equals(h);
@@ -102,6 +107,7 @@ internal readonly struct NodeHandle : IEquatable<NodeHandle>
             hash = hash * 31 + (Tree is null ? 0 : RuntimeHelpers.GetHashCode(Tree));
             hash = hash * 31 + Index;
             hash = hash * 31 + _kindTag;
+            hash = hash * 31 + _namespaceOwner;
             return hash;
         }
     }
