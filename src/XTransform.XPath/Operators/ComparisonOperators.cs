@@ -116,6 +116,11 @@ internal static class ComparisonOperators
         return null;
     }
 
+    /// <summary>True when <paramref name="value"/> is an xs:float or xs:double NaN; an ordering comparison with it is false (F&amp;O §6.2.2).</summary>
+    public static bool IsNaN(XdmAtomicValue value) =>
+        value.TypeCode == XdmTypeCode.Double ? double.IsNaN(value.AsDouble())
+        : value.TypeCode == XdmTypeCode.Float && float.IsNaN(value.AsFloat());
+
     /// <summary>
     /// op:*-lt / op:*-gt / op:*-le / op:*-ge as a signed comparison result (-1, 0, +1).
     /// Returns <see langword="null"/> for incomparable types.

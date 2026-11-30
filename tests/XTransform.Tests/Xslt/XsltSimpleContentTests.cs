@@ -82,9 +82,55 @@ internal sealed class XsltSimpleContentTests
         Assert.That(result, Is.EqualTo("3,1,3"));
     }
 
-    private static string Transform(string body, string input = "<doc>foo<a>x</a><b>y</b></doc>")
+    [Test]
+    public void Key_PatternMatchingAttributes_IndexesTheAttributes()
     {
-        string xsl = $"<xsl:stylesheet version='2.0' xmlns:xsl='{XsltNs}'><xsl:template match='/'>{body}</xsl:template></xsl:stylesheet>";
+        // Arrange
+        // XSLT 2.0 §16.3: a key may match attribute nodes.
+        string xsl = $"<xsl:stylesheet version='2.0' xmlns:xsl='{XsltNs}'><xsl:key name='k' match='@*' use='name(..)'/>"
+            + "<xsl:template match='/'><xsl:value-of select=\"key('k','b')/name()\"/></xsl:template></xsl:stylesheet>";
+
+        // Act
+        string result = Transform(xsl, "<a x='1'><b y='2' z='3'/></a>", wrap: false);
+
+        // Assert
+        Assert.That(result, Is.EqualTo("y z"));
+    }
+
+    [Test]
+    public void ConstructedElement_AttributesWithOnePrefixForTwoNamespaces_GetDistinctLexicalNames()
+    {
+        // Arrange
+        // XSLT 2.0 §5.7.3: namespace fixup gives the second attribute a prefix of its own.
+        string body = "<xsl:variable name='e'><e><xsl:copy-of select='/in/*/@*'/></e></xsl:variable><xsl:value-of select='count(distinct-values($e//@*/name())), count(distinct-values($e//@*/namespace-uri()))' separator=','/>";
+
+        // Act
+        string result = Transform(body, "<in><a xmlns:p='urn:1' p:x='1'/><b xmlns:p='urn:2' p:y='2'/></in>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("2,2"));
+    }
+
+    [TestCase("number('a') lt 9", "false")]
+    [TestCase("number('a') le 9", "false")]
+    [TestCase("number('a') ge 9", "false")]
+    [TestCase("number('a') ne 9", "true")]
+    [TestCase("/doc/b[number(@s) lt 9]/@s/string()", "8")]
+    public void ValueComparison_WithNaN_IsFalse(string expression, string expected)
+    {
+        // Arrange
+        string body = "<xsl:value-of select=\"" + expression + "\"/>";
+
+        // Act
+        string result = Transform(body, "<doc><b s='8'/><b s='a'/></doc>");
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    private static string Transform(string body, string input = "<doc>foo<a>x</a><b>y</b></doc>", bool wrap = true)
+    {
+        string xsl = wrap ? $"<xsl:stylesheet version='2.0' xmlns:xsl='{XsltNs}'><xsl:template match='/'>{body}</xsl:template></xsl:stylesheet>" : body;
         InMemoryResolver resolver = new InMemoryResolver();
         resolver.Add("s.xsl", xsl);
         StylesheetAssembly asm = StylesheetLinker.Link(new Uri("file:///suite/s.xsl"), resolver);

@@ -294,6 +294,12 @@ internal sealed class ValueComparisonNode : ExpressionNode
 
             default:
             {
+                if (ComparisonOperators.IsNaN(left) || ComparisonOperators.IsNaN(right))
+                {
+                    resultBool = false;
+                    break;
+                }
+
                 int? cmp = ComparisonOperators.ValueCompare(left, right, Collation);
                 if (!cmp.HasValue)
                 {

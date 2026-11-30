@@ -136,7 +136,7 @@ public sealed class XdmAtomicValueGetStringValueTests
     [Test]
     public void Parse_Double_DecimalForm_GetStringValue_IsDecimal()
     {
-        // Arrange — 0.5 is in decimal range [1e-6, 1e21)
+        // Arrange — 0.5 is in decimal range [1e-6, 1e6)
         var v = XdmAtomicValue.Parse("0.5", XdmTypeCode.Double);
 
         // Act

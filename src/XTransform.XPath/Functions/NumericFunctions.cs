@@ -299,6 +299,60 @@ internal static class NumericFunctions
         return new SingleItemIterator(RoundHalfToEvenValue(av, precision));
     }
 
+    // F&O §6.4.5: the exact value of the double is rounded to a multiple of 10^-precision, a tie going to the even neighbour, so 150.015 (which
+    // is a little below the tie as a double) rounds down and 250.025 (a little above) rounds up.
+    private static double RoundHalfToEvenExact(double value, int precision)
+    {
+        if (precision > 400)
+        {
+            return value;
+        }
+
+        if (precision < -400)
+        {
+            return value < 0 ? -0.0 : 0.0;
+        }
+
+        long bits = BitConverter.DoubleToInt64Bits(value);
+        bool negative = bits < 0;
+        int exponent = (int)((bits >> 52) & 0x7FF);
+        long fraction = bits & 0xFFFFFFFFFFFFFL;
+        BigInteger mantissa = exponent == 0 ? fraction : fraction | (1L << 52);
+        int binaryExponent = (exponent == 0 ? 1 : exponent) - 1075;
+
+        BigInteger numerator = mantissa;
+        BigInteger denominator = BigInteger.One;
+        if (binaryExponent >= 0)
+        {
+            numerator <<= binaryExponent;
+        }
+        else
+        {
+            denominator <<= -binaryExponent;
+        }
+
+        if (precision >= 0)
+        {
+            numerator *= BigInteger.Pow(10, precision);
+        }
+        else
+        {
+            denominator *= BigInteger.Pow(10, -precision);
+        }
+
+        BigInteger quotient = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
+        int tie = (remainder * 2).CompareTo(denominator);
+        if (tie > 0 || (tie == 0 && !quotient.IsEven))
+        {
+            quotient += BigInteger.One;
+        }
+
+        double magnitude = quotient.IsZero
+            ? 0.0
+            : double.Parse(quotient.ToString(System.Globalization.CultureInfo.InvariantCulture) + "E" + (-precision).ToString(System.Globalization.CultureInfo.InvariantCulture), System.Globalization.CultureInfo.InvariantCulture);
+        return negative ? -magnitude : magnitude;
+    }
+
     private static XdmAtomicValue RoundHalfToEvenValue(XdmAtomicValue av, int precision)
     {
         // F&O §6.4.5: banker's rounding (MidpointRounding.ToEven).
@@ -388,7 +442,7 @@ internal static class NumericFunctions
                     return av;
                 }
 
-                return XdmAtomicValue.Float((float)Math.Round((double)f, Math.Max(0, Math.Min(15, precision)), MidpointRounding.ToEven));
+                return XdmAtomicValue.Float((float)RoundHalfToEvenExact(f, precision));
             }
 
             case XdmTypeCode.Double:
@@ -399,13 +453,7 @@ internal static class NumericFunctions
                     return av;
                 }
 
-                if (precision < 0)
-                {
-                    double factor = Math.Pow(10, -precision);
-                    return XdmAtomicValue.Double(Math.Round(d / factor, 0, MidpointRounding.ToEven) * factor);
-                }
-
-                return XdmAtomicValue.Double(Math.Round(d, Math.Max(0, Math.Min(15, precision)), MidpointRounding.ToEven));
+                return XdmAtomicValue.Double(RoundHalfToEvenExact(d, precision));
             }
 
             default:
