@@ -686,7 +686,7 @@ streaming, out of scope) or links to a new task.
 
 ## P4-27 Large-input performance and memory
 
-- [ ] Done
+- [x] Done
 
 **Scope.** The `unicode-90` shard loads documents of up to 54 MB (about 984,000 elements) and
 takes about an hour with no known-failures list; the test host reaches 7 GB. Profile and fix:
@@ -700,6 +700,10 @@ a million-item `for` loop and a million-item sort.
 - The full `unicode-90` shard (without a known-failures list) in under 15 minutes in CI.
 
 **Progress (branch `p4-27-large-input`).** Loading was already inside the limit: the 54 MB `unicode-C.xml` loads in 1.7 s with a 528 MB peak working set, so the cost is in the tests, not the reader. Each generated `unicode-90` test loops over about 1.1 million characters (`$validrange[not(. = $c)]`, then a `matches` per character), and `. = $c` against a large `$c` was a pairwise scan. Done: a hash-set index for `=` against a long integer or string variable, hashed `distinct-values`, expressions seeded with only the variables they use, no list allocation for function arguments of at most one item, an allocation-free regex lookup with a bounded cache, and `index-of` / `distinct-values` treating untyped values as strings. One test went from over 200 s to 6 s; the `fn-matches14` loop from 3.2 s to 1.05 s. The full `unicode-90` shard takes 21 minutes in Release (73 minutes in Debug before), with the same results (389 passed, 1,055 failed, 16 skipped); the 15-minute target is **not** reached. What is left is the per-iteration cost of `xsl:for-each` and function calls (about 1 KB allocated per character), and the lazy `1 to N` range kept as a compact sequence. Benchmarks and a regression threshold are in `bench/baseline.md`. Core shard: no change (5,659 of 6,006, none regressed).
+
+**Result (part 2, branch `p4-27-large-input-2`).** The 15-minute target is met: the full `unicode-90` shard takes **13 minutes** in Release with no known-failures list (1,337 passed, 107 failed, 16 skipped; it was 20 m 40 s at the start of this part). Eight tests (C and Cn, 027–030) had run into the 30-second timeout because `fn:translate` searched its map for every character; it now indexes a long map once (they pass in about 2 s each). Also: regex metadata (empty-match check, group count) and parsed replacement strings are cached per pattern, and a long run of consecutive integers (a range such as `$validrange`) is kept as runs, which halves allocation and memory for each test. Core shard 5,794 of 6,001, unchanged.
+
+An unfiltered run that included QT3 (not run since P4-17) found five regressions, four fixed here: `distinct-values` merged decimals that differ in the last digit and mishandled floats, a relative collation URI was not resolved against the static base URI, and the QT3 harness did not pass the environment's `static-base-uri`. `K-SeqDeepEqualFunc-57` still fails: it needs a catalog-defined collation (feature `non_unicode_codepoint_collation`) that this engine does not implement.
 - Benchmarks committed with a baseline; a regression threshold documented.
 
 ## P4-28 XSLT 1.0 parity corpus (D6) and `docs/compat-differences.md`
