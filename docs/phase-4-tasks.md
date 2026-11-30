@@ -660,7 +660,7 @@ corpus (P4-28) is runnable.
 
 ## P4-26 Triage sweep of the remaining sets
 
-- [ ] Done
+- [x] Done
 
 **Scope.** After P4-04 .. P4-25, re-run the suite, group the failures by cause with the same
 script as P4-01, and fix the long tail by cause rather than by set: `bug` (42), `select` (40),
@@ -672,7 +672,30 @@ category has more than 25 entries, or each remaining one has a written reason.
 hand and each cluster has a reason that says why it is not fixable (suite defect, schema-aware,
 streaming, out of scope) or links to a new task.
 
-**Progress (branch `p4-26-triage-sweep`, partly done; not ticked).** After P4-30 the whole run is 7,057 of 7,461 (94.6%); the known-failures list is 388 entries. Reclassified with a written reason: the 104 `unicode-90` tests that cannot pass in any processor (`suite-defect`: replace tests that compare with empty elements, empty `Cs` document, U+FFFE/U+FFFF with no character, a range that omits U+10000, a negative quantifier), 29 `regex-classes` and 3 `regex-syntax-xslt20` tests that compare with other Unicode versions (`unicode-version`), 16 `serialization` and 9 `implementation-limit` tests (`eng/known-failure-causes.txt` holds the hand-found causes; the generator applies it). Fixed (24 tests, 0 regressed; core 5,703 → 5,727): `xsl:number` count/from patterns see local variables; `fn:replace` handles `$N` for a group that does not exist (empty) and `$NN` by the group count; `regex-group()` is empty inside a stylesheet function or a pattern; `fn:substring` rounds halves up and treats -INF with +INF as empty; `fn:round` of -0.5 up to 0 is negative zero; a path step that is not an axis step is sorted into document order; the `following` axis from an attribute includes the content of its element; `24:00:00` is the next day's midnight. Left: `output-mismatch` 86 (no single cause: accessor 7, bug 10, number 4, copy 5, construct-node 4, and about 25 sets with one to three each), see P4-31.
+**Result (branch `p4-26-triage-close`).** The known-failures list has 322 entries after P4-31 and P4-28. Only `suite-defect` (107) is over 25, and every entry in it has a reason (see below). Counts by category:
+
+| Category | Entries | Cluster review |
+| --- | --- | --- |
+| `suite-defect` | 107 | All in `unicode-90`: tests that no processor can pass (see Progress). Not fixable here. |
+| `unicode-version` | 32 | Tests written for another Unicode version than 9.0. P4-30 covers the 9.0 tables. Not fixable. |
+| `output-mismatch` | 24 | Single causes, one to three tests each (P4-31 took the clusters). Three need schema-aware typing (`strip-type-annotations-023..025`, out of scope); the rest are listed one by one with their cause in the list. |
+| `dynamic-error-not-raised` | 24 | One missing runtime check per test, in the `error` set (9), `type`, `sequence`, `namespace`, `extension-functions` and others. Each needs its own check; none is a cluster. |
+| `out-of-scope` | 19 | XSLT 3.0 (`xsl:initial-template`, `xsl:evaluate`, `xsl:iterate`, `!` operator, `html-version`, `adaptive`). Out of scope for v1 (CLAUDE.md). |
+| `spurious-static-error` | 16 | Mixed: `use-when` removing the root element (4), the `|` and `div` forms in 3.0-only paths (3), non-ASCII names (2), the rest single. |
+| `harness-limit` | 16 | Harness cannot express the test (3.0 syntax in `assert`, external entities, initial mode with a context node, remote URIs). |
+| `spurious-dynamic-error` | 13 | Single causes, listed with their messages. |
+| `xml-input` | 12 | The reader rejects the stylesheet: undeclared entities in stylesheets (5) and XML 1.1 names and namespace declarations (7). The second group needs an XML 1.1 reader. |
+| `serialization` | 12 | XML 1.1 namespace undeclarations (6), the `<b />` empty-element form (2) and single text-pattern differences (CDATA splitting, ISO-8859-1 escapes, DOCTYPE). |
+| `implementation-limit` | 12 | `xs:decimal` limited to 28 digits (3), `xsl:number` words in English only (6), unsupported `format` tokens (2), one XSLT 3.0 `expand-text` stylesheet. |
+| `static-error-not-raised` | 10 | Missing static checks, mostly `function` (7: XTSE0080, XTSE0090). |
+| `performance` | 9 | Eight `unicode-90` C and Cn tests and `normalize-unicode-008`, which time out (not hang) at the harness limit. |
+| `wrong-error-code` | 7 | The error is raised with another code. |
+| `missing-function` | 7 | `collection()` (5), `exsl:node-set`, `doc-available` under `use-when`. |
+| `other`, `missing-instruction` | 2 | One harness gap (`assert-eq`), one test for an instruction that does not exist. |
+
+Nothing is left that is a cluster of more than 25, and no cluster is left unexplained. Not linked to a new task: the `dynamic-error-not-raised` and `static-error-not-raised` tests (34) are the best next pool if the pass rate needs to rise, one check each. No source or test code changed in this step.
+
+**Progress (earlier, branch `p4-26-triage-sweep`, merged).** After P4-30 the whole run is 7,057 of 7,461 (94.6%); the known-failures list is 388 entries. Reclassified with a written reason: the 104 `unicode-90` tests that cannot pass in any processor (`suite-defect`: replace tests that compare with empty elements, empty `Cs` document, U+FFFE/U+FFFF with no character, a range that omits U+10000, a negative quantifier), 29 `regex-classes` and 3 `regex-syntax-xslt20` tests that compare with other Unicode versions (`unicode-version`), 16 `serialization` and 9 `implementation-limit` tests (`eng/known-failure-causes.txt` holds the hand-found causes; the generator applies it). Fixed (24 tests, 0 regressed; core 5,703 → 5,727): `xsl:number` count/from patterns see local variables; `fn:replace` handles `$N` for a group that does not exist (empty) and `$NN` by the group count; `regex-group()` is empty inside a stylesheet function or a pattern; `fn:substring` rounds halves up and treats -INF with +INF as empty; `fn:round` of -0.5 up to 0 is negative zero; a path step that is not an axis step is sorted into document order; the `following` axis from an attribute includes the content of its element; `24:00:00` is the next day's midnight. Left: `output-mismatch` 86 (no single cause: accessor 7, bug 10, number 4, copy 5, construct-node 4, and about 25 sets with one to three each), see P4-31.
 
 ## P4-31 Output-mismatch long tail
 
