@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<doc>
+  <p>  keep   inner  </p>
+  <pre xml:space="preserve">  a
+   b  </pre>
+  <q>
+     </q>
+  <r>text <b> bold </b> <i>it</i> tail</r>
+</doc>

@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <None Include="Stylesheets\RealWorld\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="" />
+    <None Include="Stylesheets\Xslt10Parity\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="" />
   </ItemGroup>
 
 </Project>

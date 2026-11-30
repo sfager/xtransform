@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+<xsl:output method="text"/>
+<xsl:template match="/"><xsl:variable name="s" select="'Hello, World'"/><xsl:value-of select="substring($s, 1.5, 2.6)"/>|<xsl:value-of select="substring($s, 0)"/>|<xsl:value-of select="substring($s, -1, 3)"/>|<xsl:value-of select="substring($s, 8, 100)"/>|<xsl:value-of select="substring-before($s, ',')"/>|<xsl:value-of select="substring-after($s, ', ')"/>|<xsl:value-of select="translate($s, 'lo', 'L')"/>|<xsl:value-of select="normalize-space('  a   b  ')"/>|<xsl:value-of select="string-length($s)"/>|<xsl:value-of select="concat($s, 1, true())"/>|<xsl:value-of select="contains($s, 'World')"/>|<xsl:value-of select="starts-with($s, 'Hell')"/>|<xsl:value-of select="substring('12345', 2, 0 div 0)"/>|<xsl:value-of select="substring('12345', 0 div 0)"/>|<xsl:value-of select="substring('12345', 1 div 0)"/>|<xsl:value-of select="string(library/book[2]/title)"/>|<xsl:value-of select="string(library/book)"/></xsl:template>
+</xsl:stylesheet>
