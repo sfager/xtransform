@@ -708,7 +708,7 @@ An unfiltered run that included QT3 (not run since P4-17) found five regressions
 
 ## P4-28 XSLT 1.0 parity corpus (D6) and `docs/compat-differences.md`
 
-- [ ] Done
+- [x] Done
 
 **Scope.** Build the corpus defined by [decisions.md D6](decisions.md#d6-xslt-10-parity-corpus):
 XSLT 1.0 stylesheets run through `XslCompiledTransform` and through `XTransform.Compat`, outputs
@@ -720,6 +720,8 @@ corpus runner from P3-17 and the `eng/generate-realworld-expected.ps1` approach.
 - At least 30 stylesheets with inputs; test names list the stylesheet and the aspect exercised.
 - Every difference listed; none unexplained.
 - `eng/check-parity.sh` wraps the test selection for CI.
+
+**Result (branch `p4-28-parity-corpus`).** 51 cases in `tests/XTransform.Tests/Stylesheets/Xslt10Parity/` (`Xslt10ParityTests`, names `Parity_{case}_{aspect}`), reference output from the .NET Framework `XslCompiledTransform` (`eng/generate-parity-expected.ps1` under Windows PowerShell 5.1, or the `RegenerateParity` test on net462). 39 match byte for byte on net8.0 and net462. The other 12 are listed in [compat-differences.md](compat-differences.md) with a reason, and `actual.out` pins what XTransform gives; three more differences that are XSLT 2.0 errors are listed there without a case. The corpus found three bugs, fixed here: a template or function body saw the caller's local variables (a name that is also a global gave the wrong value), a double that needs 16 digits was written with 17 on .NET Framework, and `number('-0')` was positive zero on .NET Framework. Unit tests net8.0 5,709 passed, net462 5,708 passed; core XSLT shard 5,794 of 6,001, 207 failing (unchanged); real-world 5 passed on both frameworks. QT3 not run (the XPath change is limited to net462 number formatting and `number('-0')`). `XTransform.Compat` has no types yet, so the corpus runs through `XsltCompiler`; run it through Compat once that exists.
 
 ## P4-29 Gate G4 run, baseline, NuGet preview
 

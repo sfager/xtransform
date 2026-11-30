@@ -1,0 +1,19 @@
+<lib>
+  <b>
+    <t>Gamma &amp; Delta</t>
+    <a>Zed</a>
+  </b>
+  <b>
+    <t>alpha</t>
+    <a>Amy</a>
+  </b>
+  <b>
+    <t>Beta</t>
+    <a>Bob</a>
+  </b>
+  <b>
+    <t>Écrit</t>
+    <a>Amy</a>
+  </b>
+  <mixed>text <b>bold</b> more</mixed>
+</lib>

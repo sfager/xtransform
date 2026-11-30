@@ -58,6 +58,9 @@ internal sealed class UserFunctionBody
 
         int marker = run.VariableScopeMarker;
 
+        // XSLT 2.0 §10.3: the body of a function sees the global variables and its own parameters, not the caller's locals.
+        int previousFloor = run.HideLocalVariables();
+
         // XSLT 2.0 §15.2: the captured substrings are an empty sequence while a function body runs.
         System.Text.RegularExpressions.Match? outerMatch = run.CurrentRegexMatch;
         run.CurrentRegexMatch = null;
@@ -94,6 +97,7 @@ internal sealed class UserFunctionBody
         {
             run.CurrentRegexMatch = outerMatch;
             run.RestoreVariablesTo(marker);
+            run.RestoreLocalVariables(previousFloor);
         }
     }
 }

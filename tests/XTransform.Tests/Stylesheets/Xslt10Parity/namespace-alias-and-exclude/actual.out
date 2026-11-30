@@ -1,0 +1,1 @@
+<xsl:stylesheet xmlns:keep="urn:keep" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:template match="/"><keep:out xmlns:skip="urn:skip" skip:a="1"><skip:inner /></keep:out></xsl:template></xsl:stylesheet>
