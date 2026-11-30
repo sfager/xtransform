@@ -32,6 +32,47 @@ internal static class RegexFunctions
     // A cache that grows without bound is a leak in a long-lived process that sees many different patterns; past this size it is emptied.
     private const int MaxCachedPatterns = 2000;
 
+    // What a call to fn:replace or fn:tokenize needs to know about a pattern, worked out once per Regex instead of on every call.
+    private sealed class RegexMeta
+    {
+        public RegexMeta(bool matchesEmpty, int groupCount)
+        {
+            MatchesEmpty = matchesEmpty;
+            GroupCount = groupCount;
+        }
+
+        public bool MatchesEmpty { get; }
+
+        public int GroupCount { get; }
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Regex, RegexMeta> s_meta =
+        new System.Runtime.CompilerServices.ConditionalWeakTable<Regex, RegexMeta>();
+
+    private static RegexMeta MetaOf(Regex rx) =>
+        s_meta.GetValue(rx, r => new RegexMeta(r.IsMatch(string.Empty), r.GetGroupNumbers().Length - 1));
+
+    // Parsed replacement strings (the same few strings are used for every item of a loop); emptied past the same bound as the patterns.
+    private static readonly ConcurrentDictionary<string, List<ReplacementPart>>
+        s_replacementCache = new ConcurrentDictionary<string, List<ReplacementPart>>(StringComparer.Ordinal);
+
+    private static List<ReplacementPart> ParseReplacementCached(string replacement)
+    {
+        if (s_replacementCache.TryGetValue(replacement, out List<ReplacementPart>? cached))
+        {
+            return cached;
+        }
+
+        List<ReplacementPart> parts = ParseReplacement(replacement, default);
+        if (s_replacementCache.Count >= MaxCachedPatterns)
+        {
+            s_replacementCache.Clear();
+        }
+
+        s_replacementCache.TryAdd(replacement, parts);
+        return parts;
+    }
+
     // =========================================================================
     // F&O §7.6.2 — fn:matches
     // =========================================================================
@@ -100,7 +141,8 @@ internal static class RegexFunctions
         Regex rx = GetOrCompile(pattern, flags, default);
 
         // F&O §7.6.3: if the pattern matches the empty string it is a dynamic error FORX0003.
-        if (rx.IsMatch(string.Empty))
+        RegexMeta meta = MetaOf(rx);
+        if (meta.MatchesEmpty)
         {
             throw new XPathDynamicException(
                 XPathErrors.FORX0003,
@@ -109,8 +151,8 @@ internal static class RegexFunctions
         }
 
         // F&O §7.6.3: parse the replacement string, then build each replacement from its match.
-        List<ReplacementPart> parts = ParseReplacement(replacement, default);
-        int groupCount = rx.GetGroupNumbers().Length - 1;
+        List<ReplacementPart> parts = ParseReplacementCached(replacement);
+        int groupCount = meta.GroupCount;
         string result = rx.Replace(input, match => ApplyReplacement(match, parts, groupCount));
         return new SingleItemIterator(XdmAtomicValue.String(result));
     }
@@ -148,7 +190,8 @@ internal static class RegexFunctions
         Regex rx = GetOrCompile(pattern, flags, default);
 
         // F&O §7.6.4: if the pattern matches the empty string it is a dynamic error FORX0003.
-        if (rx.IsMatch(string.Empty))
+        RegexMeta meta = MetaOf(rx);
+        if (meta.MatchesEmpty)
         {
             throw new XPathDynamicException(
                 XPathErrors.FORX0003,

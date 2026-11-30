@@ -388,6 +388,20 @@ internal static class StringFunctions
 
         StringBuilder sb = new StringBuilder(s.Length);
 
+        // A long map is indexed once (first occurrence of each code point wins, F&O §7.4.9) instead of searched for every character.
+        System.Collections.Generic.Dictionary<int, int>? mapIndex = null;
+        if (mapCp.Length > 16)
+        {
+            mapIndex = new System.Collections.Generic.Dictionary<int, int>(mapCp.Length);
+            for (int m = 0; m < mapCp.Length; m++)
+            {
+                if (!mapIndex.TryGetValue(mapCp[m], out _))
+                {
+                    mapIndex[mapCp[m]] = m;
+                }
+            }
+        }
+
         // For each code point in s, look it up in mapCp
         int i = 0;
         int len = s.Length;
@@ -408,7 +422,7 @@ internal static class StringFunctions
             }
 
             // Find cp in mapCp
-            int mapIdx = FindCodePoint(mapCp, cp);
+            int mapIdx = mapIndex is null ? FindCodePoint(mapCp, cp) : (mapIndex.TryGetValue(cp, out int found) ? found : -1);
             if (mapIdx < 0)
             {
                 // Not in map — keep

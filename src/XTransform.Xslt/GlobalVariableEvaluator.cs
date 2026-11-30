@@ -119,15 +119,8 @@ internal static class GlobalVariableEvaluator
                     ctx.LocalFrame[i++] = run.LookupVariable(globalName);
                 }
 
-                List<XdmItem> items = new List<XdmItem>();
-                IXdmIterator iter = ce.Root.Iterate(ctx);
-                XdmItem? item;
-                while ((item = iter.Next()) is not null)
-                {
-                    items.Add(item);
-                }
-
-                value = XdmSequence.From(items);
+                // A long run of consecutive integers (a range) is kept as runs, not as a million objects.
+                value = IntegerRunSequence.Collect(ce.Root.Iterate(ctx));
             }
 
             // The value of a variable (XTTE0570) or the default of a parameter (XTTE0600) is converted to the as type.

@@ -254,6 +254,20 @@ internal sealed class StringFunctionTests
     // =========================================================================
     // fn:translate — acceptance test
     // =========================================================================
+    [Test]
+    public void FnTranslate_LongMap_FirstOccurrenceWinsAndExtraCharactersAreDeleted()
+    {
+        // Arrange — a map of 26 characters (indexed), 'a' appears twice; the second mapping is ignored (F&O §7.4.9).
+        string map = "abcdefghijklmnopqrstuvwxyz" + "a";
+        string trans = "ABCDEFGHIJKLM";
+
+        // Act
+        string result = StringResult($"fn:translate('banana xyz', '{map}', '{trans}')");
+
+        // Assert — b→B, a→A; n, x, y, z lie past the 13 replacements and are deleted; the space stays.
+        Assert.That(result, Is.EqualTo("BAAA "));
+    }
+
 
     [Test]
     public void FnTranslate_AcceptanceTest()

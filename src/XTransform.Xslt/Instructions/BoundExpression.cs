@@ -65,15 +65,7 @@ internal sealed class BoundExpression
     public XdmSequence Evaluate(DynamicContext parent, XsltRunState run)
     {
         DynamicContext ctx = Prepare(parent, run);
-        List<XdmItem> items = new List<XdmItem>();
-        IXdmIterator iter = Root.Iterate(ctx);
-        XdmItem? item;
-        while ((item = iter.Next()) is not null)
-        {
-            items.Add(item);
-        }
-
-        return XdmSequence.From(items);
+        return IntegerRunSequence.Collect(Root.Iterate(ctx));
     }
 
     /// <summary>Evaluates and returns the result as an iterator (lazy).</summary>

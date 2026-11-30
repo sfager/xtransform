@@ -406,6 +406,19 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
         return (bool)_payload;
     }
 
+    /// <summary>The value as a <see cref="long"/> when the payload is one; false for any other value, including a very large integer.</summary>
+    internal bool TryGetInt64(out long value)
+    {
+        if (_payload is long lv)
+        {
+            value = lv;
+            return true;
+        }
+
+        value = 0;
+        return false;
+    }
+
     /// <summary>
     /// Returns the integer value as a <see cref="long"/> for integer-family types
     /// when the payload fits in a <see langword="long"/>.
