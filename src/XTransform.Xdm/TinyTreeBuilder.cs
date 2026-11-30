@@ -150,6 +150,7 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
     {
         ThrowIfBuilt();
         int parentIndex = _openElements.Count > 0 ? _openElements.Peek() : 0;
+        nameCode = ResolvePrefixConflict(nameCode, parentIndex);
 
         int attrIndex = _attrParent.Count;
         _attrParent.Add(parentIndex);
@@ -169,6 +170,60 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
         if (_alpha[parentIndex] == -1)
         {
             _alpha[parentIndex] = attrIndex;
+        }
+
+        // xml:id is an ID attribute in every tree, whether it was parsed or constructed (xml:id §4).
+        if (string.Equals(_namePool.GetLocalName(nameCode), "id", StringComparison.Ordinal)
+            && string.Equals(_namePool.GetNamespaceUri(nameCode), BaseUriResolver.XmlNamespace, StringComparison.Ordinal))
+        {
+            FlagLastAttribute(DtdInfo.IdFlag);
+        }
+    }
+
+    // XSLT 2.0 §5.7.3 (namespace fixup): two names of one element may not use the same non-empty prefix for different namespaces,
+    // so the later attribute gets a prefix of its own (ns0, ns1, ...), which keeps the lexical names of the attributes distinct.
+    private int ResolvePrefixConflict(int nameCode, int elementIndex)
+    {
+        QName name = _namePool.GetQName(nameCode);
+        if (name.Prefix.Length == 0 || name.NamespaceUri.Length == 0 || elementIndex <= 0)
+        {
+            return nameCode;
+        }
+
+        bool Conflicts(string prefix)
+        {
+            QName element = _namePool.GetQName(_nameCode[elementIndex]);
+            if (string.Equals(element.Prefix, prefix, StringComparison.Ordinal)
+                && !string.Equals(element.NamespaceUri, name.NamespaceUri, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            for (int a = _alpha[elementIndex]; a >= 0 && a < _attrParent.Count && _attrParent[a] == elementIndex; a++)
+            {
+                QName other = _namePool.GetQName(_attrNameCode[a]);
+                if (string.Equals(other.Prefix, prefix, StringComparison.Ordinal)
+                    && !string.Equals(other.NamespaceUri, name.NamespaceUri, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if (!Conflicts(name.Prefix))
+        {
+            return nameCode;
+        }
+
+        for (int n = 0; ; n++)
+        {
+            string candidate = "ns" + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (!Conflicts(candidate) && !string.Equals(_namePool.GetQName(_nameCode[elementIndex]).Prefix, candidate, StringComparison.Ordinal))
+            {
+                return _namePool.Allocate(candidate, name.NamespaceUri, name.LocalName);
+            }
         }
     }
 

@@ -66,6 +66,14 @@ internal sealed class UseWhenFunctionLibrary : FunctionLibrary
 
     // ── function-available ───────────────────────────────────────────────────
 
+    // function-available() reports the F&O functions of the stylesheet's own library that live outside the built-in one (fn:doc ...); the
+    // XSLT functions (current, key, generate-id ...) are not part of the use-when static context (XSLT 2.0 §3.12).
+    private static readonly XsltFunctionLibrary s_stylesheetFunctions = new XsltFunctionLibrary();
+
+    private static bool Resolves(QName name, int arity) =>
+        Instance.TryResolve(name, arity, out _)
+        || (name.LocalName is "doc" or "doc-available" or "resolve-uri" or "static-base-uri" && s_stylesheetFunctions.TryResolve(name, arity, out _));
+
     // XSLT 2.0 §16.6.1 — reports whether the named function could be bound here.
     // For the use-when static context we only recognise the three allowed XSLT functions
     // and anything the built-in XPath library exposes.
@@ -108,7 +116,7 @@ internal sealed class UseWhenFunctionLibrary : FunctionLibrary
             // Try a reasonable range of arities 0..5 and report true if any match.
             for (int a = 0; a <= 5; a++)
             {
-                if (UseWhenFunctionLibrary.Instance.TryResolve(fnName, a, out _))
+                if (Resolves(fnName, a))
                 {
                     return true;
                 }
@@ -117,7 +125,7 @@ internal sealed class UseWhenFunctionLibrary : FunctionLibrary
             return false;
         }
 
-        return UseWhenFunctionLibrary.Instance.TryResolve(fnName, arity, out _);
+        return Resolves(fnName, arity);
     }
 
     // ── Registration helpers ─────────────────────────────────────────────────

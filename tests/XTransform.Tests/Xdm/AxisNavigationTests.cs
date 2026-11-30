@@ -182,7 +182,7 @@ internal sealed class AxisNavigationTests
         // Namespace and attribute handles.
         for (int i = 0; i < tree.NamespaceCount; i++)
         {
-            handles.Add(NodeHandle.ForNamespace(tree, i));
+            handles.Add(NodeHandle.ForNamespace(tree, i, tree.GetNamespaceParent(i)));
         }
 
         for (int i = 0; i < tree.AttributeCount; i++)

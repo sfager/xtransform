@@ -42,36 +42,13 @@ internal sealed class ValueOfInstruction : XsltInstruction
     /// <inheritdoc/>
     public override void Execute(DynamicContext context, IResultReceiver receiver, XsltRunState run)
     {
-        List<XdmItem> items = new List<XdmItem>();
         IXdmIterator iter = Select is not null
             ? Select.Iterate(context, run)
             : Body is not null ? Body.Evaluate(context, run).GetIterator() : XTransform.Xdm.Iterators.EmptyIterator.Instance;
-        XdmItem? item;
-        while ((item = iter.Next()) is not null)
-        {
-            // Simple content (XSLT 2.0 §5.7.2): zero-length text nodes in the sequence are discarded (a zero-length
-            // string is not a node and is kept).
-            if (item is XdmNode { NodeKind: XdmNodeKind.Text } textNode && textNode.GetStringValue().Length == 0)
-            {
-                continue;
-            }
-
-            items.Add(item);
-        }
-
         string separator = Separator is not null ? Separator.Stringify(context, run) : Select is not null ? " " : string.Empty;
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < items.Count; i++)
-        {
-            if (i > 0)
-            {
-                sb.Append(separator);
-            }
 
-            sb.Append(items[i].GetStringValue());
-        }
-
-        string text = sb.ToString();
+        // Simple content (XSLT 2.0 §5.7.2): zero-length text nodes are discarded, adjacent text nodes merged, and the rest joined.
+        string text = SimpleContent.Join(iter, separator);
         receiver.EmitTextNode(DisableOutputEscaping && run.RawOutputAllowed && text.Length > 0 ? RawSpan.Encode(text) : text);
     }
 }

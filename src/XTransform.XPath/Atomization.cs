@@ -4,8 +4,8 @@
 // contain nodes: arithmetic operands, comparison operands, function-conversion args,
 // cast / castable target expressions, and the fn:data function itself.
 //
-// For an untyped tree the typed value of an element / attribute / document / text /
-// namespace is xs:untypedAtomic with the node's string value; the typed value of a
+// For an untyped tree the typed value of an element / attribute / document / text node
+// is xs:untypedAtomic with the node's string value; the typed value of a namespace node, a
 // comment or processing-instruction is xs:string with the node's string value. These
 // rules are implemented on XdmNode.GetTypedValue in Phase 1.
 

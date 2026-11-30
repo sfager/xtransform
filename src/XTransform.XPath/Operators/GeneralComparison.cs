@@ -144,6 +144,11 @@ internal static class GeneralComparison
 
             default:
             {
+                if (ComparisonOperators.IsNaN(left) || ComparisonOperators.IsNaN(right))
+                {
+                    return false;
+                }
+
                 int? cmp = ComparisonOperators.ValueCompare(left, right, collation);
                 if (!cmp.HasValue)
                 {

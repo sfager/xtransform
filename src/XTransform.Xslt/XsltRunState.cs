@@ -337,13 +337,26 @@ internal sealed class XsltRunState
             ?? XPathParser.ParsePattern(decl.MatchPattern, decl.Location, resolver);
         XsltRunState run = (XsltRunState)context.Run.Tag!;
 
-        // Walk every node in the tree; nodes matching the pattern contribute to the index.
+        // Walk every node in the tree, each element followed by its attributes (document order); nodes matching the pattern contribute to the index.
+        bool hasAttributes = tree.AttributeCount > 0;
         for (int i = 0; i < tree.NodeCount; i++)
         {
             XdmNode node = new XdmNode(NodeHandle.ForNode(tree, i));
+            AddIfMatching(node);
+            if (hasAttributes && node.NodeKind == XdmNodeKind.Element)
+            {
+                foreach (XdmNode attribute in node.Axis(Axis.Attribute))
+                {
+                    AddIfMatching(attribute);
+                }
+            }
+        }
+
+        void AddIfMatching(XdmNode node)
+        {
             if (!PatternMatcher.Matches(pattern, node, context))
             {
-                continue;
+                return;
             }
 
             DynamicContext itemCtx = context.WithCurrentItem(node, 1, 1);

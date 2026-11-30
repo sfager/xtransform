@@ -59,7 +59,7 @@ internal sealed class ParentAxisIterator : IXdmIterator
 
         if (_origin.IsNamespace)
         {
-            int ownerIdx = _tree.GetNamespaceParent(_origin.Index);
+            int ownerIdx = _origin.OwnerElementIndex;
             return NodeHandle.ForNode(_tree, ownerIdx);
         }
 

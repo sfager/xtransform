@@ -55,15 +55,19 @@ internal sealed class NamespaceAxisIterator : IXdmIterator
                 string prefix = tree.GetNamespacePrefix(nsIdx);
                 string uri = tree.GetNamespaceUri(nsIdx);
 
-                // xmlns="" undeclares the default namespace — skip it (no namespace node for empty URI).
-                if (!string.IsNullOrEmpty(uri) && seenPrefixes.Add(prefix))
+                // xmlns="" masks the default namespace of the ancestors, so the prefix is seen even though it makes no node.
+                if (string.IsNullOrEmpty(uri))
+                {
+                    seenPrefixes.Add(prefix);
+                }
+                else if (seenPrefixes.Add(prefix))
                 {
                     if (string.Equals(prefix, XmlNsPrefix, System.StringComparison.Ordinal))
                     {
                         xmlAdded = true;
                     }
 
-                    NodeHandle handle = NodeHandle.ForNamespace(tree, nsIdx);
+                    NodeHandle handle = NodeHandle.ForNamespace(tree, nsIdx, origin.Index);
                     XdmNode? node = test == null ? new XdmNode(handle) : tree.WrapIfMatches(handle, test);
                     if (node != null)
                     {

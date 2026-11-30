@@ -46,24 +46,14 @@ internal sealed class ProcessingInstructionInstruction : XsltInstruction
         string data;
         if (Select is not null)
         {
-            StringBuilder sb = new StringBuilder();
-            IXdmIterator iter = Select.Iterate(context, run);
-            XdmItem? item;
-            bool first = true;
-            while ((item = iter.Next()) is not null)
-            {
-                if (!first) { sb.Append(' '); }
-                sb.Append(item.GetStringValue());
-                first = false;
-            }
-
-            data = sb.ToString();
+            data = SimpleContent.Join(Select.Iterate(context, run), " ");
         }
         else if (Body is not null)
         {
-            PiCollector collector = new PiCollector();
+            // XSLT 2.0 §5.7.2: the content is atomized and joined with a single space, adjacent text nodes merged.
+            SequenceResultReceiver collector = new SequenceResultReceiver(run.NamePool);
             Body.ExecuteTemporary(context, collector, run);
-            data = collector.Result;
+            data = SimpleContent.Join(collector.ToSequence().GetIterator(), " ");
         }
         else
         {
@@ -71,28 +61,5 @@ internal sealed class ProcessingInstructionInstruction : XsltInstruction
         }
 
         receiver.ProcessingInstruction(target, data);
-    }
-
-    private sealed class PiCollector : IResultReceiver
-    {
-        private readonly StringBuilder _sb = new StringBuilder();
-        public string Result => _sb.ToString();
-
-        public void StartDocument() { }
-        public void EndDocument() { }
-        public void StartElement(int nameCode, SourceSpan location) { }
-        public void Namespace(string prefix, string uri) { }
-        public void Attribute(int nameCode, string value, SourceSpan location) { }
-        public void EndElement() { }
-        public void Text(string text) => _sb.Append(text);
-        public void Comment(string text) { }
-        public void ProcessingInstruction(string target, string data) { }
-        public void Append(XdmItem item)
-        {
-            if (item is not null)
-            {
-                _sb.Append(item.GetStringValue());
-            }
-        }
     }
 }

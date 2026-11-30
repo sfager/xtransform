@@ -22,7 +22,8 @@ internal static class SystemFunctions
         NodeHandle h = node.Handle;
         string kind = h.IsAttribute ? "a" : h.IsNamespace ? "s" : "n";
         return "d" + h.Tree.TreeId.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + kind + h.Index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            + kind + h.Index.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            + (h.IsNamespace ? "e" + h.OwnerElementIndex.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty);
     }
 
     internal static IXdmIterator GenerateId0(DynamicContext context, XdmSequence[] args)

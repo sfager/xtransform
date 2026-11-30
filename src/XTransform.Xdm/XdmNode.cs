@@ -117,7 +117,7 @@ public sealed class XdmNode : XdmItem, IEquatable<XdmNode>
 
             if (Handle.IsNamespace)
             {
-                int ownerIdx = Tree.GetNamespaceParent(Handle.Index);
+                int ownerIdx = Handle.OwnerElementIndex;
                 return new XdmNode(NodeHandle.ForNode(Tree, ownerIdx));
             }
 
@@ -150,8 +150,10 @@ public sealed class XdmNode : XdmItem, IEquatable<XdmNode>
         string sv = GetStringValue();
         switch (NodeKind)
         {
+            // XDM §6.4: a namespace node's typed value is its string value, an xs:string.
             case XdmNodeKind.Comment:
             case XdmNodeKind.ProcessingInstruction:
+            case XdmNodeKind.Namespace:
                 return XdmSequence.Of(XdmAtomicValue.String(sv));
 
             default:

@@ -26,3 +26,34 @@ number/number-0813	implementation-limit	xsl:number words are English only; the t
 number/number-0828	implementation-limit	xsl:number words are English only; the test asks for another language
 number/number-0829	implementation-limit	xsl:number words are English only; the test asks for another language
 number/number-2506	implementation-limit	xsl:number words are English only; the test asks for another language
+attribute/attribute-1101	serialization	the test's regular expression needs `/>` straight after the last attribute; the serializer writes `<Out attr1="..." />` with a space
+bug/bug-3801	serialization	cdata-section-elements: the CDATA sections around mixed content (text, child element, text) are not split where the expected serialization splits them
+choose/choose-0106	output-mismatch	`$u = $q` with an untyped value and an xs:QName gives Fail in all three xsl:when: the prefix of the untyped value is not resolved with the xmlns:my of the enclosing xsl:when
+copy/copy-1301	harness-limit	external parsed entity (feature dtd): the reader does not load external general entities, so the element content is empty
+copy/copy-1401	harness-limit	external parsed entity with a high-byte character (feature dtd): the entity is not loaded, so the text between abcd and fgh is missing
+copy/copy-3702	output-mismatch	xsl:copy of an element with in-scope namespaces gives `<p xmlns:f=... >xml</p>`; the assertion `tokenize(/*, '\|') = ''` fails; cause not found
+date/date-060	output-mismatch	xs:yearMonthDuration div 2 for -P3M gives -P1M; the test expects P0M; cause not found (F&O 10.6.4 rounds -1.5 to -1)
+date/date-064	output-mismatch	format-time with a width modifier on the AM/PM marker pads the marker with spaces; the test expects no padding
+date/date-072	output-mismatch	dateTime minus dateTime across a year gives -P366DT4M where the test expects -P365DT19H4M; cause not found
+id/id-001	output-mismatch	document() with a fragment identifier returns the whole document where the test expects the element the ID names
+mode/mode-1105	harness-limit	the test starts with an initial mode and an initial context node (the doc element); the harness applies the initial mode to the document node
+namespace/namespace-2101	output-mismatch	an attribute whose namespace prefix is chosen at run time keeps the name d7p1 and the assertion expects the namespace node soapenc on the element; namespace fixup does not copy the in-scope namespace
+namespace/namespace-2615	output-mismatch	xsl:element name="p:item" with xsl:namespace name="p" for another URI: the element keeps the prefix p; it must be given another prefix (conflict between the element and a namespace node)
+number/number-0901	implementation-limit	xsl:number format tokens other than 1, a, A, i, I and the digit families are not supported (this one asks for Greek alphabetic and traditional numerals)
+number/number-0902	implementation-limit	xsl:number format tokens other than 1, a, A, i, I and the digit families are not supported (this one asks for Greek alphabetic numerals)
+number/number-4501	output-mismatch	count="id('b d g')" (feature dtd): the output is right apart from the white space between the items; cause not found
+number/number-4701	output-mismatch	xsl:number level="any" from="*": the last item counts 1 where the test expects 5
+resolve-uri/resolve-uri-021	output-mismatch	the resolved URIs the test reads (an element and a processing instruction with different base URIs) come back empty; cause not found
+sequence/sequence-0124	output-mismatch	elements held in a variable with as="node()*" sit inside a document node, so the patterns /bbb and //ccc match them; the test expects them to be parentless
+sequence/sequence-0125	output-mismatch	elements held in a variable with as="node()*" sit inside a document node, so the axes find a parent where the test expects none
+sequence/sequence-1201	output-mismatch	the namespace URI of an xs:QName in the sequence constructor is lost (`:foo14` where `http://www.example14.com:foo14` is expected)
+strip-type-annotations/strip-type-annotations-023	output-mismatch	schema-aware feature not satisfied; `data(e) instance of xs:untypedAtomic` and `e instance of element(*, xs:untyped)` give false for the element content the test lists
+strip-type-annotations/strip-type-annotations-024	output-mismatch	schema-aware feature not satisfied; same assertion as strip-type-annotations-023 with input-type-annotations="preserve"
+strip-type-annotations/strip-type-annotations-025	output-mismatch	schema-aware feature not satisfied; same assertion as strip-type-annotations-023 with input-type-annotations="strip"
+type/type-0203	output-mismatch	`element(*, xs:untypedAtomic)` and `element(*, xs:anyAtomicType)` match an untyped element; the test expects false
+unparsed-entity-uri/unparsed-entity-50	output-mismatch	two unparsed entities with one name (feature dtd): the result is not the first declaration's URI
+unparsed-text/unparsed-text-2003	output-mismatch	unparsed-text-available() with an explicit encoding gives false for the first case where the test expects true
+use-when/use-when-0119	output-mismatch	the template guarded by use-when="contains(static-base-uri(), ...)" is not included; cause not found
+variable/variable-4802	implementation-limit	an XSLT 3.0 stylesheet (expand-text, xsl:mode): the 2.0 engine writes {.} as text
+whitespace/whitespace-015	output-mismatch	white-space text nodes before xsl:sort inside an element with xml:space="preserve" are kept; the test expects them stripped
+xpath-default-namespace/xpath-default-namespace-0201	output-mismatch	strip-space with elements names resolved through xpath-default-namespace followed by a preserve-space: white space is kept where the test expects it stripped

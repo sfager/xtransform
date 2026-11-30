@@ -1243,8 +1243,8 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
 
         double abs = Math.Abs(d);
 
-        // F&O §17.1.2: decimal notation when abs value in [1e-6, 1e21)
-        if (abs >= 1e-6 && abs < 1e21)
+        // F&O §17.1.2 (2.0): decimal notation when abs value in [1e-6, 1e6)
+        if (abs >= 1e-6 && abs < 1e6)
         {
             // Use "R" for round-trip fidelity, then strip unnecessary trailing zeros
             string r = d.ToString("R", CultureInfo.InvariantCulture);
@@ -1277,7 +1277,7 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
 
         float abs = Math.Abs(f);
 
-        if (abs >= 1e-6f && abs < 1e21f)
+        if (abs >= 1e-6f && abs < 1e6f)
         {
             string r = f.ToString("R", CultureInfo.InvariantCulture);
             if (StringContainsChar(r, 'E') || StringContainsChar(r, 'e'))
@@ -1312,44 +1312,66 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
         return s.Substring(0, end + 1);
     }
 
-    private static string FormatScientific(double d)
+    // F&O §17.1.2: the canonical form of a double or float outside [1e-6, 1e6): one digit, a point, at least one more digit, E, the exponent.
+    // The digits are the shortest that round-trip, so 1e-13 is 1.0E-13 and xs:float(1e-8) is 1.0E-8.
+    private static string FormatScientific(double d) => ScientificFromRoundTrip(d.ToString("R", CultureInfo.InvariantCulture));
+
+    private static string FormatScientificFloat(float f) => ScientificFromRoundTrip(f.ToString("R", CultureInfo.InvariantCulture));
+
+    private static string ScientificFromRoundTrip(string roundTrip)
     {
-        // Format as scientific notation with single digit before decimal in mantissa
-        // Exponent: no leading zero, no '+' on positive
-        string r = d.ToString("R", CultureInfo.InvariantCulture);
+        bool negative = roundTrip.Length > 0 && roundTrip[0] == '-';
+        string s = negative ? roundTrip.Substring(1) : roundTrip;
+        int exponent = 0;
+        int e = s.IndexOf('E');
+        if (e >= 0)
+        {
+            bool negativeExponent = e + 1 < s.Length && s[e + 1] == '-';
+            for (int i = e + 1; i < s.Length; i++)
+            {
+                if (char.IsDigit(s[i]))
+                {
+                    exponent = (exponent * 10) + (s[i] - '0');
+                }
+            }
 
-        // Parse via standard scientific formatting
-        // Use G17 to get enough precision
-        string g = d.ToString("E15", CultureInfo.InvariantCulture);
-        // "E15" gives e.g. "1.000000000000000E+022" — parse mantissa and exponent
-        int eIdx = g.IndexOf('E');
-        if (eIdx < 0) { return r; } // fallback
+            exponent = negativeExponent ? -exponent : exponent;
+            s = s.Substring(0, e);
+        }
 
-        string mantissaStr = g.Substring(0, eIdx);
-        string expStr = g.Substring(eIdx + 1);
+        int dot = s.IndexOf('.');
+        string digits = dot < 0 ? s : s.Remove(dot, 1);
+        int pointPosition = dot < 0 ? s.Length : dot;
+        int lead = 0;
+        while (lead < digits.Length && digits[lead] == '0')
+        {
+            lead++;
+        }
 
-        int exp = int.Parse(expStr, CultureInfo.InvariantCulture);
-        double mantissaVal = double.Parse(mantissaStr, CultureInfo.InvariantCulture);
+        digits = digits.Substring(lead).TrimEnd('0');
+        if (digits.Length == 0)
+        {
+            return negative ? "-0" : "0";
+        }
 
-        // Strip trailing zeros from mantissa
-        string mantissaFormatted = StripTrailingZerosDecimal(mantissaStr);
+        int exp10 = pointPosition - lead + exponent - 1;
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        if (negative)
+        {
+            sb.Append('-');
+        }
 
-        return mantissaFormatted + "E" + exp.ToString(CultureInfo.InvariantCulture);
-    }
+        sb.Append(digits[0]).Append('.');
+        if (digits.Length > 1)
+        {
+            sb.Append(digits, 1, digits.Length - 1);
+        }
+        else
+        {
+            sb.Append('0');
+        }
 
-    private static string FormatScientificFloat(float f)
-    {
-        string g = f.ToString("E8", CultureInfo.InvariantCulture);
-        int eIdx = g.IndexOf('E');
-        if (eIdx < 0) { return f.ToString("R", CultureInfo.InvariantCulture); }
-
-        string mantissaStr = g.Substring(0, eIdx);
-        string expStr = g.Substring(eIdx + 1);
-
-        int exp = int.Parse(expStr, CultureInfo.InvariantCulture);
-        string mantissaFormatted = StripTrailingZerosDecimal(mantissaStr);
-
-        return mantissaFormatted + "E" + exp.ToString(CultureInfo.InvariantCulture);
+        return sb.Append('E').Append(exp10.ToString(CultureInfo.InvariantCulture)).ToString();
     }
 
     private static string FormatHexBinary(byte[] bytes)

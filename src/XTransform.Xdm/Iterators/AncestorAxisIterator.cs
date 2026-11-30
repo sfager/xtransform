@@ -38,7 +38,7 @@ internal sealed class AncestorAxisIterator : IXdmIterator
         }
         else if (_origin.IsNamespace)
         {
-            _current = _tree.GetNamespaceParent(_origin.Index);
+            _current = _origin.OwnerElementIndex;
         }
         else
         {
