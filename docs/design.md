@@ -74,6 +74,7 @@ The runtime is highlighted because it is the only stage that touches input docum
 | `XTransform` | Public API (`XsltCompiler`, `XsltExecutable`, `XsltTransformer`) |
 | `XTransform.Compat` | Drop-in `XslCompiledTransform` replacement |
 | `XTransform.Cli` | `dotnet tool` command-line runner |
+| `XTransform.Service` | Service library for XQuery, XPath, and XSLT Tools |
 | `XTransform.Tests` / `XTransform.Conformance` | Unit tests; W3C suite harness |
 | `XTransform.Benchmarks` | BenchmarkDotNet scenarios |
 
