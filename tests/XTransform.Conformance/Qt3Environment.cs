@@ -18,6 +18,9 @@ internal sealed class Qt3Environment
     /// <summary>Path to the source document with role=".", or null.</summary>
     public string? ContextSourceFile { get; init; }
 
+    /// <summary>The static base URI of the environment (<c>static-base-uri</c>), or null.</summary>
+    public string? StaticBaseUri { get; init; }
+
     /// <summary>Source files by their role (not including the "." context role).</summary>
     public Dictionary<string, string> SourceByRole { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -32,6 +35,7 @@ internal sealed class Qt3Environment
     {
         string envName = (string?)envElement.Attribute("name") ?? string.Empty;
         string? contextSourceFile = null;
+        string? staticBaseUri = null;
         Dictionary<string, string> sourceByRole = new Dictionary<string, string>(StringComparer.Ordinal);
         Dictionary<string, string> namespaces = new Dictionary<string, string>(StringComparer.Ordinal);
         Dictionary<string, string> paramss = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -63,6 +67,10 @@ internal sealed class Qt3Environment
                     sourceByRole[role] = resolved;
                 }
             }
+            else if (local == "static-base-uri")
+            {
+                staticBaseUri = (string?)child.Attribute("uri");
+            }
             else if (local == "namespace")
             {
                 string? prefix = (string?)child.Attribute("prefix");
@@ -88,6 +96,7 @@ internal sealed class Qt3Environment
         {
             Name = envName,
             ContextSourceFile = contextSourceFile,
+            StaticBaseUri = staticBaseUri,
         };
 
         foreach (KeyValuePair<string, string> kv in sourceByRole)
@@ -133,6 +142,7 @@ internal sealed class Qt3Environment
         {
             Name = caseLevel.Name.Length > 0 ? caseLevel.Name : setLevel.Name,
             ContextSourceFile = caseLevel.ContextSourceFile ?? setLevel.ContextSourceFile,
+            StaticBaseUri = caseLevel.StaticBaseUri ?? setLevel.StaticBaseUri,
         };
 
         foreach (KeyValuePair<string, string> kv in setLevel.SourceByRole)

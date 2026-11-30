@@ -1,5 +1,6 @@
 // F&O §7.3.4 — the collation argument of the functions that take one.
 
+using System;
 using XTransform.Xdm;
 
 namespace XTransform.XPath.Functions;
@@ -7,8 +8,11 @@ namespace XTransform.XPath.Functions;
 /// <summary>Resolves the collation URI given to a function.</summary>
 internal static class CollationArgument
 {
-    /// <summary>The collation named by <paramref name="argument"/>; FOCH0002 when the processor does not know it.</summary>
-    public static XdmCollation Resolve(XdmSequence argument)
+    /// <summary>
+    /// The collation named by <paramref name="argument"/>; FOCH0002 when the processor does not know it.
+    /// A relative URI is resolved against the static base URI first (F&amp;O §7.3.4).
+    /// </summary>
+    public static XdmCollation Resolve(DynamicContext ctx, XdmSequence argument)
     {
         XdmItem? item = argument.FirstOrNull();
         if (item is null)
@@ -25,14 +29,24 @@ internal static class CollationArgument
             return XdmCollation.Codepoint;
         }
 
-        if (!XdmCollation.TryGet(uri, out XdmCollation collation))
+        if (XdmCollation.TryGet(uri, out XdmCollation collation))
         {
-            throw new XPathDynamicException(
-                XPathErrors.FOCH0002,
-                $"The collation '{uri}' is not supported",
-                default);
+            return collation;
         }
 
-        return collation;
+        string? baseUri = ctx.Run.StaticBaseUri;
+        if (baseUri is not null
+            && Uri.TryCreate(uri.Trim(), UriKind.Relative, out _)
+            && Uri.TryCreate(baseUri, UriKind.Absolute, out Uri? absoluteBase)
+            && Uri.TryCreate(absoluteBase, uri.Trim(), out Uri? resolved)
+            && XdmCollation.TryGet(resolved.AbsoluteUri, out collation))
+        {
+            return collation;
+        }
+
+        throw new XPathDynamicException(
+            XPathErrors.FOCH0002,
+            $"The collation '{uri}' is not supported",
+            default);
     }
 }

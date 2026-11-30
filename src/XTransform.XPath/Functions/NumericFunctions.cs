@@ -562,7 +562,7 @@ internal static class NumericFunctions
     /// <summary>Implements fn:min($arg as xs:anyAtomicType*, $collation as xs:string) as xs:anyAtomicType?.</summary>
     internal static IXdmIterator FnMin2(DynamicContext ctx, XdmSequence[] args)
     {
-        return MinMaxImpl(args[0], isMin: true, CollationArgument.Resolve(args[1]));
+        return MinMaxImpl(args[0], isMin: true, CollationArgument.Resolve(ctx, args[1]));
     }
 
     /// <summary>Implements fn:max($arg as xs:anyAtomicType*) as xs:anyAtomicType?.</summary>
@@ -574,7 +574,7 @@ internal static class NumericFunctions
     /// <summary>Implements fn:max($arg as xs:anyAtomicType*, $collation as xs:string) as xs:anyAtomicType?.</summary>
     internal static IXdmIterator FnMax2(DynamicContext ctx, XdmSequence[] args)
     {
-        return MinMaxImpl(args[0], isMin: false, CollationArgument.Resolve(args[1]));
+        return MinMaxImpl(args[0], isMin: false, CollationArgument.Resolve(ctx, args[1]));
     }
 
     // fn:sum and fn:avg accept numeric values, or durations that are all xs:dayTimeDuration or all

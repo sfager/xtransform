@@ -160,6 +160,30 @@ internal sealed class SequenceFunctionTests
     }
 
     [Test]
+    public void FnDistinctValues_DecimalsDifferingInTheLastDigit_AreDistinct()
+    {
+        // Arrange / Act — the two decimals are not equal, though they convert to the same double.
+        List<XdmItem> items = DrainExpr("fn:distinct-values((xs:decimal('1.2'), xs:decimal('1.2000000000000001')))");
+
+        // Assert
+        Assert.That(items, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public void Collation_RelativeUri_IsResolvedAgainstTheStaticBaseUri()
+    {
+        // Arrange — F&O §7.3.4: "collation/codepoint" against this base names the codepoint collation.
+        RunState run = new RunState { StaticBaseUri = "http://www.w3.org/2005/xpath-functions/" };
+        CompiledExpression ce = Compile("fn:substring-after('banana', 'a', 'collation/codepoint')");
+
+        // Act
+        IXdmIterator iter = ce.Root.Iterate(DynamicContext.Root(run));
+
+        // Assert
+        Assert.That(iter.Next()!.GetStringValue(), Is.EqualTo("nana"));
+    }
+
+    [Test]
     public void FnDistinctValues_IntAndDecimalEqual_RemovesDuplicate()
     {
         // Arrange / Act — 1 and 1.0 are equal numerically; "1" is incomparable string.

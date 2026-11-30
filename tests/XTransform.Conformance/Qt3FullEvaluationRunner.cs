@@ -102,7 +102,7 @@ internal static class Qt3FullEvaluationRunner
         // runaway stylesheet without needing a background-thread watchdog. We keep the
         // 5-second cap as a hard ceiling for test runtime.
         using CancellationTokenSource timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        RunState run = new RunState(timeoutCts.Token);
+        RunState run = new RunState(timeoutCts.Token) { StaticBaseUri = env.StaticBaseUri };
         DynamicContext ctx = DynamicContext.Root(run).WithFrame(compiled.SlotCount);
 
         // Bind param variables to their compile-time slots

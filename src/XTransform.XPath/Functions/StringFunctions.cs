@@ -615,7 +615,7 @@ internal static class StringFunctions
     /// <summary>Implements fn:contains($arg1, $arg2, $collation) as xs:boolean.</summary>
     internal static IXdmIterator FnContains3(DynamicContext ctx, XdmSequence[] args)
     {
-        XdmCollation c = CollationArgument.Resolve(args[2]);
+        XdmCollation c = CollationArgument.Resolve(ctx, args[2]);
         string s = OneStringOrEmpty(args[0]);
         string sub = OneStringOrEmpty(args[1]);
         return new SingleItemIterator(XdmAtomicValue.Boolean(sub.Length == 0 || c.TryFind(s, sub, out _, out _)));
@@ -634,7 +634,7 @@ internal static class StringFunctions
     /// <summary>Implements fn:starts-with($arg1, $arg2, $collation) as xs:boolean.</summary>
     internal static IXdmIterator FnStartsWith3(DynamicContext ctx, XdmSequence[] args)
     {
-        XdmCollation c = CollationArgument.Resolve(args[2]);
+        XdmCollation c = CollationArgument.Resolve(ctx, args[2]);
         string s = OneStringOrEmpty(args[0]);
         string sub = OneStringOrEmpty(args[1]);
         return new SingleItemIterator(XdmAtomicValue.Boolean(sub.Length == 0 || c.StartsWith(s, sub)));
@@ -653,7 +653,7 @@ internal static class StringFunctions
     /// <summary>Implements fn:ends-with($arg1, $arg2, $collation) as xs:boolean.</summary>
     internal static IXdmIterator FnEndsWith3(DynamicContext ctx, XdmSequence[] args)
     {
-        XdmCollation c = CollationArgument.Resolve(args[2]);
+        XdmCollation c = CollationArgument.Resolve(ctx, args[2]);
         string s = OneStringOrEmpty(args[0]);
         string sub = OneStringOrEmpty(args[1]);
         return new SingleItemIterator(XdmAtomicValue.Boolean(sub.Length == 0 || c.EndsWith(s, sub)));
@@ -675,7 +675,7 @@ internal static class StringFunctions
     /// <summary>Implements fn:substring-before($arg1, $arg2, $collation) as xs:string.</summary>
     internal static IXdmIterator FnSubstringBefore3(DynamicContext ctx, XdmSequence[] args)
     {
-        XdmCollation c = CollationArgument.Resolve(args[2]);
+        XdmCollation c = CollationArgument.Resolve(ctx, args[2]);
         string s = OneStringOrEmpty(args[0]);
         string sub = OneStringOrEmpty(args[1]);
         string result = sub.Length == 0 || !c.TryFind(s, sub, out int start, out _) ? string.Empty : s.Substring(0, start);
@@ -694,7 +694,7 @@ internal static class StringFunctions
     /// <summary>Implements fn:substring-after($arg1, $arg2, $collation) as xs:string.</summary>
     internal static IXdmIterator FnSubstringAfter3(DynamicContext ctx, XdmSequence[] args)
     {
-        XdmCollation c = CollationArgument.Resolve(args[2]);
+        XdmCollation c = CollationArgument.Resolve(ctx, args[2]);
         string s = OneStringOrEmpty(args[0]);
         string sub = OneStringOrEmpty(args[1]);
         string result = sub.Length == 0 ? s : c.TryFind(s, sub, out int start, out int length) ? s.Substring(start + length) : string.Empty;
@@ -796,7 +796,7 @@ internal static class StringFunctions
     /// <summary>Implements fn:compare($comparand1, $comparand2, $collation) as xs:integer?.</summary>
     internal static IXdmIterator FnCompare3(DynamicContext ctx, XdmSequence[] args)
     {
-        XdmCollation c = CollationArgument.Resolve(args[2]);
+        XdmCollation c = CollationArgument.Resolve(ctx, args[2]);
         string? s1 = OptionalString(args[0]);
         string? s2 = OptionalString(args[1]);
         if (s1 is null || s2 is null)

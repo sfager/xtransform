@@ -46,9 +46,17 @@ internal static class AtomicKey
             case XdmTypeCode.Decimal:
             {
                 decimal d = value.AsDecimal().Value;
-                return decimal.Truncate(d) == d
-                    ? "N" + new BigInteger(d).ToString(CultureInfo.InvariantCulture)
-                    : "D" + ((double)d).ToString("R", CultureInfo.InvariantCulture);
+                if (decimal.Truncate(d) == d)
+                {
+                    return "N" + new BigInteger(d).ToString(CultureInfo.InvariantCulture);
+                }
+
+                // A decimal that a double stands for exactly shares the double's key; any other keeps its own exact digits, so
+                // 1.2 and 1.2000000000000001 stay distinct (F&O §15.1.3).
+                double asDouble = (double)d;
+                return (decimal)asDouble == d
+                    ? "D" + asDouble.ToString("R", CultureInfo.InvariantCulture)
+                    : "M" + (d / 1.0000000000000000000000000000m).ToString(CultureInfo.InvariantCulture);
             }
 
             default:
