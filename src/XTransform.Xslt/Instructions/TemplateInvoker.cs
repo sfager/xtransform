@@ -29,6 +29,7 @@ internal static class TemplateInvoker
 
         run.EnterTemplate(source, callSite);
         int varMarker = run.VariableScopeMarker;
+        int previousFloor = run.VariableFloor;
         try
         {
             BindParameters(context, run, compiled, withParams, tunnel, callSite);
@@ -52,6 +53,7 @@ internal static class TemplateInvoker
         finally
         {
             run.RestoreVariablesTo(varMarker);
+            run.RestoreLocalVariables(previousFloor);
             run.TunnelParameters = savedTunnel;
             run.LeaveTemplate();
         }
@@ -75,6 +77,9 @@ internal static class TemplateInvoker
                 evaluated[withParams[i]] = withParams[i].Evaluate(context, run);
             }
         }
+
+        // XSLT 2.0 §9.2: the body of a template sees the global variables and its own parameters, not the local variables of the caller.
+        run.HideLocalVariables();
 
         foreach (ParamSlot slot in compiled.Parameters)
         {

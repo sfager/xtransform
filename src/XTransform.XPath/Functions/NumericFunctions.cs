@@ -804,6 +804,12 @@ internal static class NumericFunctions
                 string s = av.GetStringValue().Trim();
                 if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed))
                 {
+                    // .NET Framework parses "-0" as positive zero; the value is negative zero.
+                    if (parsed == 0 && s.Length > 0 && s[0] == '-')
+                    {
+                        parsed = -0.0;
+                    }
+
                     return XdmAtomicValue.Double(parsed);
                 }
 

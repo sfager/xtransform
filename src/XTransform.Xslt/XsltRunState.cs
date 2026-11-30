@@ -152,6 +152,9 @@ internal sealed class XsltRunState
 
     private int _variableFloor;
 
+    /// <summary>The depth below which local variables are hidden (see <see cref="HideLocalVariables"/>).</summary>
+    public int VariableFloor => _variableFloor;
+
     /// <summary>Hides the local variables bound so far (a global-only scope, as in an attribute set); returns the value to give back to <see cref="RestoreLocalVariables"/>.</summary>
     public int HideLocalVariables()
     {

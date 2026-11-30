@@ -553,6 +553,17 @@ internal sealed class NumericFunctionTests
     }
 
     [Test]
+    public void FnNumber_MinusZeroString_ReturnsNegativeZero()
+    {
+        // F&O §6.4.6 / XML Schema: "-0" is negative zero (.NET Framework's double.Parse gives positive zero)
+        // Arrange / Act
+        double result = DoubleResult("fn:number('-0')");
+
+        // Assert
+        Assert.That(1.0 / result < 0, Is.True);
+    }
+
+    [Test]
     public void FnNumber_InvalidString_ReturnsNaN()
     {
         // F&O §6.4.6: number("foo") → NaN
