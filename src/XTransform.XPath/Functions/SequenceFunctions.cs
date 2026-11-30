@@ -55,7 +55,7 @@ internal static class SequenceFunctions
     // F&O §15.1.3 — collation parameter accepted but ignored (default collation used).
     internal static IXdmIterator FnDistinctValues2(DynamicContext ctx, XdmSequence[] args)
     {
-        return DistinctValuesImpl(args[0], CollationArgument.Resolve(args[1]));
+        return DistinctValuesImpl(args[0], CollationArgument.Resolve(ctx, args[1]));
     }
 
     /// <summary>
@@ -77,14 +77,42 @@ internal static class SequenceFunctions
         // against the values of the other types seen so far.
         HashSet<string> seenKeys = new HashSet<string>(StringComparer.Ordinal);
         List<XdmAtomicValue> others = new List<XdmAtomicValue>();
+        List<XdmAtomicValue> floats = new List<XdmAtomicValue>();
         int seqCount = seq.Count;
         for (int i = 0; i < seqCount; i++)
         {
             XdmAtomicValue av = UntypedAsString((XdmAtomicValue)seq[i]);
+
+            // F&O §15.1.3 / op:numeric-equal: a decimal or integer is promoted to xs:float when compared with one, which a hash key cannot
+            // express, so a float is compared one by one with what came before it, and later numbers with the floats seen.
+            if (av.TypeCode == XdmTypeCode.Float)
+            {
+                bool seenFloat = false;
+                for (int j = 0; j < result.Count && !seenFloat; j++)
+                {
+                    seenFloat = BothNaN(av, result[j]) || Operators.ComparisonOperators.ValueEqual(av, result[j], coll) == true;
+                }
+
+                if (!seenFloat)
+                {
+                    result.Add(av);
+                    floats.Add(av);
+                    seenKeys.Add(Operators.AtomicKey.Of(av, coll)!);
+                }
+
+                continue;
+            }
+
             string? key = Operators.AtomicKey.Of(av, coll);
             if (key is not null)
             {
-                if (seenKeys.Add(key))
+                bool matchesFloat = false;
+                for (int j = 0; j < floats.Count && !matchesFloat; j++)
+                {
+                    matchesFloat = Operators.ComparisonOperators.ValueEqual(av, floats[j], coll) == true;
+                }
+
+                if (seenKeys.Add(key) && !matchesFloat)
                 {
                     result.Add(av);
                 }
@@ -153,7 +181,7 @@ internal static class SequenceFunctions
     // F&O §15.1.4 — collation accepted, default used.
     internal static IXdmIterator FnIndexOf3(DynamicContext ctx, XdmSequence[] args)
     {
-        return IndexOfImpl(args[0], args[1], CollationArgument.Resolve(args[2]));
+        return IndexOfImpl(args[0], args[1], CollationArgument.Resolve(ctx, args[2]));
     }
 
     /// <summary>Core index-of implementation.</summary>
@@ -543,7 +571,7 @@ internal static class SequenceFunctions
     // F&O §15.3.1
     internal static IXdmIterator FnDeepEqual3(DynamicContext ctx, XdmSequence[] args)
     {
-        bool result = DeepEqualSeq(args[0], args[1], CollationArgument.Resolve(args[2]));
+        bool result = DeepEqualSeq(args[0], args[1], CollationArgument.Resolve(ctx, args[2]));
         return new SingleItemIterator(XdmAtomicValue.Boolean(result));
     }
 
