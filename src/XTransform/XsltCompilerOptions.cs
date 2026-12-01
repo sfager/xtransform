@@ -22,6 +22,13 @@ public sealed class XsltCompilerOptions
     /// <summary>When true, any compile warning is reported as a static error.</summary>
     public bool TreatWarningsAsErrors { get; init; }
 
+    /// <summary>
+    /// When false, <c>document()</c> raises FOER0000 instead of loading a resource (the behaviour of
+    /// <c>XsltSettings.EnableDocumentFunction = false</c> in the .NET framework). <c>doc()</c> and
+    /// <c>xsl:include</c> / <c>xsl:import</c> are not affected. Default: true.
+    /// </summary>
+    public bool AllowDocumentFunction { get; init; } = true;
+
     /// <summary>Base URI for stylesheets supplied as a reader without their own base URI.</summary>
     public Uri? BaseUri { get; init; }
 }

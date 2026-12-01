@@ -630,7 +630,7 @@ public sealed class XsltCompilerOptions
     public IResourceResolver? ResourceResolver { get; init; }       // default: file system, no network
     public IReadOnlyDictionary<string, IExtensionFunction>? ExtensionFunctions { get; init; }
     public bool TreatWarningsAsErrors { get; init; }
-    public bool AllowDocumentFunction { get; init; } = true;        // false: document() raises XTDE1160 (P5-02; used by Compat for XsltSettings.EnableDocumentFunction)
+    public bool AllowDocumentFunction { get; init; } = true;        // false: document() raises FOER0000 (P5-02; used by Compat for XsltSettings.EnableDocumentFunction)
     public Uri? BaseUri { get; init; }
 }
 
@@ -712,8 +712,10 @@ public sealed class XsltMessage
 ## Compat API
 
 Project: `XTransform.Compat`, namespace `XTransform.Compat` (P5-02). A drop-in for `System.Xml.Xsl.XslCompiledTransform`:
-swapping the `using` line is the whole migration. `XsltArgumentList` and `XsltSettings` are **not** redefined; the
-framework's own types from `System.Xml.Xsl` are used (they exist on net462, netstandard2.0 and net8.0).
+the migration is a `using` change. `XsltArgumentList` and `XsltSettings` are **not** redefined; the
+framework's own types from `System.Xml.Xsl` are used (they exist on net462, netstandard2.0 and net8.0). A file that still needs
+`System.Xml.Xsl` for those two types then sees two `XslCompiledTransform` types, and must say which one it means with
+`using XslCompiledTransform = XTransform.Compat.XslCompiledTransform;`.
 
 ```csharp
 namespace XTransform.Compat;
@@ -766,13 +768,15 @@ Behaviour, where it is not obvious from the framework's documentation:
   (`GetExtensionObject(uri)`), every public instance method becomes an extension function of that name and arity. Arguments and results
   are converted as for parameters (and back: `string`, `bool`, `double`, other numeric types, `XPathNavigator`, `XPathNodeIterator`;
   `void` is the empty sequence). Overloads of the same arity are chosen by the argument types at the call. The stylesheet is compiled
-  again when the set of extension objects changes, so a stylesheet whose only static errors are unknown functions (XPST0017) loads
-  without error and reports them at the first `Transform`.
-- **`XsltSettings`.** `EnableDocumentFunction` false (the default) makes `document()` raise XTDE1160
+  again when the set of extension objects (or the document resolver) changes; the last 8 compilations are kept. A call to an extension
+  function that no object supplies raises XPST0017 when the call is run, not at `Load`.
+- **`XsltSettings`.** `EnableDocumentFunction` false (the default) makes `document()` raise FOER0000
   (`XsltCompilerOptions.AllowDocumentFunction`). `EnableScript` true throws `NotSupportedException`: `msxsl:script` is not supported.
   `msxsl:node-set()` (`urn:schemas-microsoft-com:xslt`) and `exsl:node-set()` (`http://exslt.org/common`) return their argument.
 - **`XmlResolver`.** A stylesheet resolver is used for `xsl:include`, `xsl:import` and, when enabled, `document()`; a
-  `documentResolver` passed to `Transform` replaces it for `document()`. With none, the file system is used and the network is not.
+  `documentResolver` passed to `Transform` replaces it for `document()`. As in the framework (which uses an `XmlNullResolver` there),
+  `document()` finds nothing when `Transform` is given no `documentResolver`. A null stylesheet resolver allows local files for
+  `xsl:include` and `xsl:import`, and no network access.
 - **`OutputSettings`.** Reflects the unnamed `xsl:output` (method, indent, omit-xml-declaration, encoding, standalone).
   Transforming to a `Stream` or `TextWriter` serializes with the stylesheet's `xsl:output`; to an `XmlWriter` the writer's own
   settings apply.

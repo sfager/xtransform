@@ -65,8 +65,26 @@ internal sealed class XsltFunctionLibrary : FunctionLibrary
             arity,
             returnType,
             System.Collections.Immutable.ImmutableArray.CreateRange(parameterTypes),
-            (context, args) => invoke(args).GetIterator());
+            (context, args) => ForeignNodeImporter.Import(invoke(args), GetRun(context).NamePool).GetIterator());
         _xslt[MakeKey(name.NamespaceUri, name.LocalName, arity)] = signature;
+    }
+
+    /// <summary>
+    /// Makes <c>document()</c> (one and two arguments) raise FOER0000 when it is called, for hosts that prohibit it. The functions
+    /// stay known, so a stylesheet that names them still compiles.
+    /// </summary>
+    public void DisableDocumentFunction()
+    {
+        SequenceType[] one = { SeqItemStar() };
+        SequenceType[] two = { SeqItemStar(), new SequenceType(ItemType.AnyNode, Occurrence.ExactlyOne) };
+        foreach (SequenceType[] parameters in new[] { one, two })
+        {
+            RegisterExtension(
+                new QName("fn", BuiltInFunctionLibrary.FnNamespace, "document"),
+                parameters,
+                SeqNodeStar(),
+                _ => throw new XsltDynamicException(XPathErrors.FOER0000, "The document() function is prohibited", SourceSpan.None));
+        }
     }
 
     /// <summary>Registers a user-defined function signature with a late-bound invoker.</summary>
