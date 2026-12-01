@@ -1,7 +1,7 @@
 # Phase 5 — Stabilisation and the drop-in layer: task list (DRAFT)
 
-> **Status: draft for Stephen to edit.** Nothing here is decided. The gate in the first section
-> is a proposal; decisions.md defines no gate after G4. Task IDs, order and scope can change.
+> **Status: draft for Stephen to edit.** The gate (G5), the floors and the stabilisation period
+> were decided in P5-01 and are in decisions.md D1. Task IDs, order and scope can still change.
 
 Goal: take the G4 engine (7,123 of 7,461 XSLT tests, 95.5%; QT3 13,915 of 15,326, 90.8%;
 `0.4.0-preview.1`) to a `1.0.0` that people can adopt: the drop-in `XslCompiledTransform`
@@ -55,7 +55,15 @@ Same rules as Phase 4:
 
 ## P5-01 Decide gate G5, the floors and the stabilisation period
 
-- [ ] Done
+- [x] Done
+
+**Result (branch `p5-01-gate-g5`; decided by Stephen).** G5 is recorded in decisions.md D1 as
+proposed: 95% XSLT, 92% QT3 (or a written reason for each miss), Compat plus parity, reviewed public
+API, guides, `1.0.0-rc.1` and a stabilisation period of **4 weeks** (ends after 2 weeks with no bug
+that changes output). Enforced floors: XSLT combined **0.95** (measured 95.5%, 7,123 of 7,461) and
+QT3 **0.90** (measured 90.8%, 13,915 of 15,326). The QT3 floor is below G5's 92% on purpose; raise
+it in the task that lifts QT3 (P5-04, P5-05). Both baseline scripts pass against the P4-29
+summaries; `.github/workflows/ci.yml` labels now say "pass-rate floor" instead of "gate G3".
 
 **Scope.** Stephen decides; this task records it in decisions.md D1 and D4 and implements it in
 the baseline files and CI.

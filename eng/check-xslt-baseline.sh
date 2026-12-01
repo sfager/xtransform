@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enforce the XSLT (gate G3) conformance baseline.
+# Enforce the XSLT (gates G3 to G5) conformance baseline.
 #
 # Reads tests/XTransform.Conformance/xslt-baseline.json and the per-shard summaries
 # artifacts/conformance/xslt-summary-<shard>.json written by the XSLT conformance run
@@ -8,7 +8,7 @@
 #   - the passed count is more than 5 below the baseline, or
 #   - the in-scope count drifted by more than 1% from the baseline.
 # When both shards are present it also fails if the combined pass-rate
-# (passed / in-scope) is below baseline.minimumPassRate (0.40 for gate G3).
+# (passed / in-scope) is below baseline.minimumPassRate (0.95, set in P5-01).
 #
 # Usage: eng/check-xslt-baseline.sh
 set -euo pipefail
@@ -78,7 +78,7 @@ if [ "$shards_seen" -eq 2 ]; then
     fail=1
   fi
 
-  # Gate G4 (90% of everything in scope, unicode-90 included; decisions.md D1) is reported, not enforced: it is the aim, G3 is the floor.
+  # Gate G4 (90% of everything in scope, unicode-90 included; decisions.md D1) is met and only reported; the enforced floor is minimumPassRate.
   g4_rate=$(read_field "$baseline" g4MinimumPassRate)
   if [ -n "$g4_rate" ]; then
     needed=$(awk "BEGIN{n=$g4_rate * $total_scope; printf \"%d\", (n == int(n)) ? n : int(n) + 1}")
