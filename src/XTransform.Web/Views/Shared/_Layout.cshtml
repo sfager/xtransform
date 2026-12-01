@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - XTransform</title>
+    <style>
+        :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f4f5f7; color: #20242c; }
+        .shell { width: min(1200px, calc(100% - 2rem)); margin: 0 auto; padding: 2rem 0; }
+        h1, h2 { margin-top: 0; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .panel { background: white; border: 1px solid #dfe3e8; border-radius: 10px; padding: 1rem; }
+        .field { display: flex; flex-direction: column; gap: .45rem; }
+        .field label { font-weight: 700; }
+        textarea { width: 100%; min-height: 420px; resize: vertical; border: 1px solid #bbc2cc; border-radius: 6px; padding: .75rem; font: 13px/1.45 Consolas, monospace; }
+        input[type="file"] { max-width: 100%; }
+        .actions { display: flex; justify-content: flex-end; margin: 1rem 0; }
+        button { border: 0; border-radius: 6px; background: #2857a4; color: white; cursor: pointer; font-weight: 700; padding: .75rem 1.1rem; }
+        button:disabled { opacity: .65; cursor: wait; }
+        .result { margin-top: 1rem; }
+        .tabs { display: flex; gap: .5rem; margin-bottom: .5rem; }
+        .tab { background: #e7eaf0; color: #20242c; }
+        .tab.active { background: #20242c; color: white; }
+        .result-output { min-height: 280px; border: 1px solid #dfe3e8; border-radius: 6px; background: #fff; }
+        pre { min-height: 280px; margin: 0; overflow: auto; padding: 1rem; white-space: pre-wrap; }
+        iframe { width: 100%; min-height: 420px; border: 0; background: white; }
+        .error { color: #a11e1e; font-weight: 700; }
+        [hidden] { display: none !important; }
+        @@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <main class="shell">
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

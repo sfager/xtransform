@@ -14,8 +14,20 @@ public sealed class MSXsltService : IXsltService
     /// <inheritdoc />
     public string Transform(string xml, string xslt)
     {
+#if NET8_0_OR_GREATER
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(xslt);
+#else
+        if (xml == null)
+        {
+            throw new ArgumentNullException(nameof(xml));
+        }
+
+        if (xslt == null)
+        {
+            throw new ArgumentNullException(nameof(xslt));
+        }
+#endif
 
         XmlReaderSettings readerSettings = CreateReaderSettings();
         XslCompiledTransform transform = new XslCompiledTransform();
