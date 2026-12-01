@@ -11,9 +11,6 @@ normalize-unicode/normalize-unicode-013	serialization	characters outside ISO-885
 normalize-unicode/normalize-unicode-015	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 normalize-unicode/normalize-unicode-017	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 normalize-unicode/normalize-unicode-018	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
-math/math-3311	implementation-limit	xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 41 digits
-math/math-3313	implementation-limit	xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 35 digits
-math/math-3315	implementation-limit	decimal literals with more than 28 digits are rejected
 number/number-0802	implementation-limit	xsl:number words are English only; the test asks for another language
 number/number-0812	implementation-limit	xsl:number words are English only; the test asks for another language
 number/number-0813	implementation-limit	xsl:number words are English only; the test asks for another language
@@ -71,7 +68,6 @@ embedded-stylesheet/embedded-stylesheet-015	spurious-static-error	use-when="fals
 use-when/use-when-0116	spurious-static-error	use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
 use-when/use-when-0222	spurious-static-error	use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
 use-when/use-when-0227	wrong-error-code	use-when="false()" on the root has no effect, so the invalid version attribute is XTSE0110; the engine raises XTSE0010 for the removed root
-format-number/format-number-047	implementation-limit	a decimal literal of more than 28 digits is rejected (xs:decimal is limited to System.Decimal, P5-07)
 namespace/namespace-2603	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
 namespace/namespace-2604	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
 namespace/namespace-2605	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)

@@ -237,7 +237,7 @@ internal abstract class ExpressionNode
                 return !float.IsNaN(f) && f != 0.0f;
 
             case XdmTypeCode.Decimal:
-                return v.AsDecimal().Value != 0m;
+                return !v.AsDecimal().IsZero;
 
             default:
                 // Integer family — AsBigInteger is always safe.

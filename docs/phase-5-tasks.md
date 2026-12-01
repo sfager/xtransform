@@ -178,7 +178,7 @@ out of scope for v1 and say so in decisions.md.
 
 ## P5-07 Implementation limits
 
-- [ ] Done
+- [x] Done
 
 **Scope.** `xs:decimal` is limited to the 28 digits of `System.Decimal` (3 `math` entries;
 design choice: a `BigInteger`-backed decimal, or keep the limit and document it, which also
@@ -187,6 +187,8 @@ affects `xs:integer` division and `format-number`); `xsl:number` words in Englis
 out of scope.
 
 **Acceptance.** Each is fixed or has an explicit entry in `implementation-defined.md`.
+
+**Result (branch `p5-07-limits`; decided by Stephen: a BigInteger-backed decimal).** `xs:decimal` has as many digits as the value needs. `XsdDecimal` keeps a value that `System.Decimal` holds exactly as a `decimal` (the common case) and any other value as an integer and a scale; the public members are unchanged, except that `XsdDecimal.Value` throws `OverflowException` for a value of more than 28 digits. Exact for any size: literals, casts (string, integer, float and double), `+ - *`, `idiv`, `mod`, unary minus, `abs`, `floor`, `ceiling`, `round`, `round-half-to-even`, comparison, grouping keys and `distinct-values`. `div` keeps every digit of a quotient that ends and 28 significant digits (rounded half up, as before) for one that does not. Fixed: `format-number-047`, `math-3311`, `-3313`, `-3315` (**core 5,835 → 5,839 of 6,001**, whole run 7,168 of 7,461; `unicode-90` 1,329, QT3 13,915 with 0 failed, parity 101/101, real-world 5/5, unit tests net8.0 5,892 and net462 5,891, 32 of them new). Duration and date-time seconds still use `decimal`. `xsl:number` in languages other than English, and number format tokens beyond `1 a A i I` and the digit families, stay: `implementation-defined.md` already records both (the 8 `number` entries are German and Greek numbering that the suite takes from Saxon's optional numberers). The one XSLT 3.0 stylesheet (`variable-4802`) stays out of scope.
 
 ## P5-08 Performance review
 

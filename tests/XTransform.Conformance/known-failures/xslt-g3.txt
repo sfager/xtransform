@@ -46,7 +46,6 @@ error/error-FODC0002a  # [dynamic-error-not-raised] [Compare] document() of a re
 extension-functions/extension-functions-0201  # [wrong-error-code] [Run] any-of: expected error XTDE1420, got XPST0017: Unknown function 'math:constant' with arity 2 | expected error XTDE1425, got XPST0017: ...
 for-each-group/for-each-group-084  # [out-of-scope] [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 41
 for-each-group/for-each-group-091  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace
-format-number/format-number-047  # [implementation-limit] [Compare] a decimal literal of more than 28 digits is rejected (xs:decimal is limited to System.Decimal, P5-07)
 format-number/format-number-070  # [spurious-dynamic-error] [Run] expected a result but got XTDE0040: The initial template 'main' is not declared in the stylesheet
 function/function-0302  # [out-of-scope] [Compare] XPath 3.0 string concatenation operator || in the stylesheet
 function/function-1902  # [out-of-scope] [Compile] expected a result but got XTSE0090: xsl:message: attribute 'expand-text' is not allowed
@@ -58,9 +57,6 @@ include/include-0102  # [spurious-static-error] [Compile] expected a result but 
 include/include-0103  # [spurious-static-error] [Compile] expected a result but got XTSE0165: Cannot retrieve stylesheet module at file:///C:/Code/dotnet/xtransform-p417/.testsuites/xslt30...
 match/match-248  # [out-of-scope] [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 44
 match/match-254  # [out-of-scope] [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 44
-math/math-3311  # [implementation-limit] [Run] xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 41 digits
-math/math-3313  # [implementation-limit] [Run] xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 35 digits
-math/math-3315  # [implementation-limit] [Compile] decimal literals with more than 28 digits are rejected
 mode/mode-1105  # [harness-limit] [Compare] the test starts with an initial mode and an initial context node (the doc element); the harness applies the initial mode to the document node
 namespace/namespace-0912  # [spurious-dynamic-error] [Run] expected a result but got XTTE0570: The value of variable $var does not match its required type
 namespace/namespace-2101  # [output-mismatch] [Compare] an attribute whose namespace prefix is chosen at run time keeps the name d7p1 and the assertion expects the namespace node soapenc on the element; namespace fixup does not copy the in-scope namespace

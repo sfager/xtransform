@@ -476,8 +476,8 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
             {
                 return new XsdDecimal((decimal)lv);
             }
-            // BigInteger → decimal (may throw OverflowException if out of range)
-            return new XsdDecimal((decimal)(BigInteger)_payload);
+            // BigInteger → decimal, exactly
+            return XsdDecimal.FromBigInteger((BigInteger)_payload);
         }
         ThrowInvalidCast("decimal or integer family");
         return default; // unreachable
@@ -1555,8 +1555,8 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
     {
         if (payload is XsdDecimal xd) { return xd; }
         if (payload is long lv) { return new XsdDecimal((decimal)lv); }
-        // BigInteger — may overflow for truly huge integers, but that is acceptable
-        return new XsdDecimal((decimal)(BigInteger)payload);
+        // BigInteger, exactly
+        return XsdDecimal.FromBigInteger((BigInteger)payload);
     }
 
     private static int HashCombine(int h1, int h2)

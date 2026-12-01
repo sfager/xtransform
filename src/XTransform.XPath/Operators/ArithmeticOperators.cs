@@ -55,7 +55,7 @@ internal static class ArithmeticOperators
         return common switch
         {
             XdmTypeCode.Integer => XdmAtomicValue.Integer(l.AsBigInteger() + r.AsBigInteger()),
-            XdmTypeCode.Decimal => XdmAtomicValue.Decimal(AddDecimal(l.AsDecimal().Value, r.AsDecimal().Value, location)),
+            XdmTypeCode.Decimal => XdmAtomicValue.Decimal(XsdDecimal.Add(l.AsDecimal(), r.AsDecimal())),
             XdmTypeCode.Float   => XdmAtomicValue.Float(l.AsFloat() + r.AsFloat()),
             XdmTypeCode.Double  => XdmAtomicValue.Double(l.AsDouble() + r.AsDouble()),
             _ => throw new InvalidOperationException($"Unexpected common numeric type: {common}"),
@@ -105,7 +105,7 @@ internal static class ArithmeticOperators
         return common switch
         {
             XdmTypeCode.Integer => XdmAtomicValue.Integer(l.AsBigInteger() - r.AsBigInteger()),
-            XdmTypeCode.Decimal => XdmAtomicValue.Decimal(SubtractDecimal(l.AsDecimal().Value, r.AsDecimal().Value, location)),
+            XdmTypeCode.Decimal => XdmAtomicValue.Decimal(XsdDecimal.Subtract(l.AsDecimal(), r.AsDecimal())),
             XdmTypeCode.Float   => XdmAtomicValue.Float(l.AsFloat() - r.AsFloat()),
             XdmTypeCode.Double  => XdmAtomicValue.Double(l.AsDouble() - r.AsDouble()),
             _ => throw new InvalidOperationException($"Unexpected common numeric type: {common}"),
@@ -147,7 +147,7 @@ internal static class ArithmeticOperators
         return common switch
         {
             XdmTypeCode.Integer => XdmAtomicValue.Integer(l.AsBigInteger() * r.AsBigInteger()),
-            XdmTypeCode.Decimal => XdmAtomicValue.Decimal(MultiplyDecimal(l.AsDecimal().Value, r.AsDecimal().Value, location)),
+            XdmTypeCode.Decimal => XdmAtomicValue.Decimal(XsdDecimal.Multiply(l.AsDecimal(), r.AsDecimal())),
             XdmTypeCode.Float   => XdmAtomicValue.Float(l.AsFloat() * r.AsFloat()),
             XdmTypeCode.Double  => XdmAtomicValue.Double(l.AsDouble() * r.AsDouble()),
             _ => throw new InvalidOperationException($"Unexpected common numeric type: {common}"),
@@ -204,12 +204,12 @@ internal static class ArithmeticOperators
         {
             case XdmTypeCode.Decimal:
             {
-                decimal rd = r.AsDecimal().Value;
-                if (rd == 0m)
+                XsdDecimal rd = r.AsDecimal();
+                if (rd.IsZero)
                 {
                     throw new XPathDynamicException(XPathErrors.FOAR0001, "Division by zero.", location);
                 }
-                return XdmAtomicValue.Decimal(DivideDecimal(l.AsDecimal().Value, rd, location));
+                return XdmAtomicValue.Decimal(XsdDecimal.Divide(l.AsDecimal(), rd));
             }
 
             case XdmTypeCode.Float:
@@ -282,13 +282,12 @@ internal static class ArithmeticOperators
         {
             XdmAtomicValue lp = NumericPromotion.PromoteNumeric(left, XdmTypeCode.Decimal, location);
             XdmAtomicValue rp = NumericPromotion.PromoteNumeric(right, XdmTypeCode.Decimal, location);
-            decimal rd = rp.AsDecimal().Value;
-            if (rd == 0m)
+            XsdDecimal rd = rp.AsDecimal();
+            if (rd.IsZero)
             {
                 throw new XPathDynamicException(XPathErrors.FOAR0001, "idiv by zero.", location);
             }
-            decimal q = decimal.Truncate(lp.AsDecimal().Value / rd);
-            return XdmAtomicValue.Integer(new BigInteger(q));
+            return XdmAtomicValue.Integer(XsdDecimal.IntegerDivide(lp.AsDecimal(), rd));
         }
 
         // Both integer family
@@ -333,12 +332,12 @@ internal static class ArithmeticOperators
 
             case XdmTypeCode.Decimal:
             {
-                decimal rd = r.AsDecimal().Value;
-                if (rd == 0m)
+                XsdDecimal rd = r.AsDecimal();
+                if (rd.IsZero)
                 {
                     throw new XPathDynamicException(XPathErrors.FOAR0001, "mod by zero.", location);
                 }
-                return XdmAtomicValue.Decimal(l.AsDecimal().Value % rd);
+                return XdmAtomicValue.Decimal(XsdDecimal.Remainder(l.AsDecimal(), rd));
             }
 
             case XdmTypeCode.Float:
@@ -379,7 +378,7 @@ internal static class ArithmeticOperators
                 return XdmAtomicValue.Integer(-value.AsBigInteger());
 
             case XdmTypeCode.Decimal:
-                return XdmAtomicValue.Decimal(-value.AsDecimal().Value);
+                return XdmAtomicValue.Decimal(XsdDecimal.Negate(value.AsDecimal()));
 
             case XdmTypeCode.Float:
                 return XdmAtomicValue.Float(-value.AsFloat());
@@ -808,56 +807,6 @@ internal static class ArithmeticOperators
         }
 
         day = dayOfYear - cumDays[month - 1];
-    }
-
-    // ── Decimal arithmetic helpers (overflow check) ───────────────────────────
-
-    private static decimal AddDecimal(decimal a, decimal b, SourceSpan location)
-    {
-        try
-        {
-            return a + b;
-        }
-        catch (OverflowException)
-        {
-            throw new XPathDynamicException(XPathErrors.FOAR0001, "Decimal addition overflow.", location);
-        }
-    }
-
-    private static decimal SubtractDecimal(decimal a, decimal b, SourceSpan location)
-    {
-        try
-        {
-            return a - b;
-        }
-        catch (OverflowException)
-        {
-            throw new XPathDynamicException(XPathErrors.FOAR0001, "Decimal subtraction overflow.", location);
-        }
-    }
-
-    private static decimal MultiplyDecimal(decimal a, decimal b, SourceSpan location)
-    {
-        try
-        {
-            return a * b;
-        }
-        catch (OverflowException)
-        {
-            throw new XPathDynamicException(XPathErrors.FOAR0001, "Decimal multiplication overflow.", location);
-        }
-    }
-
-    private static decimal DivideDecimal(decimal a, decimal b, SourceSpan location)
-    {
-        try
-        {
-            return a / b;
-        }
-        catch (OverflowException)
-        {
-            throw new XPathDynamicException(XPathErrors.FOAR0001, "Decimal division overflow.", location);
-        }
     }
 
     // ── Coerce helpers ────────────────────────────────────────────────────────
