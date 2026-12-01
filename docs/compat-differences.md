@@ -18,9 +18,10 @@ fails if the difference changes. Differences 11 to 13 are not in the corpus beca
 stylesheet or expression is an error in XSLT 2.0.
 
 > **Status of `XTransform.Compat`.** The drop-in `XslCompiledTransform` replacement in
-> `src/XTransform.Compat` has no types yet, so the corpus runs the stylesheets through
-> `XsltCompiler` / `XsltTransformer`, the engine the Compat layer will wrap. When Compat has
-> types the same corpus should run through it too.
+> `src/XTransform.Compat` exists (P5-02). The corpus runs through both `XsltCompiler` /
+> `XsltTransformer` and `XTransform.Compat.XslCompiledTransform` (P5-03), with the same
+> results; the differences below are those of the engine, so they apply to both. The
+> differences that belong to the Compat API itself are in the last section.
 
 ## Differences, by cause
 
@@ -65,6 +66,20 @@ rules (F&O §17.1.2), not the XPath 1.0 rules.
 | 11 | `sum()` of nodes that are not numbers | `NaN` | `FORG0001` (the string is cast to `xs:double`, F&O §15.4.1) |
 | 12 | `1 < 2 < 3` | allowed (left-associative) | static error: comparison operators do not chain in XPath 2.0 (§3.5) |
 | 13 | `version="1.1"` with an unknown instruction | the instruction is ignored or its `xsl:fallback` runs (forwards-compatible processing) | static error: forwards-compatible mode starts above 2.0 (XSLT 2.0 §3.9), so `version="1.1"` is backwards-compatible mode, where an unknown `xsl:` element is an error |
+
+### The `XTransform.Compat.XslCompiledTransform` API (P5-03)
+
+Checked by running the same calls on `System.Xml.Xsl.XslCompiledTransform` (.NET Framework 4.x,
+Windows PowerShell 5.1). Parameters (string, number, boolean, node-set), extension objects,
+`msxsl:node-set()`, `OutputSettings`, a `documentResolver` given to `Transform`, input from an
+`XPathDocument`, and `XsltSettings.TrustedXslt` on a stylesheet with no script behave the same.
+
+| # | What | .NET Framework | XTransform.Compat | What to do |
+| --- | --- | --- | --- | --- |
+| 14 | An extension object with several overloads of one name and arity | the call fails (`XslTransformException`) whatever the arguments | the overload that suits the argument types best is called | Nothing; code that worked on the framework has one overload per name and arity |
+| 15 | `document()` with no resolver | an `XmlUrlResolver`: files and the network | local files only; no network access | Pass your own `XmlResolver` to `Transform` if you need the network |
+| 16 | `msxsl:script` | compiled when `XsltSettings.EnableScript` is true | `Load` throws `NotSupportedException` when `EnableScript` is true and the stylesheet has a script block; otherwise the block is ignored | Move the script into an extension object |
+| 17 | Exception classes | `XslLoadException` from `Load`, `XslTransformException` from `Transform` | `XsltCompileException` and `XsltException`; the engine's exception (with its error code) is the inner exception | Catch `XsltException`, which all of them derive from |
 
 ## Behaviour that matched
 

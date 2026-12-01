@@ -101,8 +101,22 @@ internal sealed class Xslt10ParityTests
         }
     }
 
+    private static IEnumerable<TestCaseData> CompatCases()
+    {
+        foreach ((string name, string aspect) in s_cases)
+        {
+            yield return new TestCaseData(name).SetName($"ParityCompat_{name}_{aspect}");
+        }
+    }
+
     [TestCaseSource(nameof(Cases))]
-    public void Transform_Xslt10Stylesheet_MatchesReferenceOutput(string name)
+    public void Transform_Xslt10Stylesheet_MatchesReferenceOutput(string name) => AssertMatchesReference(name, Render);
+
+    // The same corpus through XTransform.Compat.XslCompiledTransform (P5-03), the way a migrated application calls it.
+    [TestCaseSource(nameof(CompatCases))]
+    public void Transform_Xslt10StylesheetThroughCompat_MatchesReferenceOutput(string name) => AssertMatchesReference(name, RenderCompat);
+
+    private static void AssertMatchesReference(string name, Func<string, byte[]> render)
     {
         // Arrange
         string dir = CaseDirectory(name);
@@ -111,7 +125,7 @@ internal sealed class Xslt10ParityTests
         byte[] expected = File.Exists(expectedPath) ? File.ReadAllBytes(expectedPath) : Array.Empty<byte>();
 
         // Act
-        byte[] actual = Render(dir);
+        byte[] actual = render(dir);
         if (!actual.AsSpan().SequenceEqual(expected))
         {
             // Left next to the inputs in the test output directory, for diffing and for pinning a known difference.
@@ -191,6 +205,26 @@ internal sealed class Xslt10ParityTests
         using FileStream input = File.OpenRead(Path.Combine(dir, "input.xml"));
         using MemoryStream output = new MemoryStream();
         exe.CreateTransformer().Transform(input, output);
+        return output.ToArray();
+    }
+
+    private static byte[] RenderCompat(string dir)
+    {
+        XTransform.Compat.XslCompiledTransform xslt = new XTransform.Compat.XslCompiledTransform();
+        xslt.Load(Path.Combine(dir, "style.xsl"), new System.Xml.Xsl.XsltSettings(enableDocumentFunction: true, enableScript: false), new System.Xml.XmlUrlResolver());
+        System.Xml.XmlReaderSettings readerSettings = new System.Xml.XmlReaderSettings
+        {
+            DtdProcessing = System.Xml.DtdProcessing.Parse,
+            XmlResolver = new System.Xml.XmlUrlResolver(),
+        };
+        using MemoryStream output = new MemoryStream();
+        using System.Xml.XmlReader reader = System.Xml.XmlReader.Create(Path.Combine(dir, "input.xml"), readerSettings);
+        using (StreamWriter writer = new StreamWriter(output, new UTF8Encoding(false), 1024, leaveOpen: true))
+        {
+            // The reference outputs are written without a byte order mark; document() reads local files without a resolver.
+            xslt.Transform(reader, null, writer);
+        }
+
         return output.ToArray();
     }
 

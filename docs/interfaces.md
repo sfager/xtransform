@@ -745,15 +745,11 @@ public sealed class XslCompiledTransform
     public void Transform(XmlReader input, XsltArgumentList? arguments, Stream results);
     public void Transform(XmlReader input, XsltArgumentList? arguments, TextWriter results);
     public void Transform(XmlReader input, XsltArgumentList? arguments, XmlWriter results, XmlResolver? documentResolver);
-    public void Transform(XmlReader input, XsltArgumentList? arguments, Stream results, XmlResolver? documentResolver);
-    public void Transform(XmlReader input, XsltArgumentList? arguments, TextWriter results, XmlResolver? documentResolver);
     public void Transform(IXPathNavigable input, XmlWriter results);
     public void Transform(IXPathNavigable input, XsltArgumentList? arguments, XmlWriter results);
     public void Transform(IXPathNavigable input, XsltArgumentList? arguments, Stream results);
     public void Transform(IXPathNavigable input, XsltArgumentList? arguments, TextWriter results);
     public void Transform(IXPathNavigable input, XsltArgumentList? arguments, XmlWriter results, XmlResolver? documentResolver);
-    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, Stream results, XmlResolver? documentResolver);
-    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, TextWriter results, XmlResolver? documentResolver);
 }
 ```
 
@@ -771,12 +767,13 @@ Behaviour, where it is not obvious from the framework's documentation:
   again when the set of extension objects (or the document resolver) changes; the last 8 compilations are kept. A call to an extension
   function that no object supplies raises XPST0017 when the call is run, not at `Load`.
 - **`XsltSettings`.** `EnableDocumentFunction` false (the default) makes `document()` raise FOER0000
-  (`XsltCompilerOptions.AllowDocumentFunction`). `EnableScript` true throws `NotSupportedException`: `msxsl:script` is not supported.
+  (`XsltCompilerOptions.AllowDocumentFunction`). `EnableScript` true throws `NotSupportedException` at `Load` only when the stylesheet
+  has a `msxsl:script` block (as in the framework, enabling script alone does nothing); `msxsl:script` is not supported.
   `msxsl:node-set()` (`urn:schemas-microsoft-com:xslt`) and `exsl:node-set()` (`http://exslt.org/common`) return their argument.
-- **`XmlResolver`.** A stylesheet resolver is used for `xsl:include`, `xsl:import` and, when enabled, `document()`; a
-  `documentResolver` passed to `Transform` replaces it for `document()`. As in the framework (which uses an `XmlNullResolver` there),
-  `document()` finds nothing when `Transform` is given no `documentResolver`. A null stylesheet resolver allows local files for
-  `xsl:include` and `xsl:import`, and no network access.
+- **`XmlResolver`.** The stylesheet resolver given to `Load` is used for `xsl:include` and `xsl:import`; a `documentResolver` given to
+  `Transform` is used for `document()` (the stylesheet resolver is not). With no resolver the framework uses an `XmlUrlResolver`; here
+  local files can be read and there is no network access. Only the `XmlWriter` forms of `Transform` take a `documentResolver`, as in
+  the framework.
 - **`OutputSettings`.** Reflects the unnamed `xsl:output` (method, indent, omit-xml-declaration, encoding, standalone).
   Transforming to a `Stream` or `TextWriter` serializes with the stylesheet's `xsl:output`; to an `XmlWriter` the writer's own
-  settings apply.
+  settings apply. A UTF-8 `Stream` result starts with a byte order mark unless the stylesheet's output says otherwise, as in the framework.

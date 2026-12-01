@@ -91,11 +91,6 @@ public sealed class XslCompiledTransform
 
     private void LoadCore(XmlReader reader, Uri? baseUri, XsltSettings? settings, XmlResolver? stylesheetResolver)
     {
-        if (settings is not null && settings.EnableScript)
-        {
-            throw new NotSupportedException("Embedded script (msxsl:script) is not supported; set XsltSettings.EnableScript to false");
-        }
-
         XDocument document;
         try
         {
@@ -104,6 +99,12 @@ public sealed class XslCompiledTransform
         catch (XmlException ex)
         {
             throw new XsltException(ex.Message, ex);
+        }
+
+        // As in the framework, enabling script is harmless unless the stylesheet has a script block; script is not supported here.
+        if (settings is not null && settings.EnableScript && document.Descendants(XName.Get("script", NodeSetFunction.MsxslNamespace)).Any())
+        {
+            throw new NotSupportedException("Embedded script (msxsl:script) is not supported");
         }
 
         LoadedStylesheet loaded = new LoadedStylesheet(document, baseUri, settings?.EnableDocumentFunction ?? false, stylesheetResolver);
@@ -208,7 +209,7 @@ public sealed class XslCompiledTransform
     /// <param name="arguments">Parameters and extension objects; may be null.</param>
     /// <param name="results">The stream.</param>
     /// <param name="documentResolver">Resolves <c>document()</c>; null resolves nothing.</param>
-    public void Transform(XmlReader input, XsltArgumentList? arguments, Stream results, XmlResolver? documentResolver)
+    private void Transform(XmlReader input, XsltArgumentList? arguments, Stream results, XmlResolver? documentResolver)
     {
         Require(input, nameof(input));
         Require(results, nameof(results));
@@ -225,7 +226,7 @@ public sealed class XslCompiledTransform
     /// <param name="arguments">Parameters and extension objects; may be null.</param>
     /// <param name="results">The writer.</param>
     /// <param name="documentResolver">Resolves <c>document()</c>; null resolves nothing.</param>
-    public void Transform(XmlReader input, XsltArgumentList? arguments, TextWriter results, XmlResolver? documentResolver)
+    private void Transform(XmlReader input, XsltArgumentList? arguments, TextWriter results, XmlResolver? documentResolver)
     {
         Require(input, nameof(input));
         Require(results, nameof(results));
@@ -274,7 +275,7 @@ public sealed class XslCompiledTransform
     /// <param name="arguments">Parameters and extension objects; may be null.</param>
     /// <param name="results">The stream.</param>
     /// <param name="documentResolver">Resolves <c>document()</c>; null resolves nothing.</param>
-    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, Stream results, XmlResolver? documentResolver)
+    private void Transform(IXPathNavigable input, XsltArgumentList? arguments, Stream results, XmlResolver? documentResolver)
     {
         Require(input, nameof(input));
         using XmlReader reader = input.CreateNavigator()!.ReadSubtree();
@@ -286,7 +287,7 @@ public sealed class XslCompiledTransform
     /// <param name="arguments">Parameters and extension objects; may be null.</param>
     /// <param name="results">The writer.</param>
     /// <param name="documentResolver">Resolves <c>document()</c>; null resolves nothing.</param>
-    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, TextWriter results, XmlResolver? documentResolver)
+    private void Transform(IXPathNavigable input, XsltArgumentList? arguments, TextWriter results, XmlResolver? documentResolver)
     {
         Require(input, nameof(input));
         using XmlReader reader = input.CreateNavigator()!.ReadSubtree();
@@ -329,7 +330,7 @@ public sealed class XslCompiledTransform
     {
         if (string.Equals(settings.Encoding, "utf-8", StringComparison.OrdinalIgnoreCase))
         {
-            return new UTF8Encoding(settings.ByteOrderMark ?? false);
+            return new UTF8Encoding(settings.ByteOrderMark ?? true);
         }
 
         try

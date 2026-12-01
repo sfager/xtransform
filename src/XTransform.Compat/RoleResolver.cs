@@ -28,19 +28,14 @@ internal sealed class RoleResolver : IResourceResolver
 
     public Stream? Open(Uri uri)
     {
-        if (_compiled)
-        {
-            return _documentResolver is null ? null : Open(_documentResolver, uri);
-        }
+        XmlResolver? resolver = _compiled ? _documentResolver : _stylesheetResolver;
 
-        // Without a stylesheet resolver, local files can be included; nothing else can.
-        if (_stylesheetResolver is null)
-        {
-            return uri.IsFile && File.Exists(uri.LocalPath) ? File.OpenRead(uri.LocalPath) : null;
-        }
-
-        return Open(_stylesheetResolver, uri);
+        // Without a resolver only local files can be read; the framework's default would also fetch from the network, which XTransform does not do.
+        return resolver is null ? OpenFile(uri) : Open(resolver, uri);
     }
+
+    private static FileStream? OpenFile(Uri uri) =>
+        uri.IsFile && File.Exists(uri.LocalPath) ? File.OpenRead(uri.LocalPath) : null;
 
     private static Stream? Open(XmlResolver resolver, Uri uri)
     {

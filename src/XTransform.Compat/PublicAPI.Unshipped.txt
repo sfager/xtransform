@@ -19,12 +19,8 @@ XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XmlReader! input, Sy
 XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XmlReader! input, System.Xml.Xsl.XsltArgumentList? arguments, System.IO.Stream! results) -> void
 XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XmlReader! input, System.Xml.Xsl.XsltArgumentList? arguments, System.IO.TextWriter! results) -> void
 XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XmlReader! input, System.Xml.Xsl.XsltArgumentList? arguments, System.Xml.XmlWriter! results, System.Xml.XmlResolver? documentResolver) -> void
-XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XmlReader! input, System.Xml.Xsl.XsltArgumentList? arguments, System.IO.Stream! results, System.Xml.XmlResolver? documentResolver) -> void
-XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XmlReader! input, System.Xml.Xsl.XsltArgumentList? arguments, System.IO.TextWriter! results, System.Xml.XmlResolver? documentResolver) -> void
 XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XPath.IXPathNavigable! input, System.Xml.XmlWriter! results) -> void
 XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XPath.IXPathNavigable! input, System.Xml.Xsl.XsltArgumentList? arguments, System.Xml.XmlWriter! results) -> void
 XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XPath.IXPathNavigable! input, System.Xml.Xsl.XsltArgumentList? arguments, System.IO.Stream! results) -> void
 XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XPath.IXPathNavigable! input, System.Xml.Xsl.XsltArgumentList? arguments, System.IO.TextWriter! results) -> void
 XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XPath.IXPathNavigable! input, System.Xml.Xsl.XsltArgumentList? arguments, System.Xml.XmlWriter! results, System.Xml.XmlResolver? documentResolver) -> void
-XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XPath.IXPathNavigable! input, System.Xml.Xsl.XsltArgumentList? arguments, System.IO.Stream! results, System.Xml.XmlResolver? documentResolver) -> void
-XTransform.Compat.XslCompiledTransform.Transform(System.Xml.XPath.IXPathNavigable! input, System.Xml.Xsl.XsltArgumentList? arguments, System.IO.TextWriter! results, System.Xml.XmlResolver? documentResolver) -> void

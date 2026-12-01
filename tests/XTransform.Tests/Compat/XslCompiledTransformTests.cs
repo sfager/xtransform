@@ -39,7 +39,18 @@ internal sealed class XslCompiledTransformTests
     {
         using XmlReader input = XmlReader.Create(new StringReader(xml));
         StringWriter output = new StringWriter();
-        transform.Transform(input, arguments, output, documentResolver);
+        if (documentResolver is null)
+        {
+            transform.Transform(input, arguments, output);
+            return output.ToString();
+        }
+
+        // Only the XmlWriter forms of Transform take a document resolver, as in the framework.
+        using (XmlWriter writer = XmlWriter.Create(output, new XmlWriterSettings { OmitXmlDeclaration = true }))
+        {
+            transform.Transform(input, arguments, writer, documentResolver);
+        }
+
         return output.ToString();
     }
 
@@ -87,7 +98,7 @@ internal sealed class XslCompiledTransformTests
     }
 
     [Test]
-    public void Transform_ToStream_WritesUtf8WithoutByteOrderMark()
+    public void Transform_ToStream_WritesUtf8WithByteOrderMark()
     {
         // Arrange
         XslCompiledTransform transform = Load(Sheet("<xsl:template match=\"/\"><out>é</out></xsl:template>"));
@@ -100,9 +111,10 @@ internal sealed class XslCompiledTransformTests
         }
 
         // Assert
+        // The framework writes the byte order mark of Encoding.UTF8 (EF BB BF) to a stream; checked against XslCompiledTransform.
         byte[] bytes = stream.ToArray();
-        Assert.That(bytes[0], Is.EqualTo((byte)'<'));
-        Assert.That(new UTF8Encoding(false).GetString(bytes), Is.EqualTo("<out>é</out>"));
+        Assert.That(bytes.AsSpan(0, 3).ToArray(), Is.EqualTo(new byte[] { 0xEF, 0xBB, 0xBF }));
+        Assert.That(new UTF8Encoding(false).GetString(bytes, 3, bytes.Length - 3), Is.EqualTo("<out>é</out>"));
     }
 
     [Test]
@@ -178,14 +190,27 @@ internal sealed class XslCompiledTransformTests
     }
 
     [Test]
-    public void Load_EnableScript_ThrowsNotSupportedException()
+    public void Load_EnableScriptWithScriptBlock_ThrowsNotSupportedException()
     {
         // Arrange
+        XslCompiledTransform transform = new XslCompiledTransform();
+        using XmlReader reader = XmlReader.Create(new StringReader(Sheet(
+            "<msxsl:script language=\"C#\" implements-prefix=\"u\">public string F(){return \"x\";}</msxsl:script><xsl:template match=\"/\"/>",
+            "xmlns:msxsl=\"urn:schemas-microsoft-com:xslt\" xmlns:u=\"urn:u\"")));
+
+        // Act / Assert
+        Assert.Throws<NotSupportedException>(() => transform.Load(reader, new XsltSettings(false, true), null));
+    }
+
+    [Test]
+    public void Load_EnableScriptWithoutScriptBlock_Loads()
+    {
+        // Arrange: applications often pass XsltSettings.TrustedXslt for every stylesheet; the framework only objects to a script block.
         XslCompiledTransform transform = new XslCompiledTransform();
         using XmlReader reader = XmlReader.Create(new StringReader(Sheet("<xsl:template match=\"/\"/>")));
 
         // Act / Assert
-        Assert.Throws<NotSupportedException>(() => transform.Load(reader, new XsltSettings(false, true), null));
+        Assert.DoesNotThrow(() => transform.Load(reader, XsltSettings.TrustedXslt, null));
     }
 
     // ── Parameters ──────────────────────────────────────────────────────────
@@ -252,6 +277,14 @@ internal sealed class XslCompiledTransformTests
 
             return names.ToString();
         }
+
+        public bool IsEmpty(string text) => text.Length == 0;
+
+        public int Len(string text) => text.Length;
+
+        public string FromNumber(double number) => number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        public string Obj(object? value) => value is null ? "null" : value is XPathNodeIterator ? "NodeIterator" : value.GetType().Name;
 
         public XPathNavigator Wrap(string text) => Document("<w>" + text + "</w>").CreateNavigator();
     }
@@ -371,7 +404,7 @@ internal sealed class XslCompiledTransformTests
     }
 
     [Test]
-    public void Transform_DocumentFunctionEnabledWithoutResolver_FindsNothing()
+    public void Transform_DocumentFunctionEnabledWithoutResolver_ReadsLocalFiles()
     {
         // Arrange
         string file = Path.Combine(Path.GetTempPath(), "xt-compat-doc-" + Guid.NewGuid().ToString("N") + ".xml");
@@ -382,11 +415,11 @@ internal sealed class XslCompiledTransformTests
             XsltArgumentList arguments = new XsltArgumentList();
             arguments.AddParam("uri", string.Empty, new Uri(file).AbsoluteUri);
 
-            // Act: the framework resolves nothing for document() when Transform is given no resolver.
+            // Act: with no resolver the framework uses an XmlUrlResolver (checked against XslCompiledTransform); here local files only.
             string result = Run(transform, "<r/>", arguments);
 
             // Assert
-            Assert.That(result, Is.EqualTo("<out></out>").Or.EqualTo("<out />"));
+            Assert.That(result, Is.EqualTo("<out>loaded</out>"));
         }
         finally
         {
@@ -412,6 +445,182 @@ internal sealed class XslCompiledTransformTests
         Assert.That(settings!.Indent, Is.True);
         Assert.That(settings.OmitXmlDeclaration, Is.True);
         Assert.That(settings.Encoding.CodePage, Is.EqualTo(28591));
+    }
+
+    [Test]
+    public void OutputSettings_DefaultStylesheet_IsUtf8NotIndented()
+    {
+        // Arrange
+        XslCompiledTransform transform = Load(Sheet("<xsl:template match=\"/\"/>"));
+
+        // Act
+        XmlWriterSettings? settings = transform.OutputSettings;
+
+        // Assert: as reported by XslCompiledTransform for the same stylesheet.
+        Assert.That(settings!.Indent, Is.False);
+        Assert.That(settings.OmitXmlDeclaration, Is.True);
+        Assert.That(settings.Encoding.WebName, Is.EqualTo("utf-8"));
+        Assert.That(settings.ConformanceLevel, Is.EqualTo(ConformanceLevel.Auto));
+    }
+
+    [Test]
+    public void OutputSettings_TextMethod_KeepsXmlDeclarationSettingAndUtf8()
+    {
+        // Arrange
+        XslCompiledTransform transform = Load(
+            "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"" + Xsl + "\"><xsl:output method=\"text\"/><xsl:template match=\"/\"/></xsl:stylesheet>");
+
+        // Act
+        XmlWriterSettings? settings = transform.OutputSettings;
+
+        // Assert: as reported by XslCompiledTransform for the same stylesheet.
+        Assert.That(settings!.Indent, Is.False);
+        Assert.That(settings.OmitXmlDeclaration, Is.False);
+        Assert.That(settings.Encoding.WebName, Is.EqualTo("utf-8"));
+    }
+
+    // ── Behaviour checked against System.Xml.Xsl.XslCompiledTransform (.NET Framework 4.x, Windows PowerShell 5.1, 2026-11-30) ──
+
+    private static string Compact(string xml) => xml.Replace(" />", "/>");
+
+    [Test]
+    public void Transform_StringNumberAndBooleanParameters_ConvertAsInXslt10()
+    {
+        // Arrange
+        XslCompiledTransform transform = Load(Sheet(
+            "<xsl:param name=\"s\"/><xsl:param name=\"n\"/><xsl:param name=\"b\"/>"
+            + "<xsl:template match=\"/\"><o s=\"{$s}\" n=\"{$n + 1}\" b=\"{boolean($b)}\" t=\"{string($b)}\"/></xsl:template>"));
+        XsltArgumentList arguments = new XsltArgumentList();
+        arguments.AddParam("s", string.Empty, "x");
+        arguments.AddParam("n", string.Empty, 5);
+        arguments.AddParam("b", string.Empty, true);
+
+        // Act
+        string result = Run(transform, "<r/>", arguments);
+
+        // Assert
+        Assert.That(Compact(result), Is.EqualTo("<o s=\"x\" n=\"6\" b=\"true\" t=\"true\"/>"));
+    }
+
+    [Test]
+    public void Transform_DoubleParameter_KeepsItsFraction()
+    {
+        // Arrange
+        XslCompiledTransform transform = Load(Sheet("<xsl:param name=\"n\"/><xsl:template match=\"/\"><o n=\"{$n}\" m=\"{$n * 2}\"/></xsl:template>"));
+        XsltArgumentList arguments = new XsltArgumentList();
+        arguments.AddParam("n", string.Empty, 2.5);
+
+        // Act
+        string result = Run(transform, "<r/>", arguments);
+
+        // Assert
+        Assert.That(Compact(result), Is.EqualTo("<o n=\"2.5\" m=\"5\"/>"));
+    }
+
+    [Test]
+    public void Transform_NavigatorParameter_ActsAsNodeSet()
+    {
+        // Arrange
+        XslCompiledTransform transform = Load(Sheet(
+            "<xsl:param name=\"p\"/><xsl:template match=\"/\"><o c=\"{count($p//b)}\" v=\"{$p//b[1]}\"/></xsl:template>"));
+        XsltArgumentList arguments = new XsltArgumentList();
+        arguments.AddParam("p", string.Empty, Document("<a><b>1</b><b>2</b></a>").CreateNavigator()!);
+
+        // Act
+        string result = Run(transform, "<r/>", arguments);
+
+        // Assert
+        Assert.That(Compact(result), Is.EqualTo("<o c=\"2\" v=\"1\"/>"));
+    }
+
+    [Test]
+    public void Transform_ParameterTheStylesheetDoesNotDeclare_IsIgnored()
+    {
+        // Arrange
+        XslCompiledTransform transform = Load(Sheet("<xsl:template match=\"/\"><o/></xsl:template>"));
+        XsltArgumentList arguments = new XsltArgumentList();
+        arguments.AddParam("undeclared", string.Empty, "x");
+
+        // Act
+        string result = Run(transform, "<r/>", arguments);
+
+        // Assert
+        Assert.That(Compact(result), Is.EqualTo("<o/>"));
+    }
+
+    [TestCase("e:IsEmpty('')", "<out>true</out>")]
+    [TestCase("e:Len('abc')", "<out>3</out>")]
+    [TestCase("e:FromNumber(1.5)", "<out>1.5</out>")]
+    [TestCase("e:FromNumber(2)", "<out>2</out>")]
+    [TestCase("e:FromNumber(1 div 0)", "<out>Infinity</out>")]
+    [TestCase("e:Obj('s')", "<out>String</out>")]
+    [TestCase("e:Obj(1)", "<out>Double</out>")]
+    [TestCase("e:Obj(true())", "<out>Boolean</out>")]
+    [TestCase("e:Obj(//i)", "<out>NodeIterator</out>")]
+    [TestCase("e:Obj(/nothing)", "<out>NodeIterator</out>")]
+    public void Transform_ExtensionObjectArgumentTypes_AreThoseOfXPath10(string expression, string expected)
+    {
+        // Arrange
+        XslCompiledTransform transform = Load(UseExtension(expression));
+        XsltArgumentList arguments = new XsltArgumentList();
+        arguments.AddExtensionObject(ExtensionNamespace, new Extension());
+
+        // Act
+        string result = Run(transform, "<r><i/><i/><j/></r>", arguments);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void Transform_StylesheetErrorAndRunError_AreXsltExceptions()
+    {
+        // Arrange
+        XslCompiledTransform transform = new XslCompiledTransform();
+        using XmlReader bad = XmlReader.Create(new StringReader(Sheet("<xsl:template match=\"/\"><xsl:bogus/></xsl:template>")));
+
+        // Act / Assert: the framework throws XslLoadException and XslTransformException, both XsltException.
+        Assert.Catch<XsltException>(() => transform.Load(bad));
+        Assert.Catch<XsltException>(() => Run(Load(Sheet("<xsl:template match=\"/\"><xsl:message terminate=\"yes\">stop</xsl:message></xsl:template>")), "<r/>"));
+    }
+
+    private sealed class MemoryResolver : XmlResolver
+    {
+        private readonly string _tag;
+
+        public MemoryResolver(string tag)
+        {
+            _tag = tag;
+        }
+
+        public override object? GetEntity(Uri absoluteUri, string? role, Type? ofObjectToReturn) =>
+            absoluteUri.Scheme == "urn" ? new MemoryStream(Encoding.UTF8.GetBytes("<d>from-" + _tag + ":" + absoluteUri.AbsolutePath + "</d>")) : null;
+    }
+
+    private static string MemoryDocumentSheet() =>
+        Sheet("<xsl:template match=\"/\"><out><xsl:value-of select=\"document('urn:mem:x')/d\"/></out></xsl:template>");
+
+    [Test]
+    public void Transform_DocumentResolverGivenToTransform_IsUsedForDocument()
+    {
+        // Arrange
+        XslCompiledTransform transform = Load(MemoryDocumentSheet(), new XsltSettings(true, false), new MemoryResolver("A"));
+
+        // Act: the resolver given to Load is for include and import, so only the one given to Transform serves document().
+        string result = Run(transform, "<r/>", null, new MemoryResolver("B"));
+
+        // Assert
+        Assert.That(result, Is.EqualTo("<out>from-B:mem:x</out>"));
+    }
+
+    [Test]
+    public void Transform_DocumentFunctionWithDefaultSettingsAndResolver_ThrowsXsltException()
+    {
+        // Arrange
+        XslCompiledTransform transform = Load(MemoryDocumentSheet());
+
+        // Act / Assert
+        Assert.Throws<XsltException>(() => Run(transform, "<r/>", null, new MemoryResolver("B")));
     }
 
     [Test]
