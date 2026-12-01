@@ -175,21 +175,27 @@ internal static class PredicateApplicator
 
         private bool EvaluatePredicate(XdmItem item, DynamicContext predicateCtx)
         {
-            // XPath 2.0 §2.5.4 — numeric result → compare with context position.
-            XdmItem? resultItem = _predicate.EvaluateItem(predicateCtx);
-
-            if (resultItem is XdmAtomicValue atom)
+            // XPath 2.0 §2.5.4 — a single numeric value is compared with the context position; anything else is an effective
+            // boolean value. A sequence of several items is not an error here: one that starts with a node is true (F&O §15.1.1).
+            IXdmIterator result = _predicate.Iterate(predicateCtx);
+            XdmItem? first = result.Next();
+            if (first is null)
             {
-                // If the predicate result is numeric, compare with context position.
-                if (IsNumericType(atom.TypeCode))
-                {
-                    // Convert to double for comparison (handles integers, decimals, etc.)
-                    double numVal = ToDouble(atom);
-                    return numVal == _inputPosition;
-                }
+                return false;
             }
 
-            // Non-numeric (or empty): effective boolean value.
+            if (first is XdmNode)
+            {
+                return true;
+            }
+
+            if (first is XdmAtomicValue atom && IsNumericType(atom.TypeCode) && result.Next() is null)
+            {
+                // Convert to double for comparison (handles integers, decimals, etc.)
+                return ToDouble(atom) == _inputPosition;
+            }
+
+            // Another atomic value, or several: the effective boolean value (which raises FORG0006 where the rules say so).
             return _predicate.EffectiveBooleanValue(predicateCtx);
         }
 

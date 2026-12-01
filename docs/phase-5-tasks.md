@@ -143,7 +143,7 @@ Seven stay, each with its cause in `eng/known-failure-causes.txt`: `error-0640d`
 
 ## P5-05 Spurious errors, wrong error codes, missing functions
 
-- [ ] Done
+- [x] Done
 
 **Scope.** Entries where the engine raises an error it should not, or the wrong one:
 `spurious-static-error` (16; `use-when` removing the root element, non-ASCII names, AVT
@@ -153,6 +153,13 @@ braces), `spurious-dynamic-error` (13), `wrong-error-code` (7) and `missing-func
 resolver (implementation-defined, note it).
 
 **Acceptance.** As P5-04. Entries that stay have a reason.
+
+**Result (branch `p5-05-spurious-errors`).** 12 of the 43 entries now pass: **core 5,823 → 5,835 of 6,001**, known failures 294 → 282, no regression; `unicode-90` unchanged at 1,329; QT3 unchanged at 13,915 (0 failed); the whole run 7,164 of 7,461 (96.0%). Unit tests: 17 new; net8.0 5,855 passed, net462 5,854. Parity 101/101 (both paths) and real-world 5/5 on both frameworks. By cause:
+- **Reading a stylesheet:** an attribute value template skips XPath comments, so braces and quotes inside `(: … :)` no longer end it (`avt-1202`); the attributes of a top-level element from another namespace are data, not templates (`avt-1502`); `xml:space="preserve"` no longer turns white space into content inside `xsl:analyze-string`, `xsl:attribute-set` (and the other element-only XSLT elements), or before the `xsl:param`s that start a template or function (`whitespace-001`, `-006`, `-014`).
+- **XPath:** a predicate that yields several nodes is true instead of an error (`select-2006`, `sort-052`, `sort-053`); a name after a multiplication star is a name test (`' 6 ' * div`, `select-3401`); `resolve-uri('g:h', base)` returns a reference that has a scheme as it is (`base-uri-006`).
+- **`xsl:comment`:** a `--` or a final `-` gets a space after the hyphen instead of raising XTDE0450 (XSLT 2.0 §11.4; two old unit tests that expected the error now expect the spaces; `construct-node-007`, `-017`).
+- **Added:** `exsl:node-set()` in every stylesheet (EXSLT; listed in `implementation-defined.md`); the same alias `XTransform.Compat` already had for `msxsl:node-set()`.
+The 31 that stay have their reason in `eng/known-failure-causes.txt`: 5 `collection()` (needs a collection resolver in the public API; **a decision for Stephen**), 5 `use-when` on the root of an included or embedded module (XSLT 2.0 §3.12 for module roots still to work through), 4 XSLT 3.0 behaviour (re-classified `out-of-scope`: `||` twice, `xsl:sequence` content, `XTSE0010` for an unknown instruction under forwards-compatible processing), 3 XML 1.1 names (P5-06), 1 decimal literal of more than 28 digits (P5-07), 1 DocBook chunker that needs an extension for several result documents, and 12 single causes (global parameter typing, a 3.0 `xsl:mode` stylesheet, `doc()` and `doc-available()` in `use-when`, `math:constant`, entity references, and the like) listed one by one.
 
 ## P5-06 XML 1.1 input and output
 

@@ -9,11 +9,8 @@ attribute/attribute-0601  # [harness-limit] [Compare] assert evaluation failed: 
 attribute/attribute-0806  # [harness-limit] [Compare] XML differs. Expected: <?xml version="1.0" encoding="UTF-8"?><root><lnames>xsl</lnames><uris>http://whatever.example.com/</uris><i...
 attribute/attribute-1101  # [serialization] [Compare] the test's regular expression needs `/>` straight after the last attribute; the serializer writes `<Out attr1="..." />` with a space
 avt/avt-0701  # [other] [Compare] no message matched: unsupported: assertion 'assert-eq' | unsupported: assertion 'assert-eq'
-avt/avt-1202  # [spurious-static-error] [Compile] expected a result but got XTSE0350: Unmatched '{' in attribute value template
 avt/avt-1205  # [harness-limit] [Compare] XML differs. Expected: <out xmlns:f="http://f/" test="[0][1][2]"/> Actual: <?xml version="1.0" encoding="UTF-8"?><out xmlns:f="htt...
-avt/avt-1502  # [spurious-static-error] [Compile] expected a result but got XTSE0370: Unmatched '}' in attribute value template; XTSE0370: Unmatched '}' in attribute value template
 backwards/backwards-046  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace
-base-uri/base-uri-006  # [spurious-dynamic-error] [Run] expected a result but got FORG0002: fn:resolve-uri: 'g:h' is not a valid URI reference
 base-uri/base-uri-046  # [harness-limit] [Compare] XML differs. Expected: <out>http://www.example.org/xml/</out> Actual: <?xml version="1.0" encoding="UTF-8"?><out>http://www.xmlexa...
 bug/bug-3801  # [serialization] [Compare] cdata-section-elements: the CDATA sections around mixed content (text, child element, text) are not split where the expected serialization splits them
 character-map/character-map-026  # [out-of-scope] [Compile] expected a result but got XTSE1570: 'adaptive' is not a valid output method; XTSE0080: The template name 'xsl:initial-template' is...
@@ -21,14 +18,12 @@ character-map/character-map-901  # [out-of-scope] [Compile] any-of: expected err
 choose/choose-0106  # [output-mismatch] [Compare] `$u = $q` with an untyped value and an xs:QName gives Fail in all three xsl:when: the prefix of the untyped value is not resolved with the xmlns:my of the enclosing xsl:when
 choose/choose-0202  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace
 collations/collations-0128  # [out-of-scope] [Compile] expected a result but got XTSE0010: Unknown XSLT element xsl:evaluate; XTSE0010: Unknown XSLT element xsl:evaluate; XTSE0010: Unkn...
-collection/collection-001  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 0
-collection/collection-002  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 1
-collection/collection-003  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 0
-collection/collection-004  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 1
-collection/collection-005  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 1
+collection/collection-001  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-002  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-003  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-004  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-005  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
 collection/collection-006  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 't:initial-template' is in a reserved namespace; XTSE0650: xsl:call-template...
-construct-node/construct-node-007  # [spurious-dynamic-error] [Run] expected a result but got XTDE0450: xsl:comment content must not contain '--' or end with '-'
-construct-node/construct-node-017  # [spurious-dynamic-error] [Run] expected a result but got XTDE0450: xsl:comment content must not contain '--' or end with '-'
 copy/copy-1201  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'egrave'. Line 13, posit...
 copy/copy-1202  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'aelig'. Line 13, positi...
 copy/copy-1301  # [harness-limit] [Compare] external parsed entity (feature dtd): the reader does not load external general entities, so the element content is empty
@@ -38,11 +33,11 @@ date/date-060  # [output-mismatch] [Compare] xs:yearMonthDuration div 2 for -P3M
 date/date-064  # [output-mismatch] [Compare] format-time with a width modifier on the AM/PM marker pads the marker with spaces; the test expects no padding
 date/date-072  # [output-mismatch] [Compare] dateTime minus dateTime across a year gives -P366DT4M where the test expects -P365DT19H4M; cause not found
 disable-output-escaping/doe-0409  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace; XPST0003: Expected a step...
-docbook/docbook-001  # [missing-function] [Run] expected a result but got XPST0017: Unknown function 'exsl:node-set' with arity 1
+docbook/docbook-001  # [harness-limit] [Compare] DocBook's chunker needs an extension that writes several result documents (exsl:document, saxon:output, xt:document) and stops with xsl:message
 docbook/docbook-002  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'primary'. Line 38, posi...
-embedded-stylesheet/embedded-stylesheet-014  # [spurious-static-error] [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
-embedded-stylesheet/embedded-stylesheet-015  # [spurious-static-error] [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
-error/error-0010bb  # [wrong-error-code] [Run] expected error XTSE0010, got XTDE1450: The instruction {http://www.w3.org/1999/XSL/Transform}banana is not available and has no xsl:fa...
+embedded-stylesheet/embedded-stylesheet-014  # [spurious-static-error] [Compare] use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+embedded-stylesheet/embedded-stylesheet-015  # [spurious-static-error] [Compare] use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+error/error-0010bb  # [out-of-scope] [Compare] XSLT 3.0 raises the static error XTSE0010 for an unknown instruction under forwards-compatible processing; XSLT 2.0 defers it to the dynamic error XTDE1450
 error/error-0610c  # [wrong-error-code] [Run] expected error XTDE0610, got XTTE0600: The value of $records does not match its required type: Function argument cardinality violation...
 error/error-0640d  # [dynamic-error-not-raised] [Compare] a circularity through a variable used in a match pattern (a global param whose value applies templates whose patterns use it) is not detected
 error/error-0640f  # [dynamic-error-not-raised] [Compare] a circularity through a variable used in a key's use expression (xsl:key and a global param that calls key()) is not detected
@@ -51,12 +46,12 @@ error/error-FODC0002a  # [dynamic-error-not-raised] [Compare] document() of a re
 extension-functions/extension-functions-0201  # [wrong-error-code] [Run] any-of: expected error XTDE1420, got XPST0017: Unknown function 'math:constant' with arity 2 | expected error XTDE1425, got XPST0017: ...
 for-each-group/for-each-group-084  # [out-of-scope] [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 41
 for-each-group/for-each-group-091  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace
-format-number/format-number-047  # [spurious-static-error] [Compile] expected a result but got XPST0003: Invalid decimal literal: 000123456789012345678901234567890.123456789012345678900000
+format-number/format-number-047  # [implementation-limit] [Compare] a decimal literal of more than 28 digits is rejected (xs:decimal is limited to System.Decimal, P5-07)
 format-number/format-number-070  # [spurious-dynamic-error] [Run] expected a result but got XTDE0040: The initial template 'main' is not declared in the stylesheet
-function/function-0302  # [spurious-static-error] [Compile] expected a result but got XPST0003: Expected a step expression but found 'Pipe'; XPST0008: Undeclared variable '$v10'
+function/function-0302  # [out-of-scope] [Compare] XPath 3.0 string concatenation operator || in the stylesheet
 function/function-1902  # [out-of-scope] [Compile] expected a result but got XTSE0090: xsl:message: attribute 'expand-text' is not allowed
 id/id-001  # [output-mismatch] [Compare] document() with a fragment identifier returns the whole document where the test expects the element the ID names
-id/id-041  # [spurious-static-error] [Compile] expected a result but got XPST0003: Expected a step expression but found 'Pipe'
+id/id-041  # [out-of-scope] [Compare] XPath 3.0 string concatenation operator || in a version 3.0 stylesheet
 id/id-043  # [spurious-dynamic-error] [Compare] expected a result but got internal XmlException: Root element is missing.
 include/include-0101  # [xml-input] [Compile] any-of: expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'child'. Line 5,...
 include/include-0102  # [spurious-static-error] [Compile] expected a result but got XTSE0165: Cannot retrieve stylesheet module at file:///C:/Code/dotnet/xtransform-p417/.testsuites/xslt30...
@@ -134,15 +129,11 @@ regex-syntax-xslt20/regex-syntax-xslt20-0987  # [unicode-version] [Compare] asse
 resolve-uri/resolve-uri-021  # [output-mismatch] [Compare] the resolved URIs the test reads (an element and a processing instruction with different base URIs) come back empty; cause not found
 result-document/result-document-0286  # [harness-limit] [Compile] expected a result but got XTSE0020: xsl:output: 'Q{http://example.com}format2' is not a valid value for the attribute 'name'; XTSE...
 result-document/result-document-0287  # [harness-limit] [Compile] expected a result but got XTSE0020: xsl:output: 'Q{http://example.com/}format2' is not a valid value for the attribute 'name'; XTS...
-select/select-2006  # [spurious-dynamic-error] [Run] expected a result but got XPTY0004: Sequence of more than one item is not allowed here
-select/select-3401  # [spurious-static-error] [Compile] expected a result but got XPST0003: Expected a step expression but found 'Div'
 select/select-6101  # [output-mismatch] [Compare] serialization differs. Expected: <?xml version="1.0" encoding="ISO-8859-1"?><out>
 sequence/sequence-0124  # [output-mismatch] [Compare] elements held in a variable with as="node()*" sit inside a document node, so the patterns /bbb and //ccc match them; the test expects them to be parentless
 sequence/sequence-0126  # [out-of-scope] [Compare] XML differs. Expected: <z xmlns:xs="http://www.w3.org/2001/XMLSchema"><a1>2 3 4</a1><a2>1 2</a2
-sequence/sequence-0132  # [wrong-error-code] [Compile] expected error XTTE0570, got XTSE0010: xsl:value-of is not allowed inside xsl:sequence; XTSE0010: xsl:value-of is not allowed insi...
+sequence/sequence-0132  # [out-of-scope] [Compare] needs xsl:sequence with a sequence constructor (XSLT 3.0); in XSLT 2.0 that content is the static error XTSE0010
 sequence/sequence-1201  # [output-mismatch] [Compare] the namespace URI of an xs:QName in the sequence constructor is lost (`:foo14` where `http://www.example14.com:foo14` is expected)
-sort/sort-052  # [spurious-dynamic-error] [Run] expected a result but got XPTY0004: Sequence of more than one item is not allowed here
-sort/sort-053  # [spurious-dynamic-error] [Run] expected a result but got XPTY0004: Sequence of more than one item is not allowed here
 strip-space/strip-space-003  # [harness-limit] [Compare] assert evaluation failed: XPST0003: Unexpected character '!' at offset 51
 strip-space/strip-space-005  # [harness-limit] [Compare] assert evaluation failed: XPST0003: Unexpected character '!' at offset 60
 strip-space/strip-space-023  # [harness-limit] [Compare] the source document's context node is a white-space text node the stylesheet strips, so the test expects no context item (XPDY0002); the harness gives the document node
@@ -271,18 +262,15 @@ unparsed-entity-uri/unparsed-entity-50  # [output-mismatch] [Compare] two unpars
 unparsed-text/unparsed-text-2001  # [harness-limit] [Run] expected a result but got FOUT1170: unparsed-text: the resource is not valid in its encoding
 unparsed-text/unparsed-text-2002  # [harness-limit] [Run] expected a result but got FOUT1170: unparsed-text: 'https://www.w3.org/Consortium/mission.html' could not be read
 unparsed-text/unparsed-text-2003  # [output-mismatch] [Compare] unparsed-text-available() with an explicit encoding gives false for the first case where the test expects true
-use-when/use-when-0116  # [spurious-static-error] [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
+use-when/use-when-0116  # [spurious-static-error] [Compare] use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
 use-when/use-when-0119  # [output-mismatch] [Compare] the template guarded by use-when="contains(static-base-uri(), ...)" is not included; cause not found
 use-when/use-when-0122  # [missing-instruction] [Compile] expected a result but got XTSE0010: Unknown XSLT element xsl:next-matching-nonsense
 use-when/use-when-0128  # [wrong-error-code] [Compile] expected error FODC0002, got XPST0017: Unknown function 'doc' with arity 1
-use-when/use-when-0222  # [spurious-static-error] [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
-use-when/use-when-0227  # [wrong-error-code] [Compile] expected error XTSE0110, got XTSE0010: Root stylesheet element was removed by use-when
+use-when/use-when-0222  # [spurious-static-error] [Compare] use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+use-when/use-when-0227  # [wrong-error-code] [Compare] use-when="false()" on the root has no effect, so the invalid version attribute is XTSE0110; the engine raises XTSE0010 for the removed root
 use-when/use-when-0406  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'doc-available' with arity 1
 variable/variable-4802  # [implementation-limit] [Compare] an XSLT 3.0 stylesheet (expand-text, xsl:mode): the 2.0 engine writes {.} as text
-whitespace/whitespace-001  # [spurious-static-error] [Compile] expected a result but got XTSE0010: xsl:analyze-string may contain only xsl:matching-substring, xsl:non-matching-substring and xsl...
-whitespace/whitespace-006  # [spurious-dynamic-error] [Run] expected a result but got XTDE0410: An attribute node follows content of the element it belongs to
 whitespace/whitespace-011  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'space'. Line 16, positi...
-whitespace/whitespace-014  # [spurious-static-error] [Compile] expected a result but got XPST0008: Undeclared variable '$child'; XPST0008: Undeclared variable '$child'
 whitespace/whitespace-015  # [output-mismatch] [Compare] white-space text nodes before xsl:sort inside an element with xml:space="preserve" are kept; the test expects them stripped
 xml-version/xml-version-012  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: The '͆' character, hexadecimal value 0x346, cannot be i...
 xml-version/xml-version-023  # [spurious-dynamic-error] [Run] expected a result but got XTDE0820: 'rĳk' is not a lexical QName, so it cannot name an element

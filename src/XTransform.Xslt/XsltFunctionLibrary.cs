@@ -99,6 +99,14 @@ internal sealed class XsltFunctionLibrary : FunctionLibrary
 
     private void RegisterXsltFunctions()
     {
+        // exsl:node-set() (EXSLT, http://exslt.org/common): in XSLT 2.0 a result tree fragment already is a node, so the function
+        // returns its argument. An implementation-defined extension (XSLT 2.0 §18.1), listed in implementation-defined.md.
+        RegisterExtension(
+            new QName("exsl", "http://exslt.org/common", "node-set"),
+            new[] { SeqItemStar() },
+            SeqItemStar(),
+            args => args[0]);
+
         // The key name is a lexical QName, so key() is bound to the namespaces in scope at the call (XSLT 2.0 §16.4).
         RegisterBound("key", 2,
             SeqNodeStar(),
