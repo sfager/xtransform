@@ -936,7 +936,7 @@ internal static class XPathParser
         {
             Token t = Consume();
             SourceSpan span = TokenSpan(t);
-            if (!decimal.TryParse(t.Text!, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out decimal dv))
+            if (!XsdDecimal.TryParse(t.Text!, out XsdDecimal dv))
             {
                 throw _lexer.SyntaxError($"Invalid decimal literal: {t.Text}", t.Start);
             }

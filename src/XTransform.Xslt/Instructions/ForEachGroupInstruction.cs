@@ -464,10 +464,11 @@ internal sealed class ForEachGroupInstruction : XsltInstruction
                 return FromDouble(key.AsFloat());
             case XdmTypeCode.Decimal:
             {
-                decimal d = key.AsDecimal().Value;
-                return decimal.Truncate(d) == d
-                    ? "N" + new BigInteger(d).ToString(CultureInfo.InvariantCulture)
-                    : "D" + ((double)d).ToString("R", CultureInfo.InvariantCulture);
+                XsdDecimal d = key.AsDecimal();
+                BigInteger whole = d.TruncateToBigInteger();
+                return XsdDecimal.FromBigInteger(whole) == d
+                    ? "N" + whole.ToString(CultureInfo.InvariantCulture)
+                    : "D" + d.ToDouble().ToString("R", CultureInfo.InvariantCulture);
             }
 
             default:

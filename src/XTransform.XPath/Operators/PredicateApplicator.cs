@@ -218,7 +218,7 @@ internal static class PredicateApplicator
                 case XdmTypeCode.Float:
                     return v.AsFloat();
                 case XdmTypeCode.Decimal:
-                    return (double)v.AsDecimal().Value;
+                    return v.AsDecimal().ToDouble();
                 default:
                     // Integer family
                     return (double)(long)v.AsInt64();

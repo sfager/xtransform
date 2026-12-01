@@ -45,7 +45,17 @@ internal static class AtomicKey
                 return FromDouble(value.AsFloat());
             case XdmTypeCode.Decimal:
             {
-                decimal d = value.AsDecimal().Value;
+                XsdDecimal exact = value.AsDecimal();
+                if (exact.IsBig)
+                {
+                    // Beyond System.Decimal and double: the whole number or the exact digits are the key.
+                    BigInteger whole = exact.TruncateToBigInteger();
+                    return XsdDecimal.FromBigInteger(whole) == exact
+                        ? "N" + whole.ToString(CultureInfo.InvariantCulture)
+                        : "M" + exact.ToString();
+                }
+
+                decimal d = exact.Value;
                 if (decimal.Truncate(d) == d)
                 {
                     return "N" + new BigInteger(d).ToString(CultureInfo.InvariantCulture);

@@ -259,7 +259,7 @@ internal static class ComparisonOperators
                 return l.AsBigInteger() == r.AsBigInteger();
 
             case XdmTypeCode.Decimal:
-                return l.AsDecimal().Value == r.AsDecimal().Value;
+                return l.AsDecimal() == r.AsDecimal();
 
             case XdmTypeCode.Float:
             {
@@ -292,7 +292,7 @@ internal static class ComparisonOperators
                 return l.AsBigInteger().CompareTo(r.AsBigInteger());
 
             case XdmTypeCode.Decimal:
-                return l.AsDecimal().Value.CompareTo(r.AsDecimal().Value);
+                return l.AsDecimal().CompareTo(r.AsDecimal());
 
             case XdmTypeCode.Float:
                 return l.AsFloat().CompareTo(r.AsFloat());
