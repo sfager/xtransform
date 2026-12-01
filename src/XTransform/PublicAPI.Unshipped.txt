@@ -55,3 +55,5 @@ XTransform.XsltTransformer.Transform(System.Xml.XmlReader? input, System.IO.Text
 XTransform.XsltTransformer.Transform(System.Xml.XmlReader? input, System.Xml.XmlWriter! output) -> void
 XTransform.XsltTransformer.TransformAsync(System.IO.Stream? input, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 XTransform.XsltTransformer.TransformToSequence(System.Xml.XmlReader? input) -> XTransform.Xdm.XdmSequence!
+XTransform.XsltCompilerOptions.AllowDocumentFunction.get -> bool
+XTransform.XsltCompilerOptions.AllowDocumentFunction.init -> void

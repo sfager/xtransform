@@ -170,7 +170,7 @@ public sealed class XsltTransformer
                 document,
                 sink,
                 pool,
-                _parameters.Count == 0 ? null : _parameters,
+                _parameters.Count == 0 ? null : ParametersInPool(pool),
                 _resolver,
                 cancellationToken,
                 MaxRecursionDepth,
@@ -182,6 +182,18 @@ public sealed class XsltTransformer
         {
             sink.Dispose();
         }
+    }
+
+    // A node a caller built (or read) with another name pool is copied into this run's pool; a run keeps all its trees in one pool.
+    private Dictionary<QName, XdmSequence> ParametersInPool(NamePool pool)
+    {
+        Dictionary<QName, XdmSequence> result = new Dictionary<QName, XdmSequence>(_parameters.Count);
+        foreach (KeyValuePair<QName, XdmSequence> parameter in _parameters)
+        {
+            result[parameter.Key] = ForeignNodeImporter.Import(parameter.Value, pool);
+        }
+
+        return result;
     }
 
     // A version 1.0 stylesheet keeps XML as the default method for an XHTML result (XSLT 2.0 §20.1).

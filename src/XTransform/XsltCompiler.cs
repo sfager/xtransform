@@ -132,13 +132,24 @@ public sealed class XsltCompiler
     private Action<XsltFunctionLibrary>? ConfigureFunctions()
     {
         IReadOnlyDictionary<string, IExtensionFunction>? extensions = _options.ExtensionFunctions;
-        if (extensions is null || extensions.Count == 0)
+        bool allowDocument = _options.AllowDocumentFunction;
+        if ((extensions is null || extensions.Count == 0) && allowDocument)
         {
             return null;
         }
 
         return library =>
         {
+            if (!allowDocument)
+            {
+                library.DisableDocumentFunction();
+            }
+
+            if (extensions is null)
+            {
+                return;
+            }
+
             foreach (IExtensionFunction function in extensions.Values)
             {
                 library.RegisterExtension(function.Name, function.ArgumentTypes, function.ResultType, function.Invoke);

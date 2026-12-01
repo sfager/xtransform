@@ -78,7 +78,7 @@ the baseline files and CI.
 
 ## P5-02 `XTransform.Compat.XslCompiledTransform`
 
-- [ ] Done
+- [x] Done
 
 **Scope.** The drop-in replacement described in design.md ("Backwards-compatible mode", API
 level). `src/XTransform.Compat` has a project and empty `PublicAPI` files but no types. Members:
@@ -96,9 +96,11 @@ referenced (names collide). Write the signatures into interfaces.md in the same 
 `System.Xml.Xsl.XslCompiledTransform` (a test file whose only change is the `using` line);
 unit tests on net8.0 and net462; entries in `PublicAPI.Unshipped.txt`.
 
+**Result (branch `p5-02-compat-xslcompiledtransform`).** `XTransform.Compat.XslCompiledTransform` has the 2 constructors, `OutputSettings`, 6 `Load` and 16 `Transform` overloads listed in interfaces.md ("Compat API"; P5-03 removed four that the framework does not have); `XsltArgumentList` and `XsltSettings` are the framework's own types (decided by Stephen). Extension objects are bound by reflection (public instance methods, overloads chosen by argument type); `msxsl:node-set()` and `exsl:node-set()` return their argument; `EnableScript` throws `NotSupportedException`; `EnableDocumentFunction` false makes `document()` raise FOER0000 through the new `XsltCompilerOptions.AllowDocumentFunction` (default true; the only change to the `XTransform` package API). Errors are thrown as `XsltCompileException` (from `Load`) and `XsltException` (from `Transform`) with the engine's exception inside. Two things differ from what the task text assumed. A file that imports both `System.Xml.Xsl` and `XTransform.Compat` sees two `XslCompiledTransform` types, so a migration is a `using` change plus `using XslCompiledTransform = XTransform.Compat.XslCompiledTransform;` where `System.Xml.Xsl` is still needed. An extension function that no object supplies fails when the call runs (XPST0017), not at `Load`. An engine bug found on the way: a node that an extension function returns, or that is passed as a parameter, was built with another name pool, and a run keeps every tree in one pool, so its element names came out wrong (`<w>` as `<r>`); `ForeignNodeImporter` now copies such nodes into the run's pool. Unit tests: 29 new (27 Compat, 2 for the option); net8.0 5,738 passed, net462 5,737. Core XSLT shard 5,794 of 6,001 and QT3 13,915 (both unchanged), real-world 5/5, parity 51/51 on both frameworks. Not done here: running the parity corpus through Compat (P5-03); `msxsl:script`; `XsltArgumentList` entries are only read for the stylesheet's declared parameters and the namespaces it declares.
+
 ## P5-03 Run the parity corpus through Compat; extend it
 
-- [ ] Done
+- [x] Done
 
 **Scope.** `Xslt10ParityTests` uses `XsltCompiler` / `XsltTransformer`. Run the same 51 cases
 through `Compat.XslCompiledTransform`, and add cases the compiler path cannot reach: stylesheet
@@ -111,6 +113,8 @@ Stephen, recorded in `implementation-defined.md`.
 
 **Acceptance.** The corpus passes through both paths on net8.0 and net462; every difference is in
 `docs/compat-differences.md`.
+
+**Result (branch `p5-03-parity-through-compat`, stacked on P5-02).** All 51 corpus cases give the same bytes through `XTransform.Compat.XslCompiledTransform` as through `XsltCompiler` (39 match the reference, 12 are the documented differences), on net8.0 and net462: 102 parity tests. The Compat-only cases were not added to the corpus folders, because `eng/generate-parity-expected.ps1` runs a stylesheet and an input with no arguments, extension objects or resolvers. Instead the same calls were run on `System.Xml.Xsl.XslCompiledTransform` (.NET Framework 4.x, Windows PowerShell 5.1) and the results written into 20 unit tests, marked as such. That check found four things Compat had wrong, all fixed here: a UTF-8 `Stream` result starts with a byte order mark; `XsltSettings.EnableScript` only matters when the stylesheet has a `msxsl:script` block (`TrustedXslt` on an ordinary stylesheet loads); with no resolver `document()` reads files (it does not find nothing); and the framework has no `Stream` or `TextWriter` form of `Transform` that takes a `documentResolver`, so the four I had added are gone. `docs/compat-differences.md` gains 4 differences (14 to 17 in a new section: overload ambiguity, no network for `document()`, no `msxsl:script`, exception class names). Not changed: the 12 engine differences stay as they are. Whether Compat should hide any of them (for example the `indent` default of `method="html"`, or the sort collation) is a decision for Stephen and would be an option on `XslCompiledTransform` (public API), so it is not done here.
 
 ## P5-04 Missing runtime and static checks
 
