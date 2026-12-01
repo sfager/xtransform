@@ -24,8 +24,8 @@ collection/collection-003  # [missing-function] [Compare] collection() is not im
 collection/collection-004  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
 collection/collection-005  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
 collection/collection-006  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 't:initial-template' is in a reserved namespace; XTSE0650: xsl:call-template...
-copy/copy-1201  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'egrave'. Line 13, posit...
-copy/copy-1202  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'aelig'. Line 13, positi...
+copy/copy-1201  # [out-of-scope] [Compile] the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+copy/copy-1202  # [out-of-scope] [Compile] the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
 copy/copy-1301  # [harness-limit] [Compare] external parsed entity (feature dtd): the reader does not load external general entities, so the element content is empty
 copy/copy-1401  # [harness-limit] [Compare] external parsed entity with a high-byte character (feature dtd): the entity is not loaded, so the text between abcd and fgh is missing
 copy/copy-3702  # [output-mismatch] [Compare] xsl:copy of an element with in-scope namespaces gives `<p xmlns:f=... >xml</p>`; the assertion `tokenize(/*, '\|') = ''` fails; cause not found
@@ -34,7 +34,7 @@ date/date-064  # [output-mismatch] [Compare] format-time with a width modifier o
 date/date-072  # [output-mismatch] [Compare] dateTime minus dateTime across a year gives -P366DT4M where the test expects -P365DT19H4M; cause not found
 disable-output-escaping/doe-0409  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace; XPST0003: Expected a step...
 docbook/docbook-001  # [harness-limit] [Compare] DocBook's chunker needs an extension that writes several result documents (exsl:document, saxon:output, xt:document) and stops with xsl:message
-docbook/docbook-002  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'primary'. Line 38, posi...
+docbook/docbook-002  # [out-of-scope] [Compile] the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
 embedded-stylesheet/embedded-stylesheet-014  # [spurious-static-error] [Compare] use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
 embedded-stylesheet/embedded-stylesheet-015  # [spurious-static-error] [Compare] use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
 error/error-0010bb  # [out-of-scope] [Compare] XSLT 3.0 raises the static error XTSE0010 for an unknown instruction under forwards-compatible processing; XSLT 2.0 defers it to the dynamic error XTDE1450
@@ -53,7 +53,7 @@ function/function-1902  # [out-of-scope] [Compile] expected a result but got XTS
 id/id-001  # [output-mismatch] [Compare] document() with a fragment identifier returns the whole document where the test expects the element the ID names
 id/id-041  # [out-of-scope] [Compare] XPath 3.0 string concatenation operator || in a version 3.0 stylesheet
 id/id-043  # [spurious-dynamic-error] [Compare] expected a result but got internal XmlException: Root element is missing.
-include/include-0101  # [xml-input] [Compile] any-of: expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'child'. Line 5,...
+include/include-0101  # [out-of-scope] [Compile] the stylesheet's external parameter entity is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
 include/include-0102  # [spurious-static-error] [Compile] expected a result but got XTSE0165: Cannot retrieve stylesheet module at file:///C:/Code/dotnet/xtransform-p417/.testsuites/xslt30...
 include/include-0103  # [spurious-static-error] [Compile] expected a result but got XTSE0165: Cannot retrieve stylesheet module at file:///C:/Code/dotnet/xtransform-p417/.testsuites/xslt30...
 match/match-248  # [out-of-scope] [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 44
@@ -64,13 +64,13 @@ math/math-3315  # [implementation-limit] [Compile] decimal literals with more th
 mode/mode-1105  # [harness-limit] [Compare] the test starts with an initial mode and an initial context node (the doc element); the harness applies the initial mode to the document node
 namespace/namespace-0912  # [spurious-dynamic-error] [Run] expected a result but got XTTE0570: The value of variable $var does not match its required type
 namespace/namespace-2101  # [output-mismatch] [Compare] an attribute whose namespace prefix is chosen at run time keeps the name d7p1 and the assertion expects the namespace node soapenc on the element; namespace fixup does not copy the in-scope namespace
-namespace/namespace-2603  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2604  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2605  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration xmlns:m=""
-namespace/namespace-2606  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration
-namespace/namespace-2607  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration xmlns:n=""
+namespace/namespace-2603  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2604  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2605  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2606  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2607  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
 namespace/namespace-2608  # [serialization] [Compare] an empty element is written as "<b />" and the test matches the text "<b/>"
-namespace/namespace-2610  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclarations
+namespace/namespace-2610  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
 namespace/namespace-2615  # [output-mismatch] [Compare] xsl:element name="p:item" with xsl:namespace name="p" for another URI: the element keeps the prefix p; it must be given another prefix (conflict between the element and a namespace node)
 namespace/namespace-3005  # [spurious-dynamic-error] [Run] expected a result but got XTTE0570: The value of variable $n1 does not match its required type: Function argument cardinality violatio...
 namespace/namespace-3301  # [harness-limit] [Compare] assert evaluation failed: XPST0003: Unexpected character '{' (U+007B) at offset 20
@@ -270,19 +270,19 @@ use-when/use-when-0222  # [spurious-static-error] [Compare] use-when on the root
 use-when/use-when-0227  # [wrong-error-code] [Compare] use-when="false()" on the root has no effect, so the invalid version attribute is XTSE0110; the engine raises XTSE0010 for the removed root
 use-when/use-when-0406  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'doc-available' with arity 1
 variable/variable-4802  # [implementation-limit] [Compare] an XSLT 3.0 stylesheet (expand-text, xsl:mode): the 2.0 engine writes {.} as text
-whitespace/whitespace-011  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'space'. Line 16, positi...
+whitespace/whitespace-011  # [out-of-scope] [Compile] the stylesheet's external parameter entity is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
 whitespace/whitespace-015  # [output-mismatch] [Compare] white-space text nodes before xsl:sort inside an element with xml:space="preserve" are kept; the test expects them stripped
-xml-version/xml-version-012  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: The '͆' character, hexadecimal value 0x346, cannot be i...
-xml-version/xml-version-023  # [spurious-dynamic-error] [Run] expected a result but got XTDE0820: 'rĳk' is not a lexical QName, so it cannot name an element
-xml-version/xml-version-024  # [spurious-static-error] [Compile] expected a result but got XPST0003: Unexpected character 'ĳ' (U+0133) at offset 9
-xml-version/xml-version-025  # [spurious-static-error] [Compile] expected a result but got XTSE0020: xsl:function: 'x:Ĳ' is not a valid value for the attribute 'name'; XTSE0020: xsl:param: 'x:ĳ' ...
-xml-version/xml-version-026  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 12, position 21.
-xml-version/xml-version-027  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 13, position 21.
-xml-version/xml-version-028  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 13, position 21.
-xml-version/xml-version-029  # [serialization] [Compare] SERE0005: XML 1.1 name characters that XML 1.0 output may not contain are not rejected
-xml-version/xml-version-030  # [serialization] [Compare] SERE0006: XML 1.1 characters that XML 1.0 output may not contain are not rejected
-xml-version/xml-version-035  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 11, position 21.
-xml-version/xml-version-041  # [xml-input] [Compile] any-of: expected error SEPM0016, got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 11, posi...
-xml-version/xml-version-042  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 13, position 21.
+xml-version/xml-version-012  # [out-of-scope] [Compile] a name character outside the XML 1.0 Fourth Edition tables (U+0346) in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-023  # [out-of-scope] [Run] an element name with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml writer rejects it (P5-06)
+xml-version/xml-version-024  # [out-of-scope] [Compile] the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-025  # [out-of-scope] [Compile] the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-026  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-027  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-028  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-029  # [out-of-scope] [Compare] the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-030  # [out-of-scope] [Compare] the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-035  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-041  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-042  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
 xpath-default-namespace/xpath-default-namespace-0107  # [harness-limit] [Compare] assert evaluation failed: XPST0003: Unexpected character '{' (U+007B) at offset 10
 xpath-default-namespace/xpath-default-namespace-0201  # [output-mismatch] [Compare] strip-space with elements names resolved through xpath-default-namespace followed by a preserve-space: white space is kept where the test expects it stripped

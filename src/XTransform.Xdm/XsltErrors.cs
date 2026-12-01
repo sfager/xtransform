@@ -37,6 +37,9 @@ public static class XsltErrors
     /// <summary>Serialization error: a serialization parameter has an invalid value, such as a doctype-public that is not a public identifier. (Serialization 2.0 §3)</summary>
     public static readonly QName SEPM0016 = new QName("err", XPathErrors.Namespace, "SEPM0016");
 
+    /// <summary>Serialization error: XML 1.0 output holds a character that XML 1.0 does not allow, such as a control character from an XML 1.1 document. (Serialization 2.0 §7.1)</summary>
+    public static readonly QName SERE0006 = new QName("err", XPathErrors.Namespace, "SERE0006");
+
     /// <summary>Serialization error: the html method was asked to serialize a character in the range #x7F-#x9F. (Serialization 2.0 §7.1)</summary>
     public static readonly QName SERE0014 = new QName("err", XPathErrors.Namespace, "SERE0014");
 
