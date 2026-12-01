@@ -1,0 +1,7 @@
+{
+  "range-membership": 74.7,
+  "deep-recursion": 28.7,
+  "decimal-arithmetic": 270.7,
+  "million-item-loop": 337.8,
+  "tokenize-and-regex": 76.2
+}

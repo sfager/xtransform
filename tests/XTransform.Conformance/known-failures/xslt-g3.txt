@@ -70,7 +70,6 @@ namespace/namespace-2610  # [out-of-scope] [Compare] undeclare-prefixes with XML
 namespace/namespace-2615  # [output-mismatch] [Compare] xsl:element name="p:item" with xsl:namespace name="p" for another URI: the element keeps the prefix p; it must be given another prefix (conflict between the element and a namespace node)
 namespace/namespace-3005  # [spurious-dynamic-error] [Run] expected a result but got XTTE0570: The value of variable $n1 does not match its required type: Function argument cardinality violatio...
 namespace/namespace-3301  # [harness-limit] [Compare] assert evaluation failed: XPST0003: Unexpected character '{' (U+007B) at offset 20
-normalize-unicode/normalize-unicode-008  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out
 normalize-unicode/normalize-unicode-015  # [serialization] [Compare] characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 number/number-0802  # [implementation-limit] [Compare] xsl:number words are English only; the test asks for another language
 number/number-0807  # [spurious-dynamic-error] [Run] any-of: expected a result but got XTDE0980: xsl:number value '1.0E100' cannot be converted to a non-negative integer | expected a resu...
@@ -149,10 +148,6 @@ unicode-90/unicode90-C-019  # [suite-defect] [Compare] U+FFFE and U+FFFF are lis
 unicode-90/unicode90-C-021  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
 unicode-90/unicode90-C-023  # [suite-defect] [Compare] the quantifier is {count-2}, negative for a category with fewer than two characters: an invalid regular expression
 unicode-90/unicode90-C-025  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
-unicode-90/unicode90-C-027  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-C-028  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-C-029  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-C-030  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
 unicode-90/unicode90-C-031  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
 unicode-90/unicode90-C-033  # [suite-defect] [Compare] the stylesheet compares replace() results with the empty content of the c elements (fn-replace3, fn-replace5)
 unicode-90/unicode90-C-035  # [suite-defect] [Compare] the stylesheet compares replace() results with the empty content of the c elements (fn-replace3, fn-replace5)
@@ -170,10 +165,6 @@ unicode-90/unicode90-Cn-019  # [suite-defect] [Compare] U+FFFE and U+FFFF are li
 unicode-90/unicode90-Cn-021  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
 unicode-90/unicode90-Cn-023  # [suite-defect] [Compare] the quantifier is {count-2}, negative for a category with fewer than two characters: an invalid regular expression
 unicode-90/unicode90-Cn-025  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
-unicode-90/unicode90-Cn-027  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-Cn-028  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-Cn-029  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-Cn-030  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
 unicode-90/unicode90-Cn-031  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
 unicode-90/unicode90-Cn-033  # [suite-defect] [Compare] the stylesheet compares replace() results with the empty content of the c elements (fn-replace3, fn-replace5)
 unicode-90/unicode90-Cn-035  # [suite-defect] [Compare] the stylesheet compares replace() results with the empty content of the c elements (fn-replace3, fn-replace5)

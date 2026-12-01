@@ -192,7 +192,15 @@ out of scope.
 
 ## P5-08 Performance review
 
-- [ ] Done
+- [x] Done
+
+**Result (branch `p5-08-performance`).** The nine timeouts are fixed or explained: eight `unicode-90` tests pass in 1 to 2
+seconds (stale entries) and `normalize-unicode-008` went from 47 s to 0.8 s once a comparison with a range stopped building
+the range. The review also found a process-ending stack overflow on deep `xsl:function` recursion (now `XTDE0810`) and a
+2.7x slowdown of decimal division after P5-07 (recorded, not changed). Five scenarios are tracked in
+`bench/XTransform.Benchmarks/TrackedScenarios.cs` with a baseline in `bench/baseline.json`, a 3x regression check and a CI
+job that does not gate. The record, machine and date are in [benchmarks.md](benchmarks.md).
+Now: `unicode-90` 1,337 of 1,460, combined 7,177 of 7,461.
 
 **Scope.** Eight `unicode-90` C and Cn tests and `normalize-unicode-008` time out. Find out
 whether they are slow because of an algorithm (regex over a large input, normalization) or
