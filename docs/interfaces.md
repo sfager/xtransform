@@ -23,6 +23,7 @@ Conventions used below:
 9. [Evaluation](#evaluation) — `ExpressionNode`, `DynamicContext`
 10. [Output](#output) — `IResultReceiver`
 11. [Public API](#public-api) — `XsltCompiler`, `XsltExecutable`, `XsltTransformer`
+12. [Compat API](#compat-api) — `XslCompiledTransform`
 
 ---
 
@@ -629,6 +630,7 @@ public sealed class XsltCompilerOptions
     public IResourceResolver? ResourceResolver { get; init; }       // default: file system, no network
     public IReadOnlyDictionary<string, IExtensionFunction>? ExtensionFunctions { get; init; }
     public bool TreatWarningsAsErrors { get; init; }
+    public bool AllowDocumentFunction { get; init; } = true;        // false: document() raises XTDE1160 (P5-02; used by Compat for XsltSettings.EnableDocumentFunction)
     public Uri? BaseUri { get; init; }
 }
 
@@ -704,3 +706,73 @@ public sealed class XsltMessage
     public SourceSpan Location { get; }
 }
 ```
+
+---
+
+## Compat API
+
+Project: `XTransform.Compat`, namespace `XTransform.Compat` (P5-02). A drop-in for `System.Xml.Xsl.XslCompiledTransform`:
+swapping the `using` line is the whole migration. `XsltArgumentList` and `XsltSettings` are **not** redefined; the
+framework's own types from `System.Xml.Xsl` are used (they exist on net462, netstandard2.0 and net8.0).
+
+```csharp
+namespace XTransform.Compat;
+
+public sealed class XslCompiledTransform
+{
+    public XslCompiledTransform();
+    public XslCompiledTransform(bool enableDebug);                   // enableDebug is accepted and ignored
+
+    /// <summary>The xsl:output of the loaded stylesheet as writer settings; null before Load.</summary>
+    public XmlWriterSettings? OutputSettings { get; }
+
+    public void Load(string stylesheetUri);
+    public void Load(string stylesheetUri, XsltSettings? settings, XmlResolver? stylesheetResolver);
+    public void Load(XmlReader stylesheet);
+    public void Load(XmlReader stylesheet, XsltSettings? settings, XmlResolver? stylesheetResolver);
+    public void Load(IXPathNavigable stylesheet);
+    public void Load(IXPathNavigable stylesheet, XsltSettings? settings, XmlResolver? stylesheetResolver);
+
+    public void Transform(string inputUri, string resultsFile);
+    public void Transform(string inputUri, XmlWriter results);
+    public void Transform(string inputUri, XsltArgumentList? arguments, XmlWriter results);
+    public void Transform(string inputUri, XsltArgumentList? arguments, Stream results);
+    public void Transform(string inputUri, XsltArgumentList? arguments, TextWriter results);
+    public void Transform(XmlReader input, XmlWriter results);
+    public void Transform(XmlReader input, XsltArgumentList? arguments, XmlWriter results);
+    public void Transform(XmlReader input, XsltArgumentList? arguments, Stream results);
+    public void Transform(XmlReader input, XsltArgumentList? arguments, TextWriter results);
+    public void Transform(XmlReader input, XsltArgumentList? arguments, XmlWriter results, XmlResolver? documentResolver);
+    public void Transform(XmlReader input, XsltArgumentList? arguments, Stream results, XmlResolver? documentResolver);
+    public void Transform(XmlReader input, XsltArgumentList? arguments, TextWriter results, XmlResolver? documentResolver);
+    public void Transform(IXPathNavigable input, XmlWriter results);
+    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, XmlWriter results);
+    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, Stream results);
+    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, TextWriter results);
+    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, XmlWriter results, XmlResolver? documentResolver);
+    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, Stream results, XmlResolver? documentResolver);
+    public void Transform(IXPathNavigable input, XsltArgumentList? arguments, TextWriter results, XmlResolver? documentResolver);
+}
+```
+
+Behaviour, where it is not obvious from the framework's documentation:
+
+- **Errors.** A stylesheet error from `Load` is thrown as `System.Xml.Xsl.XsltCompileException`; a run error from `Transform` as
+  `System.Xml.Xsl.XsltException`. The engine's exception (with its error code) is the `InnerException`.
+- **Parameters.** Only the global `xsl:param`s the stylesheet declares are read from the `XsltArgumentList`
+  (`GetParam(local, namespaceUri)`; the list cannot be enumerated). CLR values map to XDM as in XSLT 1.0: `string` to `xs:string`,
+  `bool` to `xs:boolean`, every other number to `xs:double`, `XPathNavigator` / `XPathNodeIterator` / `IXPathNavigable` to nodes.
+- **Extension objects.** For each namespace URI declared in the stylesheet that has an object in the list
+  (`GetExtensionObject(uri)`), every public instance method becomes an extension function of that name and arity. Arguments and results
+  are converted as for parameters (and back: `string`, `bool`, `double`, other numeric types, `XPathNavigator`, `XPathNodeIterator`;
+  `void` is the empty sequence). Overloads of the same arity are chosen by the argument types at the call. The stylesheet is compiled
+  again when the set of extension objects changes, so a stylesheet whose only static errors are unknown functions (XPST0017) loads
+  without error and reports them at the first `Transform`.
+- **`XsltSettings`.** `EnableDocumentFunction` false (the default) makes `document()` raise XTDE1160
+  (`XsltCompilerOptions.AllowDocumentFunction`). `EnableScript` true throws `NotSupportedException`: `msxsl:script` is not supported.
+  `msxsl:node-set()` (`urn:schemas-microsoft-com:xslt`) and `exsl:node-set()` (`http://exslt.org/common`) return their argument.
+- **`XmlResolver`.** A stylesheet resolver is used for `xsl:include`, `xsl:import` and, when enabled, `document()`; a
+  `documentResolver` passed to `Transform` replaces it for `document()`. With none, the file system is used and the network is not.
+- **`OutputSettings`.** Reflects the unnamed `xsl:output` (method, indent, omit-xml-declaration, encoding, standalone).
+  Transforming to a `Stream` or `TextWriter` serializes with the stylesheet's `xsl:output`; to an `XmlWriter` the writer's own
+  settings apply.
