@@ -4,12 +4,6 @@
 output/output-0285	serialization	an empty element is written as "<ok />" and the test matches the text "<ok/>"
 output/output-0311	serialization	a DOCTYPE with both public and system identifiers is not written as the test's text pattern expects
 namespace/namespace-2608	serialization	an empty element is written as "<b />" and the test matches the text "<b/>"
-namespace/namespace-2603	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2604	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2605	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:m=""
-namespace/namespace-2606	serialization	XML 1.1 output does not write the namespace undeclaration
-namespace/namespace-2607	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2610	serialization	XML 1.1 output does not write the namespace undeclarations
 normalize-unicode/normalize-unicode-010	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 normalize-unicode/normalize-unicode-011	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 normalize-unicode/normalize-unicode-012	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
@@ -62,8 +56,6 @@ error/error-0640f	dynamic-error-not-raised	a circularity through a variable used
 error/error-FODC0002a	dynamic-error-not-raised	document() of a resource that cannot be read recovers with an empty sequence (the recoverable error XTRE1160); the test expects FODC0002 or FODC0005
 strip-space/strip-space-023	harness-limit	the source document's context node is a white-space text node the stylesheet strips, so the test expects no context item (XPDY0002); the harness gives the document node
 type/type-0168a	dynamic-error-not-raised	xs:QName() with an argument that is not a string literal is not rejected (XPTY0004); the engine resolves the prefix at run time
-xml-version/xml-version-029	serialization	SERE0005: XML 1.1 name characters that XML 1.0 output may not contain are not rejected
-xml-version/xml-version-030	serialization	SERE0006: XML 1.1 characters that XML 1.0 output may not contain are not rejected
 collection/collection-001	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
 collection/collection-002	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
 collection/collection-003	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
@@ -80,3 +72,26 @@ use-when/use-when-0116	spurious-static-error	use-when on the root of an included
 use-when/use-when-0222	spurious-static-error	use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
 use-when/use-when-0227	wrong-error-code	use-when="false()" on the root has no effect, so the invalid version attribute is XTSE0110; the engine raises XTSE0010 for the removed root
 format-number/format-number-047	implementation-limit	a decimal literal of more than 28 digits is rejected (xs:decimal is limited to System.Decimal, P5-07)
+namespace/namespace-2603	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2604	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2605	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2606	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2607	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2610	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+xml-version/xml-version-012	out-of-scope	a name character outside the XML 1.0 Fourth Edition tables (U+0346) in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-023	out-of-scope	an element name with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml writer rejects it (P5-06)
+xml-version/xml-version-024	out-of-scope	the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-025	out-of-scope	the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-026	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-027	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-028	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-029	out-of-scope	the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-030	out-of-scope	the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-035	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-041	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-042	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+copy/copy-1201	out-of-scope	the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+copy/copy-1202	out-of-scope	the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+docbook/docbook-002	out-of-scope	the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+include/include-0101	out-of-scope	the stylesheet's external parameter entity is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+whitespace/whitespace-011	out-of-scope	the stylesheet's external parameter entity is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)

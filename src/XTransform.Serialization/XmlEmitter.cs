@@ -638,15 +638,48 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
 
         FlushPendingStart();
         EnsureHeader();
-        if (_cdataStack.Count > 0 && _cdataStack.Peek())
+        try
         {
-            WriteCData(text);
+            if (_cdataStack.Count > 0 && _cdataStack.Peek())
+            {
+                WriteCData(text);
+            }
+            else
+            {
+                WriteText(text);
+            }
         }
-        else
+        catch (ArgumentException) when (!_xml11 && HasCharacterXml10Forbids(text))
         {
-            WriteText(text);
+            throw InvalidCharacter();
         }
     }
+
+    // Serialization 2.0 §7.1 (SERE0006): XML 1.0 output may not hold a character that XML 1.0 does not allow, such as the control
+    // characters a document that declares XML 1.1 may contain.
+    private static bool HasCharacterXml10Forbids(string text)
+    {
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (XmlConvert.IsXmlChar(text[i]))
+            {
+                continue;
+            }
+
+            if (i + 1 < text.Length && XmlConvert.IsXmlSurrogatePair(text[i + 1], text[i]))
+            {
+                i++;
+                continue;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private static XsltDynamicException InvalidCharacter() =>
+        new XsltDynamicException(XsltErrors.SERE0006, "a character in the result is not allowed in XML 1.0 output", SourceSpan.None);
 
     // XML 1.1 output writes the control characters XML 1.0 forbids as character references (Serialization 1.0 §7.1).
     private void WriteText(string text)
@@ -693,7 +726,15 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
 
         if (!_xml11)
         {
-            _writer.WriteAttributeString(prefix, localName, namespaceUri, value);
+            try
+            {
+                _writer.WriteAttributeString(prefix, localName, namespaceUri, value);
+            }
+            catch (ArgumentException) when (HasCharacterXml10Forbids(value))
+            {
+                throw InvalidCharacter();
+            }
+
             return;
         }
 
@@ -843,14 +884,28 @@ internal sealed class XmlEmitter : IResultReceiver, IDisposable
     {
         FlushPendingStart();
         EnsureHeader();
-        _writer.WriteComment(text);
+        try
+        {
+            _writer.WriteComment(text);
+        }
+        catch (ArgumentException) when (!_xml11 && HasCharacterXml10Forbids(text))
+        {
+            throw InvalidCharacter();
+        }
     }
 
     private void CoreProcessingInstruction(string target, string data)
     {
         FlushPendingStart();
         EnsureHeader();
-        _writer.WriteProcessingInstruction(target, data);
+        try
+        {
+            _writer.WriteProcessingInstruction(target, data);
+        }
+        catch (ArgumentException) when (!_xml11 && HasCharacterXml10Forbids(data))
+        {
+            throw InvalidCharacter();
+        }
     }
 
     private void CoreIndent(int depth)

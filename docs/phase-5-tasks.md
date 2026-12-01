@@ -163,7 +163,7 @@ The 31 that stay have their reason in `eng/known-failure-causes.txt`: 5 `collect
 
 ## P5-06 XML 1.1 input and output
 
-- [ ] Done
+- [x] Done
 
 **Scope.** About 13 entries: stylesheets and sources that use XML 1.1 names or namespace
 undeclarations (`xml-input`, 7) and output that must write `xmlns:n=""` and the `<b/>` form
@@ -173,6 +173,8 @@ net8.0 and netstandard2.0 first; if none can read XML 1.1, decide with Stephen w
 out of scope for v1 and say so in decisions.md.
 
 **Acceptance.** The entries pass, or the decision to leave them is recorded with the reason.
+
+**Result (branch `p5-06-xml11`; decided by Stephen).** `System.Xml` cannot do full XML 1.1 on any target (it rejects `xmlns:p=""`, name characters beyond the XML 1.0 Fourth Edition tables in the reader and the writer, and the engine reads no external DTD subset by design), so **full XML 1.1 is out of scope for v1**; decisions.md D2 and implementation-defined.md say what works and what does not. Added: XML 1.0 output that holds a character XML 1.0 forbids (a control character from an XML 1.1 document) raises **SERE0006** in text, attributes, comments and processing instructions (`XsltErrors.SERE0006`, a new public constant in `PublicAPI.Unshipped.txt`; 5 unit tests). The 23 entries (6 `namespace`, 12 `xml-version`, 5 entity) are reclassified `out-of-scope` with a reason each; no test passes that did not before: core 5,835 of 6,001, `unicode-90` 1,329, QT3 13,915 (0 failed), parity 101/101, real-world 5/5, unit tests net8.0 5,860 and net462 5,859. I tried writing `xmlns:p=""` through a filter on the writer and reverted it: an `xsl:element` child must inherit its parent's namespace nodes, which no receiver records (`inherit-namespaces` is validated but not modelled), so the output would have had wrong undeclarations.
 
 ## P5-07 Implementation limits
 
