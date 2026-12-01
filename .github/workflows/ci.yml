@@ -108,11 +108,11 @@ jobs:
       - name: Enforce baseline
         run: bash eng/check-conformance-baseline.sh
 
-  # XSLT conformance (gate G3) runs as two shards so a pull request gets fast feedback:
+  # XSLT conformance (gates G3 to G5) runs as two shards so a pull request gets fast feedback:
   #   core       everything except the Unicode 9.0 stress set (about 2 minutes)
   #   unicode-90 the stress set (its inputs are up to 54 MB; about 20 minutes on a developer machine in Release)
   # A failing test that is not listed in known-failures/xslt-g3.txt fails the shard, and
-  # eng/check-xslt-baseline.sh enforces the per-shard floors and the combined 40% gate.
+  # eng/check-xslt-baseline.sh enforces the per-shard floors and the combined pass-rate floor.
   conformance-xslt:
     name: Conformance (XSLT ${{ matrix.shard }})
     runs-on: ubuntu-latest
@@ -174,9 +174,9 @@ jobs:
       - name: Enforce shard baseline
         run: bash eng/check-xslt-baseline.sh
 
-  # Combines both shard summaries and enforces the gate G3 pass-rate (>= 40% of in-scope tests).
+  # Combines both shard summaries and enforces the combined pass-rate floor (xslt-baseline.json minimumPassRate, 95%).
   xslt-gate:
-    name: XSLT gate G3 (combined)
+    name: XSLT pass-rate floor (combined)
     runs-on: ubuntu-latest
     needs: conformance-xslt
     steps:

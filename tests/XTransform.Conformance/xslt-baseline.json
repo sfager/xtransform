@@ -1,6 +1,6 @@
 {
-  "description": "Pass-count floors for the XSLT conformance harness (gate G3). CI fails a shard whose passed count drops more than 5 below the figure here or whose in-scope count drifts by more than 1%, and fails the combined run if passed / in-scope falls below 'minimumPassRate'. Update this file only in a dedicated commit that explains the change (engine improvement, test-suite pin bump, filter revision).",
-  "gate": "G3",
+  "description": "Pass-count floors for the XSLT conformance harness (gates G3 to G5). CI fails a shard whose passed count drops more than 5 below the figure here or whose in-scope count drifts by more than 1%, and fails the combined run if passed / in-scope falls below 'minimumPassRate'. Update this file only in a dedicated commit that explains the change (engine improvement, test-suite pin bump, filter revision).",
+  "gate": "G5",
   "suite": "xslt30-test",
   "xsltCommit": "see eng/test-suites.env",
   "measuredAt": "2026-11-30",
@@ -10,6 +10,6 @@
   "unicode90Passed": 1329,
   "inScopeCount": 7461,
   "passed": 7123,
-  "minimumPassRate": 0.40,
+  "minimumPassRate": 0.95,
   "g4MinimumPassRate": 0.90
 }
