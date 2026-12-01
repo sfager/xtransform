@@ -21,6 +21,9 @@
 		"vscode": {
 			"settings": {},
 			"extensions": [
+				"ms-vscode.vscode-node-azure-pack",
+				"ms-mssql.mssql",
+				"humao.rest-client",
 				"streetsidesoftware.code-spell-checker"
 			]
 		}
@@ -39,7 +42,7 @@
 	},
 
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	"forwardPorts": [5000, 5001],
+	//"forwardPorts": [5000, 5001],
 
     "mounts": [
         {
