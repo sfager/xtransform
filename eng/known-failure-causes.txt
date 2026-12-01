@@ -64,3 +64,19 @@ strip-space/strip-space-023	harness-limit	the source document's context node is 
 type/type-0168a	dynamic-error-not-raised	xs:QName() with an argument that is not a string literal is not rejected (XPTY0004); the engine resolves the prefix at run time
 xml-version/xml-version-029	serialization	SERE0005: XML 1.1 name characters that XML 1.0 output may not contain are not rejected
 xml-version/xml-version-030	serialization	SERE0006: XML 1.1 characters that XML 1.0 output may not contain are not rejected
+collection/collection-001	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-002	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-003	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-004	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-005	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+docbook/docbook-001	harness-limit	DocBook's chunker needs an extension that writes several result documents (exsl:document, saxon:output, xt:document) and stops with xsl:message
+id/id-041	out-of-scope	XPath 3.0 string concatenation operator || in a version 3.0 stylesheet
+function/function-0302	out-of-scope	XPath 3.0 string concatenation operator || in the stylesheet
+sequence/sequence-0132	out-of-scope	needs xsl:sequence with a sequence constructor (XSLT 3.0); in XSLT 2.0 that content is the static error XTSE0010
+error/error-0010bb	out-of-scope	XSLT 3.0 raises the static error XTSE0010 for an unknown instruction under forwards-compatible processing; XSLT 2.0 defers it to the dynamic error XTDE1450
+embedded-stylesheet/embedded-stylesheet-014	spurious-static-error	use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+embedded-stylesheet/embedded-stylesheet-015	spurious-static-error	use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+use-when/use-when-0116	spurious-static-error	use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+use-when/use-when-0222	spurious-static-error	use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+use-when/use-when-0227	wrong-error-code	use-when="false()" on the root has no effect, so the invalid version attribute is XTSE0110; the engine raises XTSE0010 for the removed root
+format-number/format-number-047	implementation-limit	a decimal literal of more than 28 digits is rejected (xs:decimal is limited to System.Decimal, P5-07)

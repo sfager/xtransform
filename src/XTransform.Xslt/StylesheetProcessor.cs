@@ -186,6 +186,12 @@ internal static class StylesheetProcessor
         {
             if (element.Children[i] is StylesheetElement child)
             {
+                // XSLT 2.0 §3.6.2: a top-level element from another namespace is data; its attributes are not value templates.
+                if (element.IsXsltElement && element.Name.LocalName is "stylesheet" or "transform" && !child.IsXsltElement)
+                {
+                    continue;
+                }
+
                 ParseAvts(child, bag);
             }
         }

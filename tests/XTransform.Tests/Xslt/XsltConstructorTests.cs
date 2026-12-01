@@ -93,23 +93,22 @@ internal sealed class XsltConstructorTests
     }
 
     [Test]
-    public void Comment_ContainingDoubleHyphen_RaisesXtde0450()
+    public void Comment_ContainingDoubleHyphen_InsertsASpaceAfterTheFirstHyphen()
     {
+        // XSLT 2.0 §11.4: a space follows any hyphen that is followed by another hyphen; it is not an error.
         string xsl = Wrap(
             "<xsl:template match='/'><xsl:comment>bad -- content</xsl:comment></xsl:template>");
 
-        XsltDynamicException ex = Assert.Throws<XsltDynamicException>(() => Transform(xsl, "<doc/>"))!;
-        Assert.That(ex.ErrorCode, Is.EqualTo(XsltErrors.XTDE0450));
+        AssertOutput(xsl, "<doc/>", "<!--bad - - content-->");
     }
 
     [Test]
-    public void Comment_EndingInHyphen_RaisesXtde0450()
+    public void Comment_EndingInHyphen_InsertsASpaceAtTheEnd()
     {
         string xsl = Wrap(
             "<xsl:template match='/'><xsl:comment>oops-</xsl:comment></xsl:template>");
 
-        XsltDynamicException ex = Assert.Throws<XsltDynamicException>(() => Transform(xsl, "<doc/>"))!;
-        Assert.That(ex.ErrorCode, Is.EqualTo(XsltErrors.XTDE0450));
+        AssertOutput(xsl, "<doc/>", "<!--oops- -->");
     }
 
     // ── xsl:processing-instruction ──────────────────────────────────────────
