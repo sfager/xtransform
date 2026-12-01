@@ -25,11 +25,13 @@ internal static class UseWhenEvaluator
     public static bool Evaluate(
         string expression,
         NamespaceBindings namespaces,
-        SourceSpan location)
+        SourceSpan location,
+        string xpathDefaultNamespace = "")
     {
+        // XSLT 2.0 §5.2: the xpath-default-namespace in scope on the element is the default element/type namespace.
         IStaticNamespaceResolver resolver = new NamespaceBindingsResolver(
             namespaces,
-            defaultElementNamespace: string.Empty,
+            defaultElementNamespace: xpathDefaultNamespace,
             defaultFunctionNamespace: BuiltInFunctionLibrary.FnNamespace);
 
         CompiledExpression compiled = XPathCompiler.ParseAndCompile(

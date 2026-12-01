@@ -98,7 +98,7 @@ internal static class StylesheetProcessor
         {
             try
             {
-                keep = UseWhenEvaluator.Evaluate(useWhen, element.InScopeNamespaces, element.Location);
+                keep = UseWhenEvaluator.Evaluate(useWhen, element.InScopeNamespaces, element.Location, element.XPathDefaultNamespace);
             }
             catch (XTransformException ex)
             {

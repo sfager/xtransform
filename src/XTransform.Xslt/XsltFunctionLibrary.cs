@@ -201,7 +201,7 @@ internal sealed class XsltFunctionLibrary : FunctionLibrary
 
     private static UnparsedEntity? UnparsedEntityOf(DynamicContext context, XdmSequence nameArg, QName errorCode)
     {
-        if (context.ContextItem is not XdmNode node || node.Handle.Tree.GetKind(0) != XdmNodeKind.Document)
+        if (context.ContextItem is not XdmNode node || node.Handle.Tree.GetKind(0) != XdmNodeKind.Document || node.Handle.Tree.HasImplicitDocument)
         {
             throw new XsltDynamicException(errorCode, "The context item must be a node in a tree rooted at a document node", SourceSpan.None);
         }
@@ -313,7 +313,7 @@ internal sealed class XsltFunctionLibrary : FunctionLibrary
         // must exist and be rooted at a document node.
         XdmNode? node = top ?? context.ContextItem as XdmNode;
         TinyTree? tree = node?.Handle.Tree;
-        if (tree is null || tree.GetKind(0) != XdmNodeKind.Document)
+        if (tree is null || tree.GetKind(0) != XdmNodeKind.Document || tree.HasImplicitDocument)
         {
             throw new XsltDynamicException(XsltErrors.XTDE1270, "key() needs a node in a tree whose root is a document node", SourceSpan.None);
         }

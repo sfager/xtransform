@@ -340,6 +340,7 @@ internal static class StylesheetValueValidator
         // Flags (yes | no).
         Add("param with-param", "tunnel", new Rule(Kind.YesNo));
         Add("param", "required", new Rule(Kind.YesNo));
+        Add("function", "override", new Rule(Kind.YesNo));
         Add("copy copy-of", "copy-namespaces", new Rule(Kind.YesNo));
         Add("copy element", "inherit-namespaces", new Rule(Kind.YesNo));
         Add("value-of text", "disable-output-escaping", new Rule(Kind.YesNo));

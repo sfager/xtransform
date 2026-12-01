@@ -134,15 +134,9 @@ internal sealed class BuiltInFunctionLibrary : FunctionLibrary
 
     private void RegisterAccessors()
     {
-        // F&O §2.1 fn:node-name: 0-arg (uses context) and 1-arg
-        Register("node-name", 0, ST_QName_ZeroOrOne, System.Array.Empty<SequenceType>(),
-            AccessorFunctions.FnNodeName0);
+        // F&O (XPath 2.0) §2.1 fn:node-name and §2.2 fn:nilled take one argument; the context-item forms are XPath 3.0 (XPST0017 here).
         Register("node-name", 1, ST_QName_ZeroOrOne, new[] { ST_Node_ZeroOrOne },
             AccessorFunctions.FnNodeName1);
-
-        // F&O §2.2 fn:nilled: 0-arg and 1-arg
-        Register("nilled", 0, ST_Boolean_ZeroOrOne, System.Array.Empty<SequenceType>(),
-            AccessorFunctions.FnNilled0);
         Register("nilled", 1, ST_Boolean_ZeroOrOne, new[] { ST_Node_ZeroOrOne },
             AccessorFunctions.FnNilled1);
 

@@ -192,8 +192,19 @@ internal sealed partial class TinyTree
     /// <summary>Returns the NamePool name code, or -1 for anonymous nodes (document, text, comment).</summary>
     internal int GetNameCode(int index) => _nameCode[index];
 
-    /// <summary>Returns the parent node index, or -1 for the document node.</summary>
-    internal int GetParent(int index) => _parent[index];
+    /// <summary>
+    /// True when node 0 is a document node that only holds a constructed item (an element, comment, text or processing instruction
+    /// that is not part of any document): the item has no parent and its tree is not rooted at a document node. Set once, by the
+    /// builder, before the tree is shared.
+    /// </summary>
+    internal bool HasImplicitDocument { get; set; }
+
+    /// <summary>Returns the parent node index, or -1 for the document node (and for an item held by an implicit document).</summary>
+    internal int GetParent(int index)
+    {
+        int parent = _parent[index];
+        return parent == 0 && HasImplicitDocument ? -1 : parent;
+    }
 
     /// <summary>Returns the next-sibling index, or -1 when this is the last sibling.</summary>
     internal int GetNextSibling(int index) => _next[index];

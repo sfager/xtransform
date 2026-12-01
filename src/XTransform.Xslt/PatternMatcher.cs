@@ -137,6 +137,12 @@ internal static class PatternMatcher
     {
         if (path.Anchor == PatternAnchor.Root)
         {
+            // A rooted pattern needs a document node at the top of the tree; a constructed item has none.
+            if (current.Handle.Tree.HasImplicitDocument)
+            {
+                return false;
+            }
+
             // The step just before the first step must be the document node.
             StepCombinator firstComb = path.Steps[0].Combinator;
             XdmNode? parent = current.Parent;

@@ -30,13 +30,13 @@ internal sealed class UseWhenFunctionLibrary : FunctionLibrary
                  new[] { SeqStringOne() },
                  ns => (ctx, args) => new SingleItemIterator(XdmAtomicValue.String(
                      SystemFunctions.SystemProperty(args[0].FirstOrNull()?.GetStringValue() ?? string.Empty, ns))));
-        Register("function-available", 1, SeqBoolOne(),
+        RegisterBound("function-available", 1, SeqBoolOne(),
                  new[] { SeqStringOne() },
-                 (ctx, args) => new SingleItemIterator(XdmAtomicValue.Boolean(FunctionAvailable(args[0], arity: -1))));
-        Register("function-available", 2, SeqBoolOne(),
+                 ns => (ctx, args) => new SingleItemIterator(XdmAtomicValue.Boolean(FunctionAvailable(args[0], arity: -1, ns))));
+        RegisterBound("function-available", 2, SeqBoolOne(),
                  new[] { SeqStringOne(), SeqIntOne() },
-                 (ctx, args) => new SingleItemIterator(XdmAtomicValue.Boolean(
-                     FunctionAvailable(args[0], arity: (int)((XdmAtomicValue)args[1].FirstOrNull()!).AsInt64()))));
+                 ns => (ctx, args) => new SingleItemIterator(XdmAtomicValue.Boolean(
+                     FunctionAvailable(args[0], arity: (int)((XdmAtomicValue)args[1].FirstOrNull()!).AsInt64(), ns))));
         RegisterBound("element-available", 1, SeqBoolOne(),
                  new[] { SeqStringOne() },
                  ns => (ctx, args) => new SingleItemIterator(XdmAtomicValue.Boolean(
@@ -77,12 +77,17 @@ internal sealed class UseWhenFunctionLibrary : FunctionLibrary
     // XSLT 2.0 §16.6.1 — reports whether the named function could be bound here.
     // For the use-when static context we only recognise the three allowed XSLT functions
     // and anything the built-in XPath library exposes.
-    private static bool FunctionAvailable(XdmSequence nameArg, int arity)
+    private static bool FunctionAvailable(XdmSequence nameArg, int arity, IStaticNamespaceResolver staticNamespaces)
     {
         string qname = nameArg.FirstOrNull()?.GetStringValue() ?? string.Empty;
-        if (qname.Length == 0)
+
+        // XSLT 2.0 §16.6.1 (XTDE1400): the name must be a lexical QName whose prefix is bound where the call is.
+        if (!SystemFunctions.TryResolveName(qname.Trim(), staticNamespaces, out _, out _))
         {
-            return false;
+            throw new XsltDynamicException(
+                XsltErrors.XTDE1400,
+                $"function-available: '{qname}' is not a lexical QName whose prefix is bound",
+                SourceSpan.None);
         }
 
         // The spec says the function name is interpreted using the in-scope namespaces. We

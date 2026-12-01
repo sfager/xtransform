@@ -219,7 +219,7 @@ internal sealed class AccessorFunctionTests
         DynamicContext ctx = NewRoot().WithContextItem(root, 1, 1);
 
         // Act
-        List<XdmItem> result = Drain(Compile("fn:node-name()").Root.Iterate(ctx));
+        List<XdmItem> result = Drain(Compile("fn:node-name(.)").Root.Iterate(ctx));
 
         // Assert
         Assert.That(result, Has.Count.EqualTo(1));
@@ -236,7 +236,7 @@ internal sealed class AccessorFunctionTests
         DynamicContext ctx = NewRoot().WithContextItem(doc, 1, 1);
 
         // Act
-        List<XdmItem> result = Drain(Compile("fn:node-name()").Root.Iterate(ctx));
+        List<XdmItem> result = Drain(Compile("fn:node-name(.)").Root.Iterate(ctx));
 
         // Assert — document nodes have no name
         Assert.That(result, Is.Empty);
@@ -252,7 +252,7 @@ internal sealed class AccessorFunctionTests
         DynamicContext ctx = NewRoot().WithContextItem(root, 1, 1);
 
         // Act
-        List<XdmItem> result = Drain(Compile("fn:nilled()").Root.Iterate(ctx));
+        List<XdmItem> result = Drain(Compile("fn:nilled(.)").Root.Iterate(ctx));
 
         // Assert
         Assert.That(result, Has.Count.EqualTo(1));
@@ -260,7 +260,6 @@ internal sealed class AccessorFunctionTests
     }
 
     [TestCase("fn:nilled(.)")]
-    [TestCase("fn:nilled()")]
     public void FnNilled_DocumentNode_ReturnsEmpty(string expression)
     {
         // Arrange

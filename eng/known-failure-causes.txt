@@ -57,3 +57,10 @@ use-when/use-when-0119	output-mismatch	the template guarded by use-when="contain
 variable/variable-4802	implementation-limit	an XSLT 3.0 stylesheet (expand-text, xsl:mode): the 2.0 engine writes {.} as text
 whitespace/whitespace-015	output-mismatch	white-space text nodes before xsl:sort inside an element with xml:space="preserve" are kept; the test expects them stripped
 xpath-default-namespace/xpath-default-namespace-0201	output-mismatch	strip-space with elements names resolved through xpath-default-namespace followed by a preserve-space: white space is kept where the test expects it stripped
+error/error-0640d	dynamic-error-not-raised	a circularity through a variable used in a match pattern (a global param whose value applies templates whose patterns use it) is not detected
+error/error-0640f	dynamic-error-not-raised	a circularity through a variable used in a key's use expression (xsl:key and a global param that calls key()) is not detected
+error/error-FODC0002a	dynamic-error-not-raised	document() of a resource that cannot be read recovers with an empty sequence (the recoverable error XTRE1160); the test expects FODC0002 or FODC0005
+strip-space/strip-space-023	harness-limit	the source document's context node is a white-space text node the stylesheet strips, so the test expects no context item (XPDY0002); the harness gives the document node
+type/type-0168a	dynamic-error-not-raised	xs:QName() with an argument that is not a string literal is not rejected (XPTY0004); the engine resolves the prefix at run time
+xml-version/xml-version-029	serialization	SERE0005: XML 1.1 name characters that XML 1.0 output may not contain are not rejected
+xml-version/xml-version-030	serialization	SERE0006: XML 1.1 characters that XML 1.0 output may not contain are not rejected

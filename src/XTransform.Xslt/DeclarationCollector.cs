@@ -618,6 +618,16 @@ internal static class DeclarationCollector
             return;
         }
 
+        // XSLT 2.0 §10.3 (XTSE0080): a function may not be named in a namespace the specifications reserve.
+        if (name.NamespaceUri is "http://www.w3.org/1999/XSL/Transform"
+            or "http://www.w3.org/2001/XMLSchema"
+            or "http://www.w3.org/2005/xpath-functions"
+            or "http://www.w3.org/2001/XMLSchema-instance")
+        {
+            bag.Error(XsltErrors.XTSE0080, $"The function name '{nameAttr}' is in a reserved namespace", element.Location);
+            return;
+        }
+
         int arity = 0;
         for (int i = 0; i < element.Children.Count; i++)
         {

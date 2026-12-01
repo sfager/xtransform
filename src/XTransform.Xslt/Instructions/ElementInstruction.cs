@@ -74,6 +74,12 @@ internal sealed class ElementInstruction : XsltInstruction
                 ?? throw new XsltDynamicException(XsltErrors.XTDE0830, $"The prefix '{prefix}' of the element name '{lexical}' has no namespace declaration in scope", Location);
         }
 
+        // XSLT 2.0 §11.2 (erratum E6, XTDE0835): the XMLNS namespace and the prefix xmlns may not be used for an element.
+        if (string.Equals(ns, "http://www.w3.org/2000/xmlns/", System.StringComparison.Ordinal) || prefix == "xmlns")
+        {
+            throw new XsltDynamicException(XsltErrors.XTDE0835, $"The element name '{lexical}' uses the xmlns prefix or the xmlns namespace", Location);
+        }
+
         int nameCode = run.NamePool.Allocate(prefix, ns, local);
         receiver.StartElement(nameCode, Location);
         Body.Execute(context, receiver, run);

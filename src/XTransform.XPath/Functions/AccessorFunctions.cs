@@ -12,22 +12,6 @@ namespace XTransform.XPath.Functions;
 /// </summary>
 internal static class AccessorFunctions
 {
-    // F&O §2.1 — fn:node-name() as xs:QName? (0-arg: uses context item)
-    /// <summary>Implements fn:node-name() with no argument (uses context item).</summary>
-    internal static IXdmIterator FnNodeName0(DynamicContext context, XdmSequence[] args)
-    {
-        XdmItem? ci = context.ContextItem;
-        if (ci is null)
-        {
-            throw new XPathDynamicException(
-                XPathErrors.XPDY0002,
-                "fn:node-name() with no argument requires a context item.",
-                default);
-        }
-
-        return FnNodeNameFromItem(ci);
-    }
-
     // F&O §2.1 — fn:node-name($arg as node()?) as xs:QName?
     /// <summary>Implements fn:node-name($arg as node()?) as xs:QName?.</summary>
     internal static IXdmIterator FnNodeName1(DynamicContext context, XdmSequence[] args)
@@ -55,28 +39,6 @@ internal static class AccessorFunctions
         }
 
         return new SingleItemIterator(XdmAtomicValue.QNameValue(name.Value));
-    }
-
-    // F&O §2.2 — fn:nilled() as xs:boolean? (0-arg: uses context item)
-    /// <summary>Implements fn:nilled() with no argument (uses context item).</summary>
-    internal static IXdmIterator FnNilled0(DynamicContext context, XdmSequence[] args)
-    {
-        XdmItem? ci = context.ContextItem;
-        if (ci is null)
-        {
-            throw new XPathDynamicException(
-                XPathErrors.XPDY0002,
-                "fn:nilled() with no argument requires a context item.",
-                default);
-        }
-
-        // F&O §2.5: the empty sequence for a node that is not an element; false for an untyped element.
-        if (ci is not XdmNode { NodeKind: XdmNodeKind.Element })
-        {
-            return EmptyIterator.Instance;
-        }
-
-        return new SingleItemIterator(XdmAtomicValue.Boolean(false));
     }
 
     // F&O §2.2 — fn:nilled($arg as node()?) as xs:boolean?
