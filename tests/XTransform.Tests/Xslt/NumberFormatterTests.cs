@@ -10,6 +10,16 @@ internal sealed class NumberFormatterTests
 {
     private static readonly long[] s_oneMillionish = { 1234567L };
 
+    private static readonly long[] s_oneTwoThree = { 1L, 2L, 3L };
+
+    private static readonly long[] s_singleFive = { 5L };
+
+    private static readonly long[] s_singleSeven = { 7L };
+
+    private static readonly long[] s_threeTwo = { 3L, 2L };
+
+    private static readonly long[] s_singleThree = { 3L };
+
     private static readonly string[] s_expectedTokens = { "A", "001", "i" };
 
     private static readonly string[] s_expectedSeparators = { string.Empty, "-", "(" };
@@ -119,15 +129,15 @@ internal sealed class NumberFormatterTests
         Assert.That(Format("A-001(i)", 5, 13, 7), Is.EqualTo("E-013(vii)"));
     }
 
-    [TestCase("1.1", new[] { 1L, 2L, 3L }, "1.2.3")]
-    [TestCase("A.1", new[] { 3L, 2L }, "C.2")]
-    [TestCase("1", new[] { 1L, 2L, 3L }, "1.2.3")]           // a lone token is separated by "."
-    [TestCase("(1) ", new[] { 5L }, "(5) ")]
-    [TestCase("[1]", new[] { 3L }, "[3]")]
-    [TestCase("-", new[] { 5L }, "-5-")]                       // a lone non-alphanumeric token is prefix and suffix
-    [TestCase("", new[] { 7L }, "7")]
-    [TestCase("1-1", new[] { 1L, 2L, 3L }, "1-2-3")]
-    [TestCase("a.1", new[] { 1L, 2L, 3L }, "a.2.3")]          // extra numbers reuse the last token and its separator
+    [TestCase("1.1", new long[] { 1L, 2L, 3L }, "1.2.3")]
+    [TestCase("A.1", new long[] { 3L, 2L }, "C.2")]
+    [TestCase("1", new long[] { 1L, 2L, 3L }, "1.2.3")]           // a lone token is separated by "."
+    [TestCase("(1) ", new long[] { 5L }, "(5) ")]
+    [TestCase("[1]", new long[] { 3L }, "[3]")]
+    [TestCase("-", new long[] { 5L }, "-5-")]              // a lone non-alphanumeric token is prefix and suffix
+    [TestCase("", new long[] { 7L }, "7")]
+    [TestCase("1-1", new long[] { 1L, 2L, 3L }, "1-2-3")]
+    [TestCase("a.1", new long[] { 1L, 2L, 3L }, "a.2.3")]          // extra numbers reuse the last token and its separator
     public void Format_MultipleNumbers_UseSeparatorsBetweenTokens(string format, long[] numbers, string expected)
     {
         Assert.That(Format(format, numbers), Is.EqualTo(expected));

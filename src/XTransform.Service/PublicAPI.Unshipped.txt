@@ -1,0 +1,6 @@
+#nullable enable
+XTransform.Service.IXsltService
+XTransform.Service.IXsltService.Transform(string! xml, string! xslt) -> string!
+XTransform.Service.MSXsltService
+XTransform.Service.MSXsltService.MSXsltService() -> void
+XTransform.Service.MSXsltService.Transform(string! xml, string! xslt) -> string!

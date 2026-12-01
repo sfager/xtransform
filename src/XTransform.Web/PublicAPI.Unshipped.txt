@@ -1,0 +1,17 @@
+#nullable enable
+XTransform.Web.Controllers.XsltController
+XTransform.Web.Controllers.XsltController.Transform(XTransform.Web.Models.XsltTransformRequest! request) -> Microsoft.AspNetCore.Mvc.ActionResult<XTransform.Web.Models.XsltTransformResponse!>!
+XTransform.Web.Controllers.XsltController.XsltController(XTransform.Service.IXsltService! xsltService) -> void
+XTransform.Web.Models.XsltTransformRequest
+XTransform.Web.Models.XsltTransformRequest.XsltTransformRequest() -> void
+XTransform.Web.Models.XsltTransformRequest.Xml.get -> string!
+XTransform.Web.Models.XsltTransformRequest.Xml.set -> void
+XTransform.Web.Models.XsltTransformRequest.Xslt.get -> string!
+XTransform.Web.Models.XsltTransformRequest.Xslt.set -> void
+XTransform.Web.Controllers.HomeController
+XTransform.Web.Controllers.HomeController.HomeController() -> void
+XTransform.Web.Controllers.HomeController.Index() -> Microsoft.AspNetCore.Mvc.IActionResult!
+XTransform.Web.Models.XsltTransformResponse
+XTransform.Web.Models.XsltTransformResponse.Result.get -> string!
+XTransform.Web.Models.XsltTransformResponse.Result.set -> void
+XTransform.Web.Models.XsltTransformResponse.XsltTransformResponse() -> void

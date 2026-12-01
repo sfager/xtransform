@@ -53,6 +53,7 @@ src/XTransform.Xslt            stylesheet reader, XSLT compiler and runtime
 src/XTransform                 public API
 src/XTransform.Compat          drop-in XslCompiledTransform replacement
 src/XTransform.Cli             `xtransform` dotnet tool (net8.0)
+src/XTransform.Service         service library for XQuery, XPath, and XSLT tools
 tests/XTransform.Tests         unit tests (NUnit)
 tests/XTransform.Conformance   W3C QT3 / XSLT suite harness
 bench/XTransform.Benchmarks    BenchmarkDotNet
