@@ -13,6 +13,7 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
 {
     private readonly TinyTreeBuilder _builder;
     private bool _documentStarted;
+    private bool _documentIsExplicit;
     private bool _lastWasAtomic;
 
     /// <summary>Initializes the builder.</summary>
@@ -33,6 +34,7 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
         }
 
         _documentStarted = true;
+        _documentIsExplicit = true;
         _builder.StartDocument();
     }
 
@@ -136,6 +138,10 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
         }
 
         TinyTree tree = _builder.Build();
+
+        // Content that was never wrapped in a document by the caller (an element, comment, text or processing instruction built as an
+        // item of a sequence) sits in a document node only so that the tree has a root. The node has no parent (XDM §6.1).
+        tree.HasImplicitDocument = !_documentIsExplicit;
         return new XdmNode(NodeHandle.ForNode(tree, 0));
     }
 
@@ -143,7 +149,8 @@ internal sealed class TreeBuilder : IResultReceiver, IUnparsedEntityReceiver
     {
         if (!_documentStarted)
         {
-            StartDocument();
+            _documentStarted = true;
+            _builder.StartDocument();
         }
     }
 }

@@ -118,7 +118,7 @@ Stephen, recorded in `implementation-defined.md`.
 
 ## P5-04 Missing runtime and static checks
 
-- [ ] Done
+- [x] Done
 
 **Scope.** The 34 known failures where the test expects an error and the transformation
 succeeds: 24 `dynamic-error-not-raised` (9 in `error`, plus `type`, `sequence`, `namespace`,
@@ -128,6 +128,18 @@ each; group by the place the check belongs (declaration collector, type check, r
 
 **Acceptance.** Each fixed test leaves the list; before/after numbers in the PR; no regression in
 the core shard or QT3.
+
+**Result (branch `p5-04-missing-checks`).** 27 of the 34 now pass, and two `output-mismatch` tests (`sequence-0113`, `sequence-0125`) with them: **core 5,794 → 5,823 of 6,001**, known failures 323 → 294, no regression; `unicode-90` unchanged at 1,329; QT3 unchanged at 13,915 (0 failed); the whole run 7,152 of 7,461 (95.9%). Unit tests: 31 new; net8.0 5,739 passed, net462 5,738. Parity 51/51 and real-world 5/5 on both frameworks.
+What was done, by cause:
+- **Nodes with no document above them (6 + 2 tests).** An element, comment, text or processing instruction built in a sequence constructor (a variable with `as="element()"`, a function result) was held in a document node, so it had a parent and `/` worked. It is now parentless: `TinyTree.HasImplicitDocument` marks such a tree, `GetParent` answers -1 for its item, `/` raises XPDY0050, `key()` and `unparsed-entity-uri()` and `unparsed-entity-public-id()` raise XTDE1270, XTDE1370 and XTDE1380, and a rooted pattern does not match.
+- **Invocation:** both an initial mode and an initial template is XTDE0047; an initial mode named only by `mode="#all"` rules is XTDE0045.
+- **Declarations:** a function named in the XSLT, XML Schema, XPath functions or schema-instance namespace is XTSE0080; `required` or `tunnel` on a function parameter is XTSE0090; an `override` that is not yes or no is XTSE0020; `xsl:value-of` with neither `select` nor content is XTSE0870.
+- **Run time:** an `xsl:element` or `xsl:attribute` in the XMLNS namespace or with the prefix `xmlns` is XTDE0835 or XTDE0865; an `xsl:number` `lang` that is not a language is XTDE0030; an attribute in the body of `xsl:copy` of a document node is XTDE0420.
+- **XPath:** `node-name()` and `nilled()` with no argument are XPST0017 (they are 3.0 forms; four unit tests changed to pass `.`); `lt`, `gt`, `le` and `ge` on `xs:gYear`, `xs:gYearMonth`, `xs:gMonthDay`, `xs:gDay` and `xs:gMonth` are XPTY0004; an unprefixed type name uses the default element/type namespace, so `instance of string` is XPST0051 unless `xpath-default-namespace` says otherwise, and `use-when` now sees the `xpath-default-namespace` in scope on its element; `function-available()` in `use-when` raises XTDE1400 for a name that is not a QName with a bound prefix.
+- **A bug found on the way:** a path step such as `//item/(if (position() = 3) then … else …)` always saw position 1 and size 1; it now sees its position among the input items (`last()` too), which also lets the mixed nodes-and-atoms error XPTY0018 fire.
+- Public API: three error-code constants in `XsltErrors` (XTDE0047, XTDE0835, XTDE0865), listed in `PublicAPI.Unshipped.txt`.
+
+Seven stay, each with its cause in `eng/known-failure-causes.txt`: `error-0640d` and `error-0640f` (circularity through a pattern or key variable is not detected), `error-FODC0002a` (an unreadable `document()` resource recovers with an empty result), `strip-space-023` (harness: it gives the document node as context where the test expects none), `type-0168a` (`xs:QName()` on a non-literal string is not rejected), `xml-version-029` and `xml-version-030` (XML 1.1 name and character checks on XML 1.0 output, P5-06).
 
 ## P5-05 Spurious errors, wrong error codes, missing functions
 

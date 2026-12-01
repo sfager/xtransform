@@ -89,7 +89,9 @@ internal sealed class CopyInstruction : XsltInstruction
 
                 try
                 {
-                    Body.Execute(context, receiver, run);
+                    // XSLT 2.0 §5.7.1 (XTDE0420): the content of a document node may not hold an attribute or namespace node.
+                    XTransform.Serialization.SequenceNormalizer normalizer = new XTransform.Serialization.SequenceNormalizer(receiver, run.NamePool);
+                    Body.Execute(context, normalizer, run);
                 }
                 finally
                 {

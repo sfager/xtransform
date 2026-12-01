@@ -141,19 +141,41 @@ internal sealed class PathNode : ExpressionNode
                         step.Location);
                 }
 
-                AppendStepOutput(first, step, context, allOutput);
-
-                // Process second item (already consumed).
-                if (second is not null)
+                // XPath 2.0 §3.2.1: the step is evaluated with the context position and size of its input item among the input items.
+                // An axis step (or one with predicates) does not look at them, so it stays unbuffered; any other step may call
+                // position() or last() (for example a conditional), so its input is gathered first to know the size.
+                if (step is AxisStepNode || step is FilterNode)
                 {
-                    AppendStepOutput(second, step, context, allOutput);
+                    AppendStepOutput(first, step, context, allOutput, 1, 1);
+                    if (second is not null)
+                    {
+                        AppendStepOutput(second, step, context, allOutput, 1, 1);
+                    }
+
+                    XdmItem? more;
+                    while ((more = input.Next()) is not null)
+                    {
+                        AppendStepOutput(more, step, context, allOutput, 1, 1);
+                    }
                 }
-
-                // Process remaining items.
-                XdmItem? more;
-                while ((more = input.Next()) is not null)
+                else
                 {
-                    AppendStepOutput(more, step, context, allOutput);
+                    List<XdmItem> inputs = new List<XdmItem> { first };
+                    if (second is not null)
+                    {
+                        inputs.Add(second);
+                    }
+
+                    XdmItem? more;
+                    while ((more = input.Next()) is not null)
+                    {
+                        inputs.Add(more);
+                    }
+
+                    for (int p = 0; p < inputs.Count; p++)
+                    {
+                        AppendStepOutput(inputs[p], step, context, allOutput, p + 1, inputs.Count);
+                    }
                 }
 
                 // XPath 2.0 §3.2: if every step result is a node the result is deduplicated in
@@ -204,7 +226,9 @@ internal sealed class PathNode : ExpressionNode
         XdmItem inputItem,
         ExpressionNode step,
         DynamicContext parentContext,
-        List<XdmItem> output)
+        List<XdmItem> output,
+        int position,
+        int size)
     {
         if (inputItem is not XdmNode inputNode)
         {
@@ -214,7 +238,7 @@ internal sealed class PathNode : ExpressionNode
                 step.Location);
         }
 
-        DynamicContext stepCtx = parentContext.WithContextItem(inputNode, 1, 1);
+        DynamicContext stepCtx = parentContext.WithContextItem(inputNode, position, size);
         IXdmIterator stepResult = step.Iterate(stepCtx);
         XdmItem? item;
         while ((item = stepResult.Next()) is not null)
@@ -265,6 +289,15 @@ internal sealed class PathNode : ExpressionNode
             throw new XPathDynamicException(
                 XPathErrors.XPTY0020,
                 "The context item is not a node; cannot evaluate an absolute path expression",
+                Location);
+        }
+
+        // XPath 2.0 §3.2: `/` is fn:root(self::node()) treat as document-node(); an item built outside any document is not in one.
+        if (contextNode.Handle.Tree.HasImplicitDocument)
+        {
+            throw new XPathDynamicException(
+                XPathErrors.XPDY0050,
+                "The root of the tree containing the context node is not a document node; cannot evaluate an absolute path expression",
                 Location);
         }
 

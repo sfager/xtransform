@@ -1048,6 +1048,13 @@ internal static class InstructionCompiler
             return null;
         }
 
+        // XSLT 2.0 §11.4: without a select attribute the instruction needs content (XTSE0870).
+        if (selectAttr is null && element.Children.Count == 0)
+        {
+            bag.Error(XsltErrors.XTSE0870, "xsl:value-of has neither a select attribute nor content", element.Location);
+            return null;
+        }
+
         if (selectAttr is null)
         {
             VariableValueBody? body = element.Children.Count > 0
