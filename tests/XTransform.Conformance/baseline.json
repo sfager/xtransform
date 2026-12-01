@@ -4,9 +4,9 @@
   "suite": "QT3",
   "mode": "full-evaluation",
   "qt3Commit": "201a6e466940cdfc727f4babfedcde5332b9f578",
-  "measuredAt": "2026-11-23",
+  "measuredAt": "2026-11-30",
   "inScopeCount": 15326,
-  "passed": 13916,
-  "knownFailures": 1410,
+  "passed": 13915,
+  "knownFailures": 1411,
   "minimumPassRate": 0.85
 }

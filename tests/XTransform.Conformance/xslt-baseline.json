@@ -3,7 +3,7 @@
   "gate": "G3",
   "suite": "xslt30-test",
   "xsltCommit": "see eng/test-suites.env",
-  "measuredAt": "2026-11-29",
+  "measuredAt": "2026-11-30",
   "coreInScope": 6001,
   "corePassed": 5794,
   "unicode90InScope": 1460,
