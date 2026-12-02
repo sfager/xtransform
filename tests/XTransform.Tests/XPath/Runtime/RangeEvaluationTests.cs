@@ -167,4 +167,47 @@ internal sealed class RangeEvaluationTests
             Assert.That(((XdmAtomicValue)item).TypeCode, Is.EqualTo(XdmTypeCode.Integer));
         }
     }
+
+    // ── A value compared with a range is a bounds test ────────────────────────
+
+    [TestCase("5 = (1 to 10)", true)]
+    [TestCase("1 = (1 to 10)", true)]
+    [TestCase("10 = (1 to 10)", true)]
+    [TestCase("0 = (1 to 10)", false)]
+    [TestCase("11 = (1 to 10)", false)]
+    [TestCase("(1 to 10) = 5", true)]
+    [TestCase("5 = (10 to 1)", false)]
+    [TestCase("() = (1 to 10)", false)]
+    [TestCase("(0, 50, 7) = (1 to 10)", true)]
+    [TestCase("(0, 50, 70) = (1 to 10)", false)]
+    [TestCase("5.0 = (1 to 10)", true)]
+    [TestCase("5.5 = (1 to 10)", false)]
+    [TestCase("5e0 = (1 to 10)", true)]
+    [TestCase("5 = (1 to 1000000000000)", true)]
+    [TestCase("2000000000000 = (1 to 1000000000000)", false)]
+    [TestCase("200000000000000000000000 = (1 to 10)", false)]
+    public void GeneralEquals_AgainstRange_GivesTheExistentialAnswer(string expression, bool expected)
+    {
+        // Arrange
+        CompiledExpression ce = Compile(expression);
+
+        // Act
+        bool result = ce.Root.EffectiveBooleanValue(NewRoot());
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void GeneralEquals_StringAgainstRange_RaisesXPTY0004()
+    {
+        // Arrange
+        CompiledExpression ce = Compile("'a' = (1 to 10)");
+
+        // Act
+        XPathDynamicException? ex = Assert.Throws<XPathDynamicException>(() => ce.Root.EffectiveBooleanValue(NewRoot()));
+
+        // Assert
+        Assert.That(ex!.ErrorCode, Is.EqualTo(XPathErrors.XPTY0004));
+    }
 }

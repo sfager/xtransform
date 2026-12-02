@@ -56,6 +56,7 @@ internal sealed class UserFunctionBody
                 SourceSpan.None);
         }
 
+        XsltRunState.EnsureStack(Location);
         int marker = run.VariableScopeMarker;
 
         // XSLT 2.0 §10.3: the body of a function sees the global variables and its own parameters, not the caller's locals.

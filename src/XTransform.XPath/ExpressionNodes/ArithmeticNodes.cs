@@ -174,17 +174,26 @@ internal sealed class RangeNode : ExpressionNode
     /// <inheritdoc/>
     public override IXdmIterator Iterate(DynamicContext context)
     {
+        return TryGetBounds(context, out long first, out long last) ? new RangeIterator(first, last) : EmptyIterator.Instance;
+    }
+
+    /// <summary>
+    /// Evaluates the two bounds. Returns false when the range is empty (an operand is the empty sequence or the lower bound is
+    /// above the upper bound), so that a caller can test membership without building the sequence.
+    /// </summary>
+    internal bool TryGetBounds(DynamicContext context, out long from, out long to)
+    {
         // XPath 2.0 §3.3 — range expression
+        from = 0;
+        to = 0;
         XdmAtomicValue? lhs = Atomization.AtomizeSingle(Left.EvaluateItem(context), Location);
         XdmAtomicValue? rhs = Atomization.AtomizeSingle(Right.EvaluateItem(context), Location);
 
         if (lhs is null || rhs is null)
         {
-            return EmptyIterator.Instance;
+            return false;
         }
 
-        long from;
-        long to;
         try
         {
             from = lhs.TypeCode == XdmTypeCode.UntypedAtomic
@@ -202,12 +211,7 @@ internal sealed class RangeNode : ExpressionNode
                 Location);
         }
 
-        if (from > to)
-        {
-            return EmptyIterator.Instance;
-        }
-
-        return new RangeIterator(from, to);
+        return from <= to;
     }
 
     /// <inheritdoc/>
