@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book id="guide">
+  <bookinfo><title>The Engine Guide</title><author><firstname>Grace</firstname><surname>Hopper</surname></author><copyright><year>2026</year><holder>Example Press</holder></copyright></bookinfo>
+  <preface id="pref"><title>Preface</title><para>This guide describes an engine.</para></preface>
+  <chapter id="ch1">
+    <title>Getting Started</title>
+    <para>Install the package, then read <xref linkend="ch2"/>.</para>
+    <sect1 id="ch1s1"><title>Requirements</title>
+      <para>You need a runtime and a text editor, for example <command>dotnet</command> or <application>Visual Studio</application>.</para>
+      <itemizedlist><listitem><para>Windows, Linux or macOS</para></listitem><listitem><para>About <filename>50</filename> MB of disk</para></listitem></itemizedlist>
+    </sect1>
+    <sect1 id="ch1s2"><title>First Run</title>
+      <para>Type <userinput>xtransform style.xsl in.xml</userinput> and press <keycap>Enter</keycap>.</para>
+      <example><title>A stylesheet</title><programlisting>&lt;xsl:stylesheet version="2.0"/&gt;</programlisting></example>
+    </sect1>
+  </chapter>
+  <chapter id="ch2">
+    <title>Going Further</title>
+    <para>Details follow.</para>
+    <sect1><title>Options</title>
+      <informaltable><tgroup cols="3"><tbody>
+        <row><entry>-o</entry><entry>file</entry><entry>Output file</entry></row>
+        <row><entry>-p</entry><entry>name=value</entry><entry>Set a parameter</entry></row>
+      </tbody></tgroup></informaltable>
+      <warning><para>Parameters are strings.</para></warning>
+      <blockquote><para>Premature optimisation is the root of all evil.</para></blockquote>
+    </sect1>
+  </chapter>
+  <appendix id="appa"><title>Glossary Notes</title><para>See the specification.</para></appendix>
+</book>

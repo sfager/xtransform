@@ -116,7 +116,7 @@ internal static class StylesheetReader
     }
 
     /// <summary>Convenience overload reading from a <see cref="TextReader"/>.</summary>
-    public static StylesheetModule Read(TextReader source, Uri? baseUri = null)
+    public static StylesheetModule Read(TextReader source, Uri? baseUri = null, XmlResolver? entityResolver = null)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (source is null)
@@ -125,13 +125,13 @@ internal static class StylesheetReader
         }
 #pragma warning restore CA1510
 
-        XmlReaderSettings settings = CreateSettings();
+        XmlReaderSettings settings = CreateSettings(entityResolver);
         using XmlReader reader = XmlReader.Create(source, settings, baseUri?.OriginalString);
         return Read(reader, baseUri);
     }
 
     /// <summary>Convenience overload reading from a <see cref="Stream"/>.</summary>
-    public static StylesheetModule Read(Stream source, Uri? baseUri = null)
+    public static StylesheetModule Read(Stream source, Uri? baseUri = null, XmlResolver? entityResolver = null)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (source is null)
@@ -140,18 +140,18 @@ internal static class StylesheetReader
         }
 #pragma warning restore CA1510
 
-        XmlReaderSettings settings = CreateSettings();
+        XmlReaderSettings settings = CreateSettings(entityResolver);
         using XmlReader reader = Xml11Source.CreateReader(source, settings, baseUri?.OriginalString);
         return Read(reader, baseUri);
     }
 
-    /// <summary>XmlReaderSettings consistent across overloads: DTD off, line info on, close input.</summary>
-    private static XmlReaderSettings CreateSettings()
+    /// <summary>XmlReaderSettings consistent across overloads: DTD parsed, nothing external read unless <paramref name="entityResolver"/> is given.</summary>
+    private static XmlReaderSettings CreateSettings(XmlResolver? entityResolver)
     {
         return new XmlReaderSettings
         {
             DtdProcessing = DtdProcessing.Parse,
-            XmlResolver = null,
+            XmlResolver = entityResolver,
             MaxCharactersFromEntities = XsltInput.MaxCharactersFromEntities,
             CloseInput = false,
             IgnoreComments = true,

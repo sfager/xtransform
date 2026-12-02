@@ -80,8 +80,9 @@ parser and writer and none of its targets supports it. What works: a source or s
 is read as 1.0 with the character checks off, `xsl:output version="1.1"` writes the 1.1 declaration and control
 characters as references, and XML 1.0 output that would hold a character XML 1.0 forbids raises SERE0006. What does
 not: namespace undeclaration (`xmlns:p=""`) in input or in `undeclare-prefixes` output, name characters beyond the
-XML 1.0 Fourth Edition tables in sources and output, and external DTD subsets or entities (no resolver, for
-security). The 23 `xml-version`, `namespace` and entity tests that need these are known failures with category
+XML 1.0 Fourth Edition tables in sources and output, and external DTD subsets or entities of source documents (no resolver, for
+security; those of a stylesheet module are read only when `XsltCompilerOptions.AllowExternalEntities` is set, decided by Stephen
+in P5-09 so that DocBook's entity files work). The 23 `xml-version`, `namespace` and entity tests that need these are known failures with category
 `out-of-scope`; the pinned filter is unchanged. Revisit it only with an XML parser and writer of our own.
 
 Update a pin only in a dedicated commit that records the before/after pass-rates.

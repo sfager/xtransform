@@ -29,6 +29,14 @@ public sealed class XsltCompilerOptions
     /// </summary>
     public bool AllowDocumentFunction { get; init; } = true;
 
+    /// <summary>
+    /// When true, the external DTD subset and the external entities of a stylesheet module (for example the entity file
+    /// that DocBook's stylesheets declare with <c>&lt;!ENTITY % common.entities SYSTEM "../common/entities.ent"&gt;</c>) are read,
+    /// through <see cref="ResourceResolver"/> like <c>xsl:include</c>. A module read from an <see cref="System.Xml.XmlReader"/>
+    /// uses that reader's own settings. Source documents never read external entities, whatever this says. Default: false.
+    /// </summary>
+    public bool AllowExternalEntities { get; init; }
+
     /// <summary>Base URI for stylesheets supplied as a reader without their own base URI.</summary>
     public Uri? BaseUri { get; init; }
 }
