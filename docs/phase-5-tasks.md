@@ -237,7 +237,17 @@ starting point.
 
 ## P5-10 CLI review
 
-- [ ] Done
+- [x] Done
+
+**Result (branch `p5-10-cli`).** The tool was a stub that printed "the engine is not implemented yet"; it now compiles
+the stylesheet, runs it and reports as `docs/cli.md` says. Options: `-xsl`, `-s` (`-s:-` is standard input), `-o`, `-it`,
+`-im` (local name or `{uri}local`), `name=value` parameters (untyped, so the declared type converts them; an undeclared
+name is a usage error), `-ee` (`AllowExternalEntities`), `-wx`, `-quiet`, `--help`, `--version`. Exit codes: 0 success,
+1 static or dynamic error or a document that is not well-formed, 2 wrong command line, 3 a file that cannot be read or
+written. The principal result is held in memory and written only on success, so a failed run leaves no partial file.
+`xsl:result-document` writes files next to the `-o` file. Errors are `file(line,col): error CODE: message` on stderr.
+Thirty-five tests in the new project `tests/XTransform.Cli.Tests` (chosen by Stephen) start the built tool as a process
+on net8.0. No public API changed.
 
 **Scope.** `src/XTransform.Cli` is the `xtransform` dotnet tool. Review it against what a user
 needs: stylesheet and source arguments, `-param`, `-o`, `-it` / `-im`, exit codes that follow

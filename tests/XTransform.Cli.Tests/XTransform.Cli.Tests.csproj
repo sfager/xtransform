@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the xtransform tool as a process (P5-10). The CLI is referenced so that it is built first and its files land
+    beside the tests; the tests start it with `dotnet XTransform.Cli.dll` and read its exit code and streams.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\XTransform.Cli\XTransform.Cli.csproj" />
+  </ItemGroup>
+
+</Project>

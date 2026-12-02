@@ -12,7 +12,7 @@ XTransform is an XSLT 2.0 / XPath 2.0 engine written in C#. .NET's built-in
 - A compile-once, run-many API that feels native to .NET
 - A backwards-compatible mode for XSLT 1.0 stylesheets, plus a drop-in `XslCompiledTransform` replacement
 - `net8.0`, `netstandard2.0` and `net462` builds (.NET Framework 4.6.2+)
-- A `xtransform` command-line tool
+- A `xtransform` command-line tool ([reference](docs/cli.md))
 
 ## Documentation
 
