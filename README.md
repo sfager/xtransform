@@ -1,12 +1,14 @@
 # xtransform
 An educational C#/.NET project exploring the development of a custom XSLT 2.0 and XPath 2.0 transformation engine, with future plans for AI-assisted transformation development.
 
-> **Status:** early development (phase 1 of 4: XDM data model and XPath parser). Not usable yet.
+> **Status:** pre-release (`0.4.0-preview.1`). XSLT 2.0 and XPath 2.0 are implemented and measured against the W3C suites:
+> 96.2% of the in-scope XSLT tests (7,178 of 7,461) and 90.8% of the QT3 tests (13,915 of 15,326) pass; the pass-rate floors are
+> enforced in CI. The package is not on NuGet yet; a `1.0.0-rc.1` follows the 1.0 gate (docs/decisions.md D1).
 
 ## What it is
 
 XTransform is an XSLT 2.0 / XPath 2.0 engine written in C#. .NET's built-in
-`XslCompiledTransform` stops at XSLT 1.0; XTransform aims to fill that gap with:
+`XslCompiledTransform` stops at XSLT 1.0; XTransform fills that gap with:
 
 - XSLT 2.0 and XPath 2.0 (basic, non-schema-aware conformance), measured against the W3C test suites
 - A compile-once, run-many API that feels native to .NET
@@ -14,13 +16,32 @@ XTransform is an XSLT 2.0 / XPath 2.0 engine written in C#. .NET's built-in
 - `net8.0`, `netstandard2.0` and `net462` builds (.NET Framework 4.6.2+)
 - A `xtransform` command-line tool ([reference](docs/cli.md))
 
+## Use it
+
+The engine is the `XTransform` package. Compile a stylesheet once, then transform as many documents as you like (an
+`XsltExecutable` is thread-safe; an `XsltTransformer` is one run):
+
+<!-- sample: quickstart -->
+```csharp
+XsltCompiler compiler = new XsltCompiler();
+XsltExecutable executable = compiler.Compile(new Uri(Path.GetFullPath("style.xsl")));
+using FileStream input = File.OpenRead("in.xml");
+using FileStream output = File.Create("out.xml");
+executable.CreateTransformer().Transform(input, output);
+```
+
+From a shell, the same run is `xtransform -xsl:style.xsl -s:in.xml -o:out.xml`.
+
 ## Documentation
 
+- [User guide](docs/user-guide.md) — compile, transform, parameters, extension functions, output, errors
+- [Migrating from `XslCompiledTransform`](docs/migration-guide.md) and [what differs](docs/compat-differences.md)
+- [Command-line tool](docs/cli.md)
+- [Implementation-defined behaviour](docs/implementation-defined.md) — what the specifications leave to the processor
 - [Design](docs/design.md) — architecture and how each stage works
 - [Decisions](docs/decisions.md) — phase gates, test suites, error model, versioning
 - [Core interfaces](docs/interfaces.md)
-- [Phase 1 tasks](docs/phase-1-tasks.md)
-
+- [Benchmarks](docs/benchmarks.md)
 ## Building
 
 Requires the .NET 8 SDK or later.
