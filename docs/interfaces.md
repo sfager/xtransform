@@ -154,7 +154,7 @@ public enum DiagnosticSeverity { Warning, Error }
 
 public sealed class Diagnostic
 {
-    public Diagnostic(DiagnosticSeverity severity, QName code, string message, SourceSpan location);
+    internal Diagnostic(DiagnosticSeverity severity, QName code, string message, SourceSpan location);
     public DiagnosticSeverity Severity { get; }
     public QName Code { get; }
     public string Message { get; }
@@ -327,7 +327,7 @@ public abstract class XdmSequence : IEnumerable<XdmItem>
     public bool IsEmpty { get; }
     public abstract XdmItem this[int index] { get; }     // 0-based
     public XdmItem? FirstOrNull();
-    public abstract IXdmIterator GetIterator();
+    internal abstract IXdmIterator GetIterator();   // internal since P5-11: consumers enumerate with IEnumerable<XdmItem>
     public IEnumerator<XdmItem> GetEnumerator();
     // IEnumerable.GetEnumerator explicit
 }
@@ -336,7 +336,7 @@ public abstract class XdmSequence : IEnumerable<XdmItem>
 /// Pull iterator used throughout evaluation. Not IEnumerator: avoids the
 /// MoveNext/Current double dispatch and gives cheap Position for fn:position().
 /// </summary>
-public interface IXdmIterator
+internal interface IXdmIterator   // internal since P5-11
 {
     /// <summary>Advances and returns the next item, or null at the end.</summary>
     XdmItem? Next();

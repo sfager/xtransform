@@ -139,7 +139,7 @@ public abstract class XdmSequence : IEnumerable<XdmItem>
 
     /// <summary>Returns an iterator over this sequence.</summary>
     /// <returns>A fresh <see cref="IXdmIterator"/> starting at position 0.</returns>
-    public abstract IXdmIterator GetIterator();
+    internal abstract IXdmIterator GetIterator();
 
     /// <summary>Returns an enumerator that iterates over all items in the sequence.</summary>
     /// <returns>An <see cref="IEnumerator{T}"/> of <see cref="XdmItem"/>.</returns>
@@ -175,7 +175,7 @@ public abstract class XdmSequence : IEnumerable<XdmItem>
 
         public override XdmItem? FirstOrNull() => null;
 
-        public override IXdmIterator GetIterator() => EmptyIterator.Instance;
+        internal override IXdmIterator GetIterator() => EmptyIterator.Instance;
     }
 
     // -------------------------------------------------------------------------
@@ -205,7 +205,7 @@ public abstract class XdmSequence : IEnumerable<XdmItem>
 
         public override XdmItem? FirstOrNull() => _item;
 
-        public override IXdmIterator GetIterator() => new SingleItemIterator(_item);
+        internal override IXdmIterator GetIterator() => new SingleItemIterator(_item);
     }
 
     // -------------------------------------------------------------------------
@@ -236,7 +236,7 @@ public abstract class XdmSequence : IEnumerable<XdmItem>
 
         public override XdmItem? FirstOrNull() => _items.Length > 0 ? _items[0] : null;
 
-        public override IXdmIterator GetIterator() => new ArrayIterator(_items);
+        internal override IXdmIterator GetIterator() => new ArrayIterator(_items);
     }
 
     // -------------------------------------------------------------------------
@@ -361,7 +361,7 @@ public abstract class XdmSequence : IEnumerable<XdmItem>
         /// <summary>
         /// Drains the source completely and returns an array iterator over the buffer.
         /// </summary>
-        public override IXdmIterator GetIterator()
+        internal override IXdmIterator GetIterator()
         {
             lock (_lock)
             {

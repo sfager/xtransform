@@ -135,7 +135,7 @@ internal sealed class IntegerRunSequence : XdmSequence
     public override XdmItem? FirstOrNull() => _count > 0 ? XdmAtomicValue.Integer(_starts[0]) : null;
 
     /// <inheritdoc/>
-    public override IXdmIterator GetIterator() => new RunIterator(this, 0, 0, 0);
+    internal override IXdmIterator GetIterator() => new RunIterator(this, 0, 0, 0);
 
     private sealed class RunIterator : IXdmIterator
     {

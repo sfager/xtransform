@@ -9,7 +9,7 @@ namespace XTransform.Xdm;
 /// A forward-only, position-aware iterator over a sequence of XDM items (item()*).
 /// Cloning an iterator restarts it from the beginning.
 /// </summary>
-public interface IXdmIterator
+internal interface IXdmIterator
 {
     /// <summary>
     /// Advances the iterator and returns the next item, or <see langword="null"/> when the
