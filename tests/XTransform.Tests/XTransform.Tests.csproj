@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\XTransform\XTransform.csproj" />
     <ProjectReference Include="..\..\src\XTransform.Compat\XTransform.Compat.csproj" />
+    <ProjectReference Include="..\..\src\XTransform.Service\XTransform.Service.csproj"/>
   </ItemGroup>
 
   <ItemGroup>

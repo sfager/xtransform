@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>A Service layer for XTransform tools like XQuery, XPath, and XSLT.</Description>
+  </PropertyGroup>
+
+</Project>

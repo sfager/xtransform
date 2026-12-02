@@ -487,3 +487,6 @@ $RECYCLE.BIN/
 .testsuites/
 # BenchmarkDotNet output
 BenchmarkDotNet.Artifacts/
+
+# Devcontainer lock file
+devcontainer-lock.json

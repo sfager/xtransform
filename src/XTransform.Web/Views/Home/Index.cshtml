@@ -1,0 +1,177 @@
+@model XsltTestPageViewModel
+@{
+    ViewData["Title"] = "XSLT Transform Tester";
+}
+
+<h1>XSLT Transform Tester</h1>
+<p>Upload XML and XSLT files, or edit the contents directly, then call <code>POST /api/xslt/transform</code>.</p>
+
+<form id="transform-form">
+    <div class="grid">
+        <section class="panel">
+            <h2>Source XML</h2>
+            <div class="field">
+                <label for="xml-file">Upload XML file</label>
+                <input id="xml-file" type="file" accept=".xml,text/xml,application/xml" />
+                <label for="xml-source">Raw XML</label>
+                <textarea id="xml-source" name="xml">@Model.XmlSource</textarea>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>XSLT Stylesheet</h2>
+            <div class="field">
+                <label for="xslt-file">Upload XSLT file</label>
+                <input id="xslt-file" type="file" accept=".xsl,.xslt,text/xml,application/xml" />
+                <label for="xslt-source">Raw XSLT</label>
+                <textarea id="xslt-source" name="xslt">@Model.XsltStylesheet</textarea>
+            </div>
+        </section>
+    </div>
+
+    <div class="actions">
+        <button id="submit-button" type="submit">Transform XML</button>
+    </div>
+</form>
+
+<section id="result-section" class="panel result" aria-live="polite" hidden>
+    <h2>Transformation Result</h2>
+    <p id="error-output" class="error" hidden></p>
+    <div id="result-controls" hidden>
+        <div class="tabs" role="tablist">
+            <button id="raw-tab" class="tab active" type="button" role="tab" aria-selected="true">Raw output</button>
+            <button id="preview-tab" class="tab" type="button" role="tab" aria-selected="false">Preview</button>
+        </div>
+        <div id="raw-output" class="result-output" role="tabpanel">
+            <pre><code id="raw-code"></code></pre>
+        </div>
+        <div id="preview-output" class="result-output" role="tabpanel" hidden>
+            <iframe id="result-preview" title="Transformation result preview"></iframe>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const form = document.getElementById("transform-form");
+        const xmlSource = document.getElementById("xml-source");
+        const xsltSource = document.getElementById("xslt-source");
+        const submitButton = document.getElementById("submit-button");
+        const resultSection = document.getElementById("result-section");
+        const resultControls = document.getElementById("result-controls");
+        const errorOutput = document.getElementById("error-output");
+        const rawCode = document.getElementById("raw-code");
+        const resultPreview = document.getElementById("result-preview");
+        const rawTab = document.getElementById("raw-tab");
+        const previewTab = document.getElementById("preview-tab");
+        const rawOutput = document.getElementById("raw-output");
+        const previewOutput = document.getElementById("preview-output");
+
+        async function readUpload(fileInput, textarea) {
+            if (!fileInput.files.length) {
+                return;
+            }
+
+            textarea.value = await fileInput.files[0].text();
+        }
+
+        document.getElementById("xml-file").addEventListener("change", event => {
+            readUpload(event.target, xmlSource);
+        });
+
+        document.getElementById("xslt-file").addEventListener("change", event => {
+            readUpload(event.target, xsltSource);
+        });
+
+        function escapeHtml(text) {
+            return text
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll("\"", "&quot;")
+                .replaceAll("'", "&#39;");
+        }
+
+        function isHtmlOutput(result) {
+            return /^\s*(<!doctype\s+html\b|<html\b)/i.test(result);
+        }
+
+        function isXmlOutput(result) {
+            const parser = new DOMParser();
+            const document = parser.parseFromString(result, "application/xml");
+            return !document.querySelector("parsererror");
+        }
+
+        function selectTab(showPreview) {
+            rawOutput.hidden = showPreview;
+            previewOutput.hidden = !showPreview;
+            rawTab.classList.toggle("active", !showPreview);
+            previewTab.classList.toggle("active", showPreview);
+            rawTab.setAttribute("aria-selected", String(!showPreview));
+            previewTab.setAttribute("aria-selected", String(showPreview));
+        }
+
+        rawTab.addEventListener("click", () => selectTab(false));
+        previewTab.addEventListener("click", () => selectTab(true));
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            submitButton.disabled = true;
+            resultSection.hidden = false;
+            resultControls.hidden = true;
+            errorOutput.hidden = true;
+            rawCode.textContent = "";
+            previewTab.disabled = false;
+            resultPreview.srcdoc = "";
+
+            try {
+                const response = await fetch("/api/xslt/transform", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({ xml: xmlSource.value, xslt: xsltSource.value })
+                });
+                const body = await response.text();
+
+                if (!response.ok) {
+                    errorOutput.textContent = body || `Request failed with status ${response.status}.`;
+                    errorOutput.hidden = false;
+                    return;
+                }
+
+                let payload;
+
+                try {
+                    payload = JSON.parse(body);
+                } catch (error) {
+                    throw new Error("The transform API returned invalid JSON.");
+                }
+
+                if (!payload || typeof payload.result !== "string") {
+                    throw new Error("The transform API response did not contain a valid result.");
+                }
+
+                const result = payload.result;
+                rawCode.textContent = result;
+
+                if (isHtmlOutput(result)) {
+                    resultPreview.srcdoc = result;
+                    previewTab.disabled = false;
+                } else if (isXmlOutput(result)) {
+                    resultPreview.srcdoc = `<!doctype html><html><body><pre>${escapeHtml(result)}</pre></body></html>`;
+                    previewTab.disabled = false;
+                } else {
+                    resultPreview.srcdoc = "";
+                    previewTab.disabled = true;
+                }
+
+                resultControls.hidden = false;
+                selectTab(false);
+            } catch (error) {
+                errorOutput.textContent = error instanceof Error ? error.message : "The transformation request failed.";
+                errorOutput.hidden = false;
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+}
