@@ -3,6 +3,9 @@
 Where the XSLT 2.0, XPath 2.0 or F&O specifications leave behaviour implementation-defined,
 record XTransform's choice here: the spec reference, the choice, and why.
 
+This page is linked from the [user guide](user-guide.md) and the [migration guide](migration-guide.md). Differences from
+`XslCompiledTransform` are in [compat-differences.md](compat-differences.md); the command-line tool is in [cli.md](cli.md).
+
 | Spec reference | Item | XTransform's choice | Reason |
 | --- | --- | --- | --- |
 | XSLT 2.0 §12.3 `lang` | Default and supported languages for `xsl:number` | English only. An absent or unsupported `lang` is treated as `en`, which the spec allows ("the language it would use with lang omitted"). | Number words and ordinals for other languages need per-language tables; tracked as a follow-up to P4-07. |

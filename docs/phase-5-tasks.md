@@ -279,7 +279,17 @@ RS0016 / RS0017 warnings; the list is in the PR description.
 
 ## P5-12 Documentation
 
-- [ ] Done
+- [x] Done
+
+**Result (branch `p5-12-docs`).** The README now says where the project stands (96.2% XSLT, 90.8% QT3, not on NuGet
+yet), shows a five-line example and links every page. New: `docs/user-guide.md` (compile, transform, parameters, initial
+template and mode, extension functions, output, result documents and messages, resolver and security options, errors and
+warnings, known limits) and `docs/migration-guide.md` (steps, what is the same, API differences, engine differences,
+built from `compat-differences.md`). `implementation-defined.md` links to both. **Every C# block in the three documents is
+a sample in `tests/XTransform.Tests/Docs/DocSamples.cs`**: `DocSamplesTests` runs each one (net8.0 and net462) and fails if
+a document shows code that differs from its sample, if a C# block has no sample, or if a sample is shown nowhere. To
+change a sample, edit `DocSamples.cs` and the document together. The guide says what the engine cannot do yet (no
+public way to build an `XdmNode`, no `collection()` hook); NuGet install instructions wait for publication (P5-13).
 
 **Scope.** README (what it is, install, five-line example), a user guide (compile, transform,
 parameters, extension functions, output, errors), a migration guide from
