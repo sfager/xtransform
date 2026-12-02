@@ -850,19 +850,7 @@ internal static partial class CastTable
             case XdmTypeCode.Decimal:
             {
                 // BigInteger → decimal (may overflow if value > ~7.9e28)
-                decimal d;
-                try
-                {
-                    d = (decimal)intVal;
-                }
-                catch (OverflowException)
-                {
-                    throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
-                        $"Integer value {intVal} overflows xs:decimal range.",
-                        location);
-                }
-                return XdmAtomicValue.Decimal(d);
+                return XdmAtomicValue.Decimal(XsdDecimal.FromBigInteger(intVal));
             }
 
             case XdmTypeCode.Float:
@@ -888,37 +876,21 @@ internal static partial class CastTable
 
     private static XdmAtomicValue CastDecimalTo(XdmAtomicValue value, XdmTypeCode targetPrim, SourceSpan location)
     {
-        decimal decVal = (decimal)value.AsDecimal();
+        XsdDecimal decVal = value.AsDecimal();
 
         switch (targetPrim)
         {
             case XdmTypeCode.Integer:
-            {
-                decimal truncated = decimal.Truncate(decVal);
-                BigInteger bigVal;
-                try
-                {
-                    bigVal = new BigInteger(truncated);
-                }
-                catch (OverflowException)
-                {
-                    // decimal.Truncate should not overflow BigInteger, but guard anyway
-                    throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
-                        $"Decimal value {decVal} cannot be converted to xs:integer.",
-                        location);
-                }
-                return XdmAtomicValue.Integer(bigVal);
-            }
+                return XdmAtomicValue.Integer(decVal.TruncateToBigInteger());
 
             case XdmTypeCode.Float:
-                return XdmAtomicValue.Float((float)decVal);
+                return XdmAtomicValue.Float(decVal.IsBig ? (float)decVal.ToDouble() : (float)decVal.Value);
 
             case XdmTypeCode.Double:
-                return XdmAtomicValue.Double((double)decVal);
+                return XdmAtomicValue.Double(decVal.ToDouble());
 
             case XdmTypeCode.Boolean:
-                return XdmAtomicValue.Boolean(decVal != 0m);
+                return XdmAtomicValue.Boolean(!decVal.IsZero);
 
             default:
                 throw new XPathDynamicException(
@@ -967,10 +939,8 @@ internal static partial class CastTable
                 }
                 catch (OverflowException)
                 {
-                    throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
-                        $"xs:float value {fVal} overflows xs:decimal range.",
-                        location);
+                    // Beyond System.Decimal: the float is a whole number, and an xs:decimal has as many digits as it needs.
+                    return XdmAtomicValue.Decimal(XsdDecimal.FromLargeDouble(fVal));
                 }
                 return XdmAtomicValue.Decimal(d);
             }
@@ -1027,10 +997,8 @@ internal static partial class CastTable
                 }
                 catch (OverflowException)
                 {
-                    throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
-                        $"xs:double value {dVal} overflows xs:decimal range.",
-                        location);
+                    // Beyond System.Decimal: the double is a whole number, and an xs:decimal has as many digits as it needs.
+                    return XdmAtomicValue.Decimal(XsdDecimal.FromLargeDouble(dVal));
                 }
                 return XdmAtomicValue.Decimal(d);
             }

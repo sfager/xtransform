@@ -121,11 +121,32 @@ internal static class StylesheetAttributeValidator
             }
         }
 
+        bool inFunction = element.IsXsltElement && element.Name.LocalName == "function" && !IsForwardsCompatible(version);
         foreach (StylesheetNode child in element.Children)
         {
             if (child is StylesheetElement childElement)
             {
+                if (inFunction && childElement.IsXsltElement && childElement.Name.LocalName == "param")
+                {
+                    CheckFunctionParameter(childElement, bag);
+                }
+
                 Visit(childElement, version, bag);
+            }
+        }
+    }
+
+    // XSLT 2.0 §10.3: a parameter of a stylesheet function has only a name and a type; required and tunnel belong to template parameters (3.0 allows required).
+    private static void CheckFunctionParameter(StylesheetElement parameter, DiagnosticBag bag)
+    {
+        foreach (StylesheetAttribute attribute in parameter.Attributes)
+        {
+            if (attribute.Name.NamespaceUri.Length == 0 && attribute.Name.LocalName is "required" or "tunnel")
+            {
+                bag.Error(
+                    XsltErrors.XTSE0090,
+                    $"xsl:param: attribute '{attribute.Name.LocalName}' is not allowed on the parameter of a stylesheet function",
+                    attribute.Location);
             }
         }
     }

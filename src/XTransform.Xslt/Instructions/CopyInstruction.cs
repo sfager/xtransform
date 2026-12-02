@@ -10,15 +10,19 @@ namespace XTransform.Xslt.Instructions;
 internal sealed class CopyInstruction : XsltInstruction
 {
     /// <summary>Initializes an xsl:copy instruction.</summary>
-    public CopyInstruction(XsltInstruction body, SourceSpan location, XsltInstruction? attributeSets = null)
+    public CopyInstruction(XsltInstruction body, SourceSpan location, XsltInstruction? attributeSets = null, bool copyNamespaces = true)
         : base(location)
     {
         Body = body;
         AttributeSets = attributeSets;
+        CopyNamespaces = copyNamespaces;
     }
 
     /// <summary>The attributes of the sets <c>use-attribute-sets</c> names; they are added only when an element is copied.</summary>
     public XsltInstruction? AttributeSets { get; }
+
+    /// <summary>False when <c>copy-namespaces="no"</c>: a copied element gets only the namespaces its own name and attributes need.</summary>
+    public bool CopyNamespaces { get; }
 
     /// <summary>Body producing the copied node's content (attributes + children).</summary>
     public XsltInstruction Body { get; }
@@ -52,6 +56,12 @@ internal sealed class CopyInstruction : XsltInstruction
                 if (receiver is IBaseUriReceiver baseReceiver && node.BaseUri is { } copiedBase)
                 {
                     baseReceiver.BaseUri(copiedBase);
+                }
+
+                // XSLT 2.0 §11.9.1: the copy has the namespaces in scope on the original, unless copy-namespaces="no".
+                if (CopyNamespaces)
+                {
+                    TinyTreeEmitter.EmitInScopeNamespaces(tree, index, receiver);
                 }
 
                 AttributeSets?.Execute(context, receiver, run);
@@ -89,7 +99,9 @@ internal sealed class CopyInstruction : XsltInstruction
 
                 try
                 {
-                    Body.Execute(context, receiver, run);
+                    // XSLT 2.0 §5.7.1 (XTDE0420): the content of a document node may not hold an attribute or namespace node.
+                    XTransform.Serialization.SequenceNormalizer normalizer = new XTransform.Serialization.SequenceNormalizer(receiver, run.NamePool);
+                    Body.Execute(context, normalizer, run);
                 }
                 finally
                 {

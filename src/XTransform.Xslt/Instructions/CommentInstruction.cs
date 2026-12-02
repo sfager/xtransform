@@ -45,19 +45,28 @@ internal sealed class CommentInstruction : XsltInstruction
             content = string.Empty;
         }
 
-        ValidateCommentContent(content);
-        receiver.Comment(content);
+        receiver.Comment(MakeWellFormed(content));
     }
 
-    private void ValidateCommentContent(string content)
+    // XSLT 2.0 §11.4: a comment may not hold "--" or end with "-" (XML 1.0 §2.5), so the processor inserts a space after any hyphen
+    // that is followed by another hyphen or that ends the comment; it is not an error.
+    private static string MakeWellFormed(string content)
     {
-        // XML 1.0 §2.5: a comment may not contain "--" and may not end with "-".
-        if (content.Contains("--") || (content.Length > 0 && content[content.Length - 1] == '-'))
+        if (content.IndexOf('-') < 0)
         {
-            throw new XsltDynamicException(
-                XsltErrors.XTDE0450,
-                "xsl:comment content must not contain '--' or end with '-'",
-                Location);
+            return content;
         }
+
+        System.Text.StringBuilder fixedContent = new System.Text.StringBuilder(content.Length + 2);
+        for (int i = 0; i < content.Length; i++)
+        {
+            fixedContent.Append(content[i]);
+            if (content[i] == '-' && (i + 1 == content.Length || content[i + 1] == '-'))
+            {
+                fixedContent.Append(' ');
+            }
+        }
+
+        return fixedContent.ToString();
     }
 }

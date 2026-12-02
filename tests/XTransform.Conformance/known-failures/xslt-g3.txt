@@ -9,11 +9,8 @@ attribute/attribute-0601  # [harness-limit] [Compare] assert evaluation failed: 
 attribute/attribute-0806  # [harness-limit] [Compare] XML differs. Expected: <?xml version="1.0" encoding="UTF-8"?><root><lnames>xsl</lnames><uris>http://whatever.example.com/</uris><i...
 attribute/attribute-1101  # [serialization] [Compare] the test's regular expression needs `/>` straight after the last attribute; the serializer writes `<Out attr1="..." />` with a space
 avt/avt-0701  # [other] [Compare] no message matched: unsupported: assertion 'assert-eq' | unsupported: assertion 'assert-eq'
-avt/avt-1202  # [spurious-static-error] [Compile] expected a result but got XTSE0350: Unmatched '{' in attribute value template
 avt/avt-1205  # [harness-limit] [Compare] XML differs. Expected: <out xmlns:f="http://f/" test="[0][1][2]"/> Actual: <?xml version="1.0" encoding="UTF-8"?><out xmlns:f="htt...
-avt/avt-1502  # [spurious-static-error] [Compile] expected a result but got XTSE0370: Unmatched '}' in attribute value template; XTSE0370: Unmatched '}' in attribute value template
 backwards/backwards-046  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace
-base-uri/base-uri-006  # [spurious-dynamic-error] [Run] expected a result but got FORG0002: fn:resolve-uri: 'g:h' is not a valid URI reference
 base-uri/base-uri-046  # [harness-limit] [Compare] XML differs. Expected: <out>http://www.example.org/xml/</out> Actual: <?xml version="1.0" encoding="UTF-8"?><out>http://www.xmlexa...
 bug/bug-3801  # [serialization] [Compare] cdata-section-elements: the CDATA sections around mixed content (text, child element, text) are not split where the expected serialization splits them
 character-map/character-map-026  # [out-of-scope] [Compile] expected a result but got XTSE1570: 'adaptive' is not a valid output method; XTSE0080: The template name 'xsl:initial-template' is...
@@ -21,16 +18,14 @@ character-map/character-map-901  # [out-of-scope] [Compile] any-of: expected err
 choose/choose-0106  # [output-mismatch] [Compare] `$u = $q` with an untyped value and an xs:QName gives Fail in all three xsl:when: the prefix of the untyped value is not resolved with the xmlns:my of the enclosing xsl:when
 choose/choose-0202  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace
 collations/collations-0128  # [out-of-scope] [Compile] expected a result but got XTSE0010: Unknown XSLT element xsl:evaluate; XTSE0010: Unknown XSLT element xsl:evaluate; XTSE0010: Unkn...
-collection/collection-001  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 0
-collection/collection-002  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 1
-collection/collection-003  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 0
-collection/collection-004  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 1
-collection/collection-005  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'collection' with arity 1
+collection/collection-001  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-002  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-003  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-004  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-005  # [missing-function] [Compare] collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
 collection/collection-006  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 't:initial-template' is in a reserved namespace; XTSE0650: xsl:call-template...
-construct-node/construct-node-007  # [spurious-dynamic-error] [Run] expected a result but got XTDE0450: xsl:comment content must not contain '--' or end with '-'
-construct-node/construct-node-017  # [spurious-dynamic-error] [Run] expected a result but got XTDE0450: xsl:comment content must not contain '--' or end with '-'
-copy/copy-1201  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'egrave'. Line 13, posit...
-copy/copy-1202  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'aelig'. Line 13, positi...
+copy/copy-1201  # [out-of-scope] [Compile] the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+copy/copy-1202  # [out-of-scope] [Compile] the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
 copy/copy-1301  # [harness-limit] [Compare] external parsed entity (feature dtd): the reader does not load external general entities, so the element content is empty
 copy/copy-1401  # [harness-limit] [Compare] external parsed entity with a high-byte character (feature dtd): the entity is not loaded, so the text between abcd and fgh is missing
 copy/copy-3702  # [output-mismatch] [Compare] xsl:copy of an element with in-scope namespaces gives `<p xmlns:f=... >xml</p>`; the assertion `tokenize(/*, '\|') = ''` fails; cause not found
@@ -38,76 +33,48 @@ date/date-060  # [output-mismatch] [Compare] xs:yearMonthDuration div 2 for -P3M
 date/date-064  # [output-mismatch] [Compare] format-time with a width modifier on the AM/PM marker pads the marker with spaces; the test expects no padding
 date/date-072  # [output-mismatch] [Compare] dateTime minus dateTime across a year gives -P366DT4M where the test expects -P365DT19H4M; cause not found
 disable-output-escaping/doe-0409  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace; XPST0003: Expected a step...
-docbook/docbook-001  # [missing-function] [Run] expected a result but got XPST0017: Unknown function 'exsl:node-set' with arity 1
-docbook/docbook-002  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'primary'. Line 38, posi...
-embedded-stylesheet/embedded-stylesheet-014  # [spurious-static-error] [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
-embedded-stylesheet/embedded-stylesheet-015  # [spurious-static-error] [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
-error/error-0010bb  # [wrong-error-code] [Run] expected error XTSE0010, got XTDE1450: The instruction {http://www.w3.org/1999/XSL/Transform}banana is not available and has no xsl:fa...
-error/error-0047a  # [dynamic-error-not-raised] [Compare] expected error XTDE0047 but the transformation succeeded
-error/error-0420a  # [dynamic-error-not-raised] [Compare] expected error XTDE0420 but the transformation succeeded
+docbook/docbook-001  # [harness-limit] [Compare] DocBook's chunker needs an extension that writes several result documents (exsl:document, saxon:output, xt:document) and stops with xsl:message
+docbook/docbook-002  # [out-of-scope] [Compile] the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+embedded-stylesheet/embedded-stylesheet-014  # [spurious-static-error] [Compare] use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+embedded-stylesheet/embedded-stylesheet-015  # [spurious-static-error] [Compare] use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+error/error-0010bb  # [out-of-scope] [Compare] XSLT 3.0 raises the static error XTSE0010 for an unknown instruction under forwards-compatible processing; XSLT 2.0 defers it to the dynamic error XTDE1450
 error/error-0610c  # [wrong-error-code] [Run] expected error XTDE0610, got XTTE0600: The value of $records does not match its required type: Function argument cardinality violation...
-error/error-0640d  # [dynamic-error-not-raised] [Compare] expected error XTDE0640 but the transformation succeeded
-error/error-0640f  # [dynamic-error-not-raised] [Compare] expected error XTDE0640 but the transformation succeeded
+error/error-0640d  # [dynamic-error-not-raised] [Compare] a circularity through a variable used in a match pattern (a global param whose value applies templates whose patterns use it) is not detected
+error/error-0640f  # [dynamic-error-not-raised] [Compare] a circularity through a variable used in a key's use expression (xsl:key and a global param that calls key()) is not detected
 error/error-1160a  # [out-of-scope] [Compare] any-of: expected error XTRE1160 but the transformation succeeded | expected error XTDE1160 but the transformation succeeded | asse...
-error/error-1270b  # [dynamic-error-not-raised] [Compare] expected error XTDE1270 but the transformation succeeded
-error/error-1270c  # [dynamic-error-not-raised] [Compare] expected error XTDE1270 but the transformation succeeded
-error/error-1370b  # [dynamic-error-not-raised] [Compare] expected error XTDE1370 but the transformation succeeded
-error/error-1380b  # [dynamic-error-not-raised] [Compare] expected error XTDE1380 but the transformation succeeded
-error/error-FODC0002a  # [dynamic-error-not-raised] [Compare] any-of: expected error FODC0002 but the transformation succeeded | expected error FODC0005 but the transformation succeeded
-expression/expression-0932  # [dynamic-error-not-raised] [Compare] expected error XPTY0018 but the transformation succeeded
-expression/expression-0933  # [dynamic-error-not-raised] [Compare] expected error XPTY0018 but the transformation succeeded
-extension-functions/extension-functions-0103  # [dynamic-error-not-raised] [Compare] expected error XTDE1400 but the transformation succeeded
-extension-functions/extension-functions-0104  # [dynamic-error-not-raised] [Compare] expected error XTDE1400 but the transformation succeeded
+error/error-FODC0002a  # [dynamic-error-not-raised] [Compare] document() of a resource that cannot be read recovers with an empty sequence (the recoverable error XTRE1160); the test expects FODC0002 or FODC0005
 extension-functions/extension-functions-0201  # [wrong-error-code] [Run] any-of: expected error XTDE1420, got XPST0017: Unknown function 'math:constant' with arity 2 | expected error XTDE1425, got XPST0017: ...
 for-each-group/for-each-group-084  # [out-of-scope] [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 41
 for-each-group/for-each-group-091  # [out-of-scope] [Compile] expected a result but got XTSE0080: The template name 'xsl:initial-template' is in a reserved namespace
-format-number/format-number-047  # [spurious-static-error] [Compile] expected a result but got XPST0003: Invalid decimal literal: 000123456789012345678901234567890.123456789012345678900000
 format-number/format-number-070  # [spurious-dynamic-error] [Run] expected a result but got XTDE0040: The initial template 'main' is not declared in the stylesheet
-function/function-0119a  # [static-error-not-raised] [Compare] expected error XTSE0090 but the transformation succeeded
-function/function-0120a  # [static-error-not-raised] [Compare] expected error XTSE0090 but the transformation succeeded
-function/function-0302  # [spurious-static-error] [Compile] expected a result but got XPST0003: Expected a step expression but found 'Pipe'; XPST0008: Undeclared variable '$v10'
-function/function-1021  # [static-error-not-raised] [Compare] expected error XTSE0080 but the transformation succeeded
-function/function-1023  # [static-error-not-raised] [Compare] expected error XPST0017 but the transformation succeeded
+function/function-0302  # [out-of-scope] [Compare] XPath 3.0 string concatenation operator || in the stylesheet
 function/function-1902  # [out-of-scope] [Compile] expected a result but got XTSE0090: xsl:message: attribute 'expand-text' is not allowed
-function/function-2103  # [static-error-not-raised] [Compare] expected error XTSE0080 but the transformation succeeded
-function/function-2104  # [static-error-not-raised] [Compare] expected error XTSE0020 but the transformation succeeded
-function/function-2107  # [static-error-not-raised] [Compare] expected error XTSE0080 but the transformation succeeded
-function/function-2108  # [static-error-not-raised] [Compare] expected error XTSE0080 but the transformation succeeded
 id/id-001  # [output-mismatch] [Compare] document() with a fragment identifier returns the whole document where the test expects the element the ID names
-id/id-041  # [spurious-static-error] [Compile] expected a result but got XPST0003: Expected a step expression but found 'Pipe'
+id/id-041  # [out-of-scope] [Compare] XPath 3.0 string concatenation operator || in a version 3.0 stylesheet
 id/id-043  # [spurious-dynamic-error] [Compare] expected a result but got internal XmlException: Root element is missing.
-include/include-0101  # [xml-input] [Compile] any-of: expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'child'. Line 5,...
+include/include-0101  # [out-of-scope] [Compile] the stylesheet's external parameter entity is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
 include/include-0102  # [spurious-static-error] [Compile] expected a result but got XTSE0165: Cannot retrieve stylesheet module at file:///C:/Code/dotnet/xtransform-p417/.testsuites/xslt30...
 include/include-0103  # [spurious-static-error] [Compile] expected a result but got XTSE0165: Cannot retrieve stylesheet module at file:///C:/Code/dotnet/xtransform-p417/.testsuites/xslt30...
-initial-mode/initial-mode-002  # [dynamic-error-not-raised] [Compare] expected error XTDE0045 but the transformation succeeded
 match/match-248  # [out-of-scope] [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 44
 match/match-254  # [out-of-scope] [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 44
-math/math-3311  # [implementation-limit] [Run] xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 41 digits
-math/math-3313  # [implementation-limit] [Run] xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 35 digits
-math/math-3315  # [implementation-limit] [Compile] decimal literals with more than 28 digits are rejected
 mode/mode-1105  # [harness-limit] [Compare] the test starts with an initial mode and an initial context node (the doc element); the harness applies the initial mode to the document node
 namespace/namespace-0912  # [spurious-dynamic-error] [Run] expected a result but got XTTE0570: The value of variable $var does not match its required type
-namespace/namespace-2101  # [output-mismatch] [Compare] an attribute whose namespace prefix is chosen at run time keeps the name d7p1 and the assertion expects the namespace node soapenc on the element; namespace fixup does not copy the in-scope namespace
-namespace/namespace-2603  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2604  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2605  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration xmlns:m=""
-namespace/namespace-2606  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration
-namespace/namespace-2607  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclaration xmlns:n=""
+namespace/namespace-2603  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2604  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2605  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2606  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2607  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
 namespace/namespace-2608  # [serialization] [Compare] an empty element is written as "<b />" and the test matches the text "<b/>"
-namespace/namespace-2610  # [serialization] [Compare] XML 1.1 output does not write the namespace undeclarations
+namespace/namespace-2610  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
 namespace/namespace-2615  # [output-mismatch] [Compare] xsl:element name="p:item" with xsl:namespace name="p" for another URI: the element keeps the prefix p; it must be given another prefix (conflict between the element and a namespace node)
-namespace/namespace-2621  # [dynamic-error-not-raised] [Compare] expected error XTDE0835 but the transformation succeeded
-namespace/namespace-2623  # [dynamic-error-not-raised] [Compare] expected error XTDE0865 but the transformation succeeded
 namespace/namespace-3005  # [spurious-dynamic-error] [Run] expected a result but got XTTE0570: The value of variable $n1 does not match its required type: Function argument cardinality violatio...
 namespace/namespace-3301  # [harness-limit] [Compare] assert evaluation failed: XPST0003: Unexpected character '{' (U+007B) at offset 20
-normalize-unicode/normalize-unicode-008  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out
 normalize-unicode/normalize-unicode-015  # [serialization] [Compare] characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 number/number-0802  # [implementation-limit] [Compare] xsl:number words are English only; the test asks for another language
 number/number-0807  # [spurious-dynamic-error] [Run] any-of: expected a result but got XTDE0980: xsl:number value '1.0E100' cannot be converted to a non-negative integer | expected a resu...
 number/number-0812  # [implementation-limit] [Compare] xsl:number words are English only; the test asks for another language
 number/number-0813  # [implementation-limit] [Compare] xsl:number words are English only; the test asks for another language
 number/number-0825  # [wrong-error-code] [Run] any-of: expected error XTDE0030, got XTTE1000: The select attribute of xsl:number must yield a single node | expected error XTSE0020, ...
-number/number-0826  # [dynamic-error-not-raised] [Compare] expected error XTDE0030 but the transformation succeeded
 number/number-0828  # [implementation-limit] [Compare] xsl:number words are English only; the test asks for another language
 number/number-0829  # [implementation-limit] [Compare] xsl:number words are English only; the test asks for another language
 number/number-0901  # [implementation-limit] [Compare] xsl:number format tokens other than 1, a, A, i, I and the digit families are not supported (this one asks for Greek alphabetic and traditional numerals)
@@ -156,29 +123,19 @@ regex-syntax-xslt20/regex-syntax-xslt20-0987  # [unicode-version] [Compare] asse
 resolve-uri/resolve-uri-021  # [output-mismatch] [Compare] the resolved URIs the test reads (an element and a processing instruction with different base URIs) come back empty; cause not found
 result-document/result-document-0286  # [harness-limit] [Compile] expected a result but got XTSE0020: xsl:output: 'Q{http://example.com}format2' is not a valid value for the attribute 'name'; XTSE...
 result-document/result-document-0287  # [harness-limit] [Compile] expected a result but got XTSE0020: xsl:output: 'Q{http://example.com/}format2' is not a valid value for the attribute 'name'; XTS...
-select/select-2006  # [spurious-dynamic-error] [Run] expected a result but got XPTY0004: Sequence of more than one item is not allowed here
-select/select-3401  # [spurious-static-error] [Compile] expected a result but got XPST0003: Expected a step expression but found 'Div'
 select/select-6101  # [output-mismatch] [Compare] serialization differs. Expected: <?xml version="1.0" encoding="ISO-8859-1"?><out>
-select/select-7502a  # [static-error-not-raised] [Compare] expected error XTSE0870 but the transformation succeeded
-sequence/sequence-0113  # [harness-limit] [Compare] XML differs. Expected: <zzz><a>0</a><b>1</b><c>0</c><all>3</all><anc>a,b</anc><att>a1</att><ns>http://a.uri/,http://www.w3.org/XML...
 sequence/sequence-0124  # [output-mismatch] [Compare] elements held in a variable with as="node()*" sit inside a document node, so the patterns /bbb and //ccc match them; the test expects them to be parentless
-sequence/sequence-0125  # [output-mismatch] [Compare] elements held in a variable with as="node()*" sit inside a document node, so the axes find a parent where the test expects none
 sequence/sequence-0126  # [out-of-scope] [Compare] XML differs. Expected: <z xmlns:xs="http://www.w3.org/2001/XMLSchema"><a1>2 3 4</a1><a2>1 2</a2
-sequence/sequence-0132  # [wrong-error-code] [Compile] expected error XTTE0570, got XTSE0010: xsl:value-of is not allowed inside xsl:sequence; XTSE0010: xsl:value-of is not allowed insi...
-sequence/sequence-0135  # [dynamic-error-not-raised] [Compare] expected error XPDY0050 but the transformation succeeded
-sequence/sequence-0136  # [dynamic-error-not-raised] [Compare] expected error XPDY0050 but the transformation succeeded
+sequence/sequence-0132  # [out-of-scope] [Compare] needs xsl:sequence with a sequence constructor (XSLT 3.0); in XSLT 2.0 that content is the static error XTSE0010
 sequence/sequence-1201  # [output-mismatch] [Compare] the namespace URI of an xs:QName in the sequence constructor is lost (`:foo14` where `http://www.example14.com:foo14` is expected)
-sort/sort-052  # [spurious-dynamic-error] [Run] expected a result but got XPTY0004: Sequence of more than one item is not allowed here
-sort/sort-053  # [spurious-dynamic-error] [Run] expected a result but got XPTY0004: Sequence of more than one item is not allowed here
 strip-space/strip-space-003  # [harness-limit] [Compare] assert evaluation failed: XPST0003: Unexpected character '!' at offset 51
 strip-space/strip-space-005  # [harness-limit] [Compare] assert evaluation failed: XPST0003: Unexpected character '!' at offset 60
-strip-space/strip-space-023  # [dynamic-error-not-raised] [Compare] expected error XPDY0002 but the transformation succeeded
+strip-space/strip-space-023  # [harness-limit] [Compare] the source document's context node is a white-space text node the stylesheet strips, so the test expects no context item (XPDY0002); the harness gives the document node
 strip-type-annotations/strip-type-annotations-023  # [output-mismatch] [Compare] schema-aware feature not satisfied; `data(e) instance of xs:untypedAtomic` and `e instance of element(*, xs:untyped)` give false for the element content the test lists
 strip-type-annotations/strip-type-annotations-024  # [output-mismatch] [Compare] schema-aware feature not satisfied; same assertion as strip-type-annotations-023 with input-type-annotations="preserve"
 strip-type-annotations/strip-type-annotations-025  # [output-mismatch] [Compare] schema-aware feature not satisfied; same assertion as strip-type-annotations-023 with input-type-annotations="strip"
 system-property/system-property-022  # [out-of-scope] [Compile] expected error XTDE3160, got XTSE0010: Unknown XSLT element xsl:evaluate
-type/type-0166  # [dynamic-error-not-raised] [Compare] expected error XPTY0004 but the transformation succeeded
-type/type-0168a  # [dynamic-error-not-raised] [Compare] expected error XPTY0004 but the transformation succeeded
+type/type-0168a  # [dynamic-error-not-raised] [Compare] xs:QName() with an argument that is not a string literal is not rejected (XPTY0004); the engine resolves the prefix at run time
 type/type-0203  # [output-mismatch] [Compare] `element(*, xs:untypedAtomic)` and `element(*, xs:anyAtomicType)` match an untyped element; the test expects false
 unicode-90/unicode90-C-001  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
 unicode-90/unicode90-C-002  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
@@ -190,10 +147,6 @@ unicode-90/unicode90-C-019  # [suite-defect] [Compare] U+FFFE and U+FFFF are lis
 unicode-90/unicode90-C-021  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
 unicode-90/unicode90-C-023  # [suite-defect] [Compare] the quantifier is {count-2}, negative for a category with fewer than two characters: an invalid regular expression
 unicode-90/unicode90-C-025  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
-unicode-90/unicode90-C-027  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-C-028  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-C-029  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-C-030  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
 unicode-90/unicode90-C-031  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
 unicode-90/unicode90-C-033  # [suite-defect] [Compare] the stylesheet compares replace() results with the empty content of the c elements (fn-replace3, fn-replace5)
 unicode-90/unicode90-C-035  # [suite-defect] [Compare] the stylesheet compares replace() results with the empty content of the c elements (fn-replace3, fn-replace5)
@@ -211,10 +164,6 @@ unicode-90/unicode90-Cn-019  # [suite-defect] [Compare] U+FFFE and U+FFFF are li
 unicode-90/unicode90-Cn-021  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
 unicode-90/unicode90-Cn-023  # [suite-defect] [Compare] the quantifier is {count-2}, negative for a category with fewer than two characters: an invalid regular expression
 unicode-90/unicode90-Cn-025  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
-unicode-90/unicode90-Cn-027  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-Cn-028  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-Cn-029  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
-unicode-90/unicode90-Cn-030  # [performance] [Compare] expected a result but got internal TimeoutException: transformation timed out and did not respond to cancellation
 unicode-90/unicode90-Cn-031  # [suite-defect] [Compare] U+FFFE and U+FFFF are listed with an empty c attribute: XML cannot hold them
 unicode-90/unicode90-Cn-033  # [suite-defect] [Compare] the stylesheet compares replace() results with the empty content of the c elements (fn-replace3, fn-replace5)
 unicode-90/unicode90-Cn-035  # [suite-defect] [Compare] the stylesheet compares replace() results with the empty content of the c elements (fn-replace3, fn-replace5)
@@ -299,31 +248,27 @@ unparsed-entity-uri/unparsed-entity-50  # [output-mismatch] [Compare] two unpars
 unparsed-text/unparsed-text-2001  # [harness-limit] [Run] expected a result but got FOUT1170: unparsed-text: the resource is not valid in its encoding
 unparsed-text/unparsed-text-2002  # [harness-limit] [Run] expected a result but got FOUT1170: unparsed-text: 'https://www.w3.org/Consortium/mission.html' could not be read
 unparsed-text/unparsed-text-2003  # [output-mismatch] [Compare] unparsed-text-available() with an explicit encoding gives false for the first case where the test expects true
-use-when/use-when-0116  # [spurious-static-error] [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
+use-when/use-when-0116  # [spurious-static-error] [Compare] use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
 use-when/use-when-0119  # [output-mismatch] [Compare] the template guarded by use-when="contains(static-base-uri(), ...)" is not included; cause not found
 use-when/use-when-0122  # [missing-instruction] [Compile] expected a result but got XTSE0010: Unknown XSLT element xsl:next-matching-nonsense
-use-when/use-when-0125  # [static-error-not-raised] [Compare] expected error XPST0051 but the transformation succeeded
 use-when/use-when-0128  # [wrong-error-code] [Compile] expected error FODC0002, got XPST0017: Unknown function 'doc' with arity 1
-use-when/use-when-0222  # [spurious-static-error] [Compile] expected a result but got XTSE0010: Root stylesheet element was removed by use-when
-use-when/use-when-0227  # [wrong-error-code] [Compile] expected error XTSE0110, got XTSE0010: Root stylesheet element was removed by use-when
+use-when/use-when-0222  # [spurious-static-error] [Compare] use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+use-when/use-when-0227  # [wrong-error-code] [Compare] use-when="false()" on the root has no effect, so the invalid version attribute is XTSE0110; the engine raises XTSE0010 for the removed root
 use-when/use-when-0406  # [missing-function] [Compile] expected a result but got XPST0017: Unknown function 'doc-available' with arity 1
 variable/variable-4802  # [implementation-limit] [Compare] an XSLT 3.0 stylesheet (expand-text, xsl:mode): the 2.0 engine writes {.} as text
-whitespace/whitespace-001  # [spurious-static-error] [Compile] expected a result but got XTSE0010: xsl:analyze-string may contain only xsl:matching-substring, xsl:non-matching-substring and xsl...
-whitespace/whitespace-006  # [spurious-dynamic-error] [Run] expected a result but got XTDE0410: An attribute node follows content of the element it belongs to
-whitespace/whitespace-011  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Reference to undeclared entity 'space'. Line 16, positi...
-whitespace/whitespace-014  # [spurious-static-error] [Compile] expected a result but got XPST0008: Undeclared variable '$child'; XPST0008: Undeclared variable '$child'
+whitespace/whitespace-011  # [out-of-scope] [Compile] the stylesheet's external parameter entity is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
 whitespace/whitespace-015  # [output-mismatch] [Compare] white-space text nodes before xsl:sort inside an element with xml:space="preserve" are kept; the test expects them stripped
-xml-version/xml-version-012  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: The '͆' character, hexadecimal value 0x346, cannot be i...
-xml-version/xml-version-023  # [spurious-dynamic-error] [Run] expected a result but got XTDE0820: 'rĳk' is not a lexical QName, so it cannot name an element
-xml-version/xml-version-024  # [spurious-static-error] [Compile] expected a result but got XPST0003: Unexpected character 'ĳ' (U+0133) at offset 9
-xml-version/xml-version-025  # [spurious-static-error] [Compile] expected a result but got XTSE0020: xsl:function: 'x:Ĳ' is not a valid value for the attribute 'name'; XTSE0020: xsl:param: 'x:ĳ' ...
-xml-version/xml-version-026  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 12, position 21.
-xml-version/xml-version-027  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 13, position 21.
-xml-version/xml-version-028  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 13, position 21.
-xml-version/xml-version-029  # [dynamic-error-not-raised] [Compare] any-of: expected error SERE0005 but the transformation succeeded | expected error SERE0006 but the transformation succeeded
-xml-version/xml-version-030  # [dynamic-error-not-raised] [Compare] expected error SERE0006 but the transformation succeeded
-xml-version/xml-version-035  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 11, position 21.
-xml-version/xml-version-041  # [xml-input] [Compile] any-of: expected error SEPM0016, got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 11, posi...
-xml-version/xml-version-042  # [xml-input] [Compile] expected a result but got XTSE0010: The stylesheet is not well-formed XML: Invalid namespace declaration. Line 13, position 21.
+xml-version/xml-version-012  # [out-of-scope] [Compile] a name character outside the XML 1.0 Fourth Edition tables (U+0346) in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-023  # [out-of-scope] [Run] an element name with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml writer rejects it (P5-06)
+xml-version/xml-version-024  # [out-of-scope] [Compile] the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-025  # [out-of-scope] [Compile] the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-026  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-027  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-028  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-029  # [out-of-scope] [Compare] the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-030  # [out-of-scope] [Compare] the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-035  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-041  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-042  # [out-of-scope] [Compile] XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
 xpath-default-namespace/xpath-default-namespace-0107  # [harness-limit] [Compare] assert evaluation failed: XPST0003: Unexpected character '{' (U+007B) at offset 10
 xpath-default-namespace/xpath-default-namespace-0201  # [output-mismatch] [Compare] strip-space with elements names resolved through xpath-default-namespace followed by a preserve-space: white space is kept where the test expects it stripped

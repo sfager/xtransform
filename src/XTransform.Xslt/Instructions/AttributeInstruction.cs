@@ -98,6 +98,12 @@ internal sealed class AttributeInstruction : XsltInstruction
                 ?? throw new XsltDynamicException(XsltErrors.XTDE0860, $"The prefix '{prefix}' of the attribute name '{lexical}' has no namespace declaration in scope", Location);
         }
 
+        // XSLT 2.0 §11.3.1 (erratum E6, XTDE0865): the XMLNS namespace and the prefix xmlns may not be used for an attribute.
+        if (string.Equals(ns, "http://www.w3.org/2000/xmlns/", System.StringComparison.Ordinal) || prefix == "xmlns")
+        {
+            throw new XsltDynamicException(XsltErrors.XTDE0865, $"The attribute name '{lexical}' uses the xmlns prefix or the xmlns namespace", Location);
+        }
+
         // Evaluate the value: @select wins; otherwise run the body into a scratch collector.
         // XSLT 2.0 §11.3.1: the default separator is a space with select and a zero-length string with content.
         string separator = Separator?.Stringify(context, run) ?? (Select is not null ? " " : string.Empty);

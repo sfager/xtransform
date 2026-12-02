@@ -176,6 +176,7 @@ fn-dateTime/fn-dateTime-25                                             # String 
 fn-dateTime/fn-dateTime-27                                             # String value mismatch: expected '1999-12-28T21:45:00+10:00', got '2000-01-27T21:45:00+10:00'.
 fn-deep-equal/K-SeqDeepEqualFunc-56                                    # Expected True but got False.
 fn-deep-equal/K2-SeqDeepEqualFunc-40                                   # Expected True but got False.
+fn-deep-equal/K-SeqDeepEqualFunc-57                                    # Needs a catalog-defined collation (feature non_unicode_codepoint_collation) that this engine does not implement.
 fn-distinct-values/K2-SeqDistinctValuesFunc-1                          # Expected error but evaluation succeeded.
 fn-distinct-values/cbcl-distinct-values-003                            # Expected 1 items but got 2.
 fn-doc-available/K2-SeqDocAvailableFunc-1                              # any-of: none passed: Expected false but got error: XPST0017.; Expected error FODC0005 but got XPST0017.

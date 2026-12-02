@@ -108,11 +108,32 @@ internal sealed class XsltRunState
         set => _currentMode = value;
     }
 
+
+    /// <summary>
+    /// Raises <c>XTDE0810</c> when the thread's stack is nearly used up. The depth limit alone does not protect a caller whose
+    /// thread has a small stack (a function call is not counted, and a frame of a deep expression is large), and a stack
+    /// overflow ends the process instead of failing one transformation.
+    /// </summary>
+    public static void EnsureStack(SourceSpan callSite)
+    {
+        try
+        {
+            System.Runtime.CompilerServices.RuntimeHelpers.EnsureSufficientExecutionStack();
+        }
+        catch (InsufficientExecutionStackException)
+        {
+            throw new XsltDynamicException(
+                XsltErrors.XTDE0810,
+                "The recursion is too deep for the stack of this thread; run the transformation on a thread with a larger stack or reduce the depth",
+                callSite);
+        }
+    }
     /// <summary>
     /// Pushes a template frame. Raises <c>XTDE0810</c> when the depth would exceed the ceiling.
     /// </summary>
     public void EnterTemplate(TemplateDecl template, SourceSpan callSite)
     {
+        EnsureStack(callSite);
         if (_depth >= MaxRecursionDepth)
         {
             throw new XsltDynamicException(
@@ -151,6 +172,9 @@ internal sealed class XsltRunState
     }
 
     private int _variableFloor;
+
+    /// <summary>The depth below which local variables are hidden (see <see cref="HideLocalVariables"/>).</summary>
+    public int VariableFloor => _variableFloor;
 
     /// <summary>Hides the local variables bound so far (a global-only scope, as in an attribute set); returns the value to give back to <see cref="RestoreLocalVariables"/>.</summary>
     public int HideLocalVariables()

@@ -106,6 +106,14 @@ internal static class XsltRunner
         // Validate the entry point before running anything (XSLT 2.0 §2.3).
         TemplateDecl? entryTemplate = null;
         QName mode = initialMode ?? DeclarationCollector.DefaultMode;
+        if (initialMode is not null && initialTemplate is not null)
+        {
+            throw new XsltDynamicException(
+                XsltErrors.XTDE0047,
+                "The stylesheet is invoked with both an initial mode and an initial template",
+                SourceSpan.None);
+        }
+
         if (initialTemplate is QName templateName)
         {
             if (!compiled.Declarations.NamedTemplates.TryGetValue(templateName, out entryTemplate))
@@ -117,9 +125,9 @@ internal static class XsltRunner
             }
         }
         else if (!mode.Equals(DeclarationCollector.DefaultMode) &&
-                 !System.Linq.Enumerable.Contains(compiled.Declarations.DeclaredModes, mode) &&
-                 !System.Linq.Enumerable.Contains(compiled.Declarations.DeclaredModes, DeclarationCollector.AllModes))
+                 !System.Linq.Enumerable.Contains(compiled.Declarations.DeclaredModes, mode))
         {
+            // A template with mode="#all" does not count: the mode has to be named by some rule (XSLT 2.0 §2.3, XTDE0045).
             throw new XsltDynamicException(
                 XsltErrors.XTDE0045,
                 $"The initial mode '{mode.ClarkName}' is not used by any template rule",

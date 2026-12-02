@@ -21,7 +21,7 @@ internal static class StylesheetLinker
     /// Loads and links the stylesheet at <paramref name="primaryUri"/>, resolving all
     /// <c>xsl:include</c> / <c>xsl:import</c> references via <paramref name="resolver"/>.
     /// </summary>
-    public static StylesheetAssembly Link(Uri primaryUri, IResourceResolver resolver)
+    public static StylesheetAssembly Link(Uri primaryUri, IResourceResolver resolver, bool allowExternalEntities = false)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (primaryUri is null)
@@ -35,7 +35,7 @@ internal static class StylesheetLinker
         }
 #pragma warning restore CA1510
 
-        LinkerState state = new LinkerState(resolver);
+        LinkerState state = new LinkerState(resolver, allowExternalEntities);
         return Assemble(state.LoadImportTree(primaryUri, SourceSpan.None, preRead: null));
     }
 
@@ -44,7 +44,7 @@ internal static class StylesheetLinker
     /// Relative <c>xsl:include</c> / <c>xsl:import</c> hrefs resolve against
     /// <paramref name="baseUri"/>; without one a relative href raises <c>XTSE0165</c>.
     /// </summary>
-    public static StylesheetAssembly Link(XmlReader reader, Uri? baseUri, IResourceResolver resolver)
+    public static StylesheetAssembly Link(XmlReader reader, Uri? baseUri, IResourceResolver resolver, bool allowExternalEntities = false)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (reader is null)
@@ -60,7 +60,7 @@ internal static class StylesheetLinker
 
         StylesheetModule module = StylesheetReader.Read(reader, baseUri);
         Uri identity = baseUri ?? new Uri("urn:xtransform:anonymous-stylesheet");
-        LinkerState state = new LinkerState(resolver);
+        LinkerState state = new LinkerState(resolver, allowExternalEntities);
         return Assemble(state.LoadImportTree(identity, SourceSpan.None, module));
     }
 
@@ -112,12 +112,14 @@ internal static class StylesheetLinker
     private sealed class LinkerState
     {
         private readonly IResourceResolver _resolver;
+        private readonly XmlResolver? _entityResolver;
         private readonly HashSet<string> _loading = new HashSet<string>(StringComparer.Ordinal);
         private string? _inputTypeAnnotations;
 
-        public LinkerState(IResourceResolver resolver)
+        public LinkerState(IResourceResolver resolver, bool allowExternalEntities)
         {
             _resolver = resolver;
+            _entityResolver = allowExternalEntities ? new ResourceXmlResolver(resolver) : null;
         }
 
         /// <summary>
@@ -396,7 +398,7 @@ internal static class StylesheetLinker
 
             using (stream)
             {
-                return StylesheetReader.Read(stream, uri);
+                return StylesheetReader.Read(stream, uri, _entityResolver);
             }
         }
 

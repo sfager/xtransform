@@ -214,7 +214,9 @@ internal static class XPathParser
         /// <summary>Resolves a name as an atomic type (xs: prefix → XSD namespace).</summary>
         private SequenceType ResolveAtomicType(string rawName, Token atToken, bool allowQuestionMark)
         {
-            QName typeName = ResolveQName(rawName, "http://www.w3.org/2001/XMLSchema", atToken);
+            // XPath 2.0 §2.1.1: an unprefixed type name is in the default element/type namespace of the static context (XPST0051
+            // when that is not the XML Schema namespace; use-when, for one, has none).
+            QName typeName = ResolveQName(rawName, _ns.DefaultElementNamespace, atToken);
 
             // Must be in XSD namespace
             if (!string.Equals(typeName.NamespaceUri, "http://www.w3.org/2001/XMLSchema", StringComparison.Ordinal))
@@ -934,7 +936,7 @@ internal static class XPathParser
         {
             Token t = Consume();
             SourceSpan span = TokenSpan(t);
-            if (!decimal.TryParse(t.Text!, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out decimal dv))
+            if (!XsdDecimal.TryParse(t.Text!, out XsdDecimal dv))
             {
                 throw _lexer.SyntaxError($"Invalid decimal literal: {t.Text}", t.Start);
             }

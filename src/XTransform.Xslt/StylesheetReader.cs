@@ -116,7 +116,7 @@ internal static class StylesheetReader
     }
 
     /// <summary>Convenience overload reading from a <see cref="TextReader"/>.</summary>
-    public static StylesheetModule Read(TextReader source, Uri? baseUri = null)
+    public static StylesheetModule Read(TextReader source, Uri? baseUri = null, XmlResolver? entityResolver = null)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (source is null)
@@ -125,13 +125,13 @@ internal static class StylesheetReader
         }
 #pragma warning restore CA1510
 
-        XmlReaderSettings settings = CreateSettings();
+        XmlReaderSettings settings = CreateSettings(entityResolver);
         using XmlReader reader = XmlReader.Create(source, settings, baseUri?.OriginalString);
         return Read(reader, baseUri);
     }
 
     /// <summary>Convenience overload reading from a <see cref="Stream"/>.</summary>
-    public static StylesheetModule Read(Stream source, Uri? baseUri = null)
+    public static StylesheetModule Read(Stream source, Uri? baseUri = null, XmlResolver? entityResolver = null)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (source is null)
@@ -140,18 +140,18 @@ internal static class StylesheetReader
         }
 #pragma warning restore CA1510
 
-        XmlReaderSettings settings = CreateSettings();
+        XmlReaderSettings settings = CreateSettings(entityResolver);
         using XmlReader reader = Xml11Source.CreateReader(source, settings, baseUri?.OriginalString);
         return Read(reader, baseUri);
     }
 
-    /// <summary>XmlReaderSettings consistent across overloads: DTD off, line info on, close input.</summary>
-    private static XmlReaderSettings CreateSettings()
+    /// <summary>XmlReaderSettings consistent across overloads: DTD parsed, nothing external read unless <paramref name="entityResolver"/> is given.</summary>
+    private static XmlReaderSettings CreateSettings(XmlResolver? entityResolver)
     {
         return new XmlReaderSettings
         {
             DtdProcessing = DtdProcessing.Parse,
-            XmlResolver = null,
+            XmlResolver = entityResolver,
             MaxCharactersFromEntities = XsltInput.MaxCharactersFromEntities,
             CloseInput = false,
             IgnoreComments = true,
@@ -299,11 +299,14 @@ internal static class StylesheetReader
         StringBuilder? pendingText = null;
         SourceSpan pendingLocation = location;
 
+        // The children are collected first: whether white space is kept can depend on a later sibling (a leading xsl:param).
+        List<StylesheetNode> content = new List<StylesheetNode>();
+
         void FlushText()
         {
             if (pendingText is not null)
             {
-                element.AppendChild(new StylesheetText(pendingText.ToString(), pendingLocation));
+                content.Add(new StylesheetText(pendingText.ToString(), pendingLocation));
                 pendingText = null;
             }
         }
@@ -326,7 +329,7 @@ internal static class StylesheetReader
                             child.Location);
                     }
 
-                    element.AppendChild(child);
+                    content.Add(child);
                     break;
 
                 case XmlNodeType.Text:
@@ -362,6 +365,33 @@ internal static class StylesheetReader
 
         FlushText();
         reader.Read(); // Past the end tag.
+
+        // XSLT 2.0 §4.3: white space that xml:space="preserve" keeps in the stylesheet is still not content where the element takes
+        // only elements (xsl:analyze-string, xsl:attribute-set, ...), nor before the xsl:param elements that start a template or function.
+        bool elementOnly = element.IsXsltElement && element.Name.LocalName is "analyze-string"
+            or "attribute-set" or "choose" or "apply-templates" or "call-template" or "apply-imports" or "next-match" or "character-map";
+        int lastParameter = -1;
+        if (element.IsXsltElement && element.Name.LocalName is "template" or "function")
+        {
+            for (int i = 0; i < content.Count; i++)
+            {
+                if (content[i] is StylesheetElement { IsXsltElement: true } candidate && candidate.Name.LocalName == "param")
+                {
+                    lastParameter = i;
+                }
+            }
+        }
+
+        for (int i = 0; i < content.Count; i++)
+        {
+            if (content[i] is StylesheetText { IsWhitespaceOnly: true } && (elementOnly || i < lastParameter))
+            {
+                continue;
+            }
+
+            element.AppendChild(content[i]);
+        }
+
         return element;
     }
 

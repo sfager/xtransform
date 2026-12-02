@@ -65,8 +65,26 @@ internal sealed class XsltFunctionLibrary : FunctionLibrary
             arity,
             returnType,
             System.Collections.Immutable.ImmutableArray.CreateRange(parameterTypes),
-            (context, args) => invoke(args).GetIterator());
+            (context, args) => ForeignNodeImporter.Import(invoke(args), GetRun(context).NamePool).GetIterator());
         _xslt[MakeKey(name.NamespaceUri, name.LocalName, arity)] = signature;
+    }
+
+    /// <summary>
+    /// Makes <c>document()</c> (one and two arguments) raise FOER0000 when it is called, for hosts that prohibit it. The functions
+    /// stay known, so a stylesheet that names them still compiles.
+    /// </summary>
+    public void DisableDocumentFunction()
+    {
+        SequenceType[] one = { SeqItemStar() };
+        SequenceType[] two = { SeqItemStar(), new SequenceType(ItemType.AnyNode, Occurrence.ExactlyOne) };
+        foreach (SequenceType[] parameters in new[] { one, two })
+        {
+            RegisterExtension(
+                new QName("fn", BuiltInFunctionLibrary.FnNamespace, "document"),
+                parameters,
+                SeqNodeStar(),
+                _ => throw new XsltDynamicException(XPathErrors.FOER0000, "The document() function is prohibited", SourceSpan.None));
+        }
     }
 
     /// <summary>Registers a user-defined function signature with a late-bound invoker.</summary>
@@ -81,6 +99,14 @@ internal sealed class XsltFunctionLibrary : FunctionLibrary
 
     private void RegisterXsltFunctions()
     {
+        // exsl:node-set() (EXSLT, http://exslt.org/common): in XSLT 2.0 a result tree fragment already is a node, so the function
+        // returns its argument. An implementation-defined extension (XSLT 2.0 §18.1), listed in implementation-defined.md.
+        RegisterExtension(
+            new QName("exsl", "http://exslt.org/common", "node-set"),
+            new[] { SeqItemStar() },
+            SeqItemStar(),
+            args => args[0]);
+
         // The key name is a lexical QName, so key() is bound to the namespaces in scope at the call (XSLT 2.0 §16.4).
         RegisterBound("key", 2,
             SeqNodeStar(),
@@ -201,7 +227,7 @@ internal sealed class XsltFunctionLibrary : FunctionLibrary
 
     private static UnparsedEntity? UnparsedEntityOf(DynamicContext context, XdmSequence nameArg, QName errorCode)
     {
-        if (context.ContextItem is not XdmNode node || node.Handle.Tree.GetKind(0) != XdmNodeKind.Document)
+        if (context.ContextItem is not XdmNode node || node.Handle.Tree.GetKind(0) != XdmNodeKind.Document || node.Handle.Tree.HasImplicitDocument)
         {
             throw new XsltDynamicException(errorCode, "The context item must be a node in a tree rooted at a document node", SourceSpan.None);
         }
@@ -313,7 +339,7 @@ internal sealed class XsltFunctionLibrary : FunctionLibrary
         // must exist and be rooted at a document node.
         XdmNode? node = top ?? context.ContextItem as XdmNode;
         TinyTree? tree = node?.Handle.Tree;
-        if (tree is null || tree.GetKind(0) != XdmNodeKind.Document)
+        if (tree is null || tree.GetKind(0) != XdmNodeKind.Document || tree.HasImplicitDocument)
         {
             throw new XsltDynamicException(XsltErrors.XTDE1270, "key() needs a node in a tree whose root is a document node", SourceSpan.None);
         }

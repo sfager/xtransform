@@ -742,10 +742,16 @@ internal sealed class XPathLexer
             case TokenKind.RightBracket:
             case TokenKind.Dot:
             case TokenKind.DotDot:
-            case TokenKind.Star:          // multiply
             case TokenKind.PrefixWildcard:
             case TokenKind.LocalWildcard:
                 _operatorExpected = true;
+                break;
+
+            // XPath 2.0 §A.2.1.1: a star after a literal is multiplication, so an operand follows it (`' 6 ' * div` names an element).
+            // After a name or a closing bracket it may also be an occurrence indicator (`instance of xs:integer* intersect $y`),
+            // which the lexer cannot tell apart, so an operator may follow.
+            case TokenKind.Star:
+                _operatorExpected = !(_lastKind is TokenKind.StringLiteral or TokenKind.IntegerLiteral or TokenKind.DecimalLiteral or TokenKind.DoubleLiteral);
                 break;
 
             // All other tokens leave the lexer in OPERAND position.
@@ -753,7 +759,11 @@ internal sealed class XPathLexer
                 _operatorExpected = false;
                 break;
         }
+
+        _lastKind = kind;
     }
+
+    private TokenKind _lastKind;
 
     // ── character classification helpers ─────────────────────────────────────────────────
 

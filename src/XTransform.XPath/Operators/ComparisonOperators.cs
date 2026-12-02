@@ -192,8 +192,9 @@ internal static class ComparisonOperators
             return null;
         }
 
-        // DateTime family — same kind
-        if (lp == rp && IsDateTimeType(lt))
+        // DateTime family — same kind. The Gregorian partial dates (gYear, gYearMonth, gMonthDay, gDay, gMonth) can be tested for
+        // equality but have no order (F&O §10.4: no op:gYear-less-than), so lt, gt, le and ge on them are type errors.
+        if (lp == rp && (lt == XdmTypeCode.DateTime || lt == XdmTypeCode.Date || lt == XdmTypeCode.Time))
         {
             return CompareDateTimes(left.AsDateTime(), right.AsDateTime());
         }
@@ -258,7 +259,7 @@ internal static class ComparisonOperators
                 return l.AsBigInteger() == r.AsBigInteger();
 
             case XdmTypeCode.Decimal:
-                return l.AsDecimal().Value == r.AsDecimal().Value;
+                return l.AsDecimal() == r.AsDecimal();
 
             case XdmTypeCode.Float:
             {
@@ -291,7 +292,7 @@ internal static class ComparisonOperators
                 return l.AsBigInteger().CompareTo(r.AsBigInteger());
 
             case XdmTypeCode.Decimal:
-                return l.AsDecimal().Value.CompareTo(r.AsDecimal().Value);
+                return l.AsDecimal().CompareTo(r.AsDecimal());
 
             case XdmTypeCode.Float:
                 return l.AsFloat().CompareTo(r.AsFloat());

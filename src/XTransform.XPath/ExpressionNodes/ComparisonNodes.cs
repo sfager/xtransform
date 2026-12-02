@@ -102,7 +102,54 @@ internal sealed class GeneralComparisonNode : ExpressionNode
             }
         }
 
+
+        // A value compared with a range ($c = (32 to 55295)) is a bounds test; the range is never built.
+        if (Op == GeneralComparisonOp.Equals && !Compatibility)
+        {
+            if (Right is RangeNode rightRange && TryRangeMembership(context, rightRange, Left, out bool inRange))
+            {
+                return inRange;
+            }
+
+            if (Left is RangeNode leftRange && TryRangeMembership(context, leftRange, Right, out inRange))
+            {
+                return inRange;
+            }
+        }
         return EvaluateGeneral(context);
+    }
+
+    // XPath 2.0 §3.5.2: an integer equals a member of "a to b" exactly when it lies between the bounds. Answers false (and leaves
+    // the work to the general algorithm) when the other operand holds anything but integers, which may raise an error or compare
+    // as another type.
+    private static bool TryRangeMembership(DynamicContext context, RangeNode range, ExpressionNode other, out bool answer)
+    {
+        answer = false;
+        if (!range.TryGetBounds(context, out long from, out long to))
+        {
+            return false;
+        }
+
+        IXdmIterator values = Atomization.Atomize(other.Iterate(context));
+        XdmItem? item;
+        while ((item = values.Next()) is not null)
+        {
+            XdmAtomicValue value = (XdmAtomicValue)item;
+            if (!CastTable.IsSubtypeOf(value.TypeCode, XdmTypeCode.Integer))
+            {
+                return false;
+            }
+
+            System.Numerics.BigInteger number = value.AsBigInteger();
+            if (number >= from && number <= to)
+            {
+                answer = true;
+                return true;
+            }
+        }
+
+        answer = false;
+        return true;
     }
 
     private static bool TryIndexed(DynamicContext context, VariableRefNode variable, ExpressionNode other, out bool answer)

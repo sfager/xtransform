@@ -133,6 +133,23 @@ public sealed class XdmAtomicValueGetStringValueTests
         Assert.That(v.GetStringValue(), Is.EqualTo("-0"));
     }
 
+    // The shortest digits that read back as the same value: .NET Framework's "R" gives 17 digits where 16 are enough.
+    [TestCase(1.0 / 3.0, "0.3333333333333333")]
+    [TestCase(2.0 / 3.0, "0.6666666666666666")]
+    [TestCase(0.1 + 0.2, "0.30000000000000004")]
+    [TestCase(1.0 / 7.0, "0.14285714285714285")]
+    public void Double_NeedingSixteenDigits_GetStringValue_IsShortestRoundTrip(double value, string expected)
+    {
+        // Arrange
+        var v = XdmAtomicValue.Double(value);
+
+        // Act
+        string s = v.GetStringValue();
+
+        // Assert
+        Assert.That(s, Is.EqualTo(expected));
+    }
+
     [Test]
     public void Parse_Double_DecimalForm_GetStringValue_IsDecimal()
     {

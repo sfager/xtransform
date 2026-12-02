@@ -42,6 +42,7 @@ internal sealed class XsltSystemFunctionTests
     [TestCase("'##some.uri', 'http://localhost/base/'")]
     [TestCase("'some.uri', 'http://localhost/base/##frag'")]
     [TestCase("'some.uri', 'not an absolute uri'")]
+    [TestCase("'some.uri', '/html/base/'")]
     public void ResolveUri_InvalidRelativeOrBase_IsFORG0002(string arguments)
     {
         // Arrange

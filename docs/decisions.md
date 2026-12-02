@@ -20,7 +20,14 @@ when the error code matches.
 | **G1 — Foundation** | 1. Every in-scope QT3 test expression either parses, or fails with `XPST0003` exactly when the test expects `XPST0003` (≥ 99% agreement; every miss listed in `tests/XTransform.Conformance/known-failures/g1.txt`). 2. The parser never throws anything other than `XPathException` on any QT3 or fuzz input. 3. Unit tests cover every XDM atomic type and every cast-table cell. |
 | **G2 — XPath engine** | ≥ 85% of in-scope QT3 tests pass overall, and ≥ 80% in each of the `fn`, `op` and `prod` areas. |
 | **G3 — XSLT core** | ≥ 40% of in-scope XSLT tests pass, and 5 real-world stylesheets (chosen by Stephen, stored under `tests/XTransform.Tests/Stylesheets/RealWorld/`) produce byte-identical output to a reference run. NuGet preview `0.3.0-preview.1` published. |
-| **G4 — XSLT 2.0 complete** | ≥ 90% of in-scope XSLT tests pass; the XSLT 1.0 parity corpus (D6) matches `XslCompiledTransform` output or every difference is listed in `docs/compat-differences.md`. |
+| **G4 — XSLT 2.0 complete** | ≥ 90% of in-scope XSLT tests pass; the XSLT 1.0 parity corpus (D6) matches `XslCompiledTransform` output or every difference is listed in `docs/compat-differences.md`. **Met 2026-11-30 (P4-29):** 7,123 of 7,461 (95.5%). |
+| **G5 — 1.0 candidate** | 1. `XTransform.Compat.XslCompiledTransform` exists and the parity corpus (D6) passes through it as well as through `XsltCompiler`. 2. ≥ 95% of in-scope XSLT tests and ≥ 92% of in-scope QT3 tests pass, or each remaining miss has a written reason. 3. Every `public` member is reviewed and `PublicAPI.Shipped.txt` is complete. 4. A user guide and a migration guide from `XslCompiledTransform` are published. 5. `1.0.0-rc.1` is built and a 4-week stabilisation period passes (below). |
+
+**G5 decisions (Stephen, P5-01).** The thresholds in G5 are as above. CI enforces floors that follow the measured state: the combined
+XSLT pass-rate floor is **0.95** (measured 95.5%, `xslt-baseline.json` `minimumPassRate`) and the QT3 floor is **0.90** (measured
+90.8%, `baseline.json` `minimumPassRate`); the per-shard pass-count floors (5 below the baseline) are unchanged. The QT3 floor stays
+below G5's 92% until the tasks that raise it land; raise it in the PR that does. **Stabilisation:** 4 weeks from `1.0.0-rc.1`; it
+ends when no bug that changes output has been found for the last 2 weeks. A bug that changes output restarts the 2-week count.
 
 **G4 denominator (decided by Stephen, 2026-11-29, P4-01).** The `unicode-90` set stays in the G4 denominator and the 90% threshold
 stays. Its generated tests choose the character class they check by the name of their source document (`docs/unicode-Cn.xml`) but
@@ -29,7 +36,7 @@ conformance harness therefore supplies `charclass` from the name of the source d
 this is a harness decision about a defect in the suite, not an engine behaviour. With it the set passed 922 of 1,460 tests and the
 whole run 6,625 of 7,461 (88.8%), 90 passes short of G4, because the test data is Unicode 9.0 and the regex classes used the runtime's
 newer character tables. P4-30 moved the regex classes to fixed Unicode 9.0 tables: the set now passes 1,329 and the whole run 7,032 of
-7,461 (94.3%), above G4. `eng/check-xslt-baseline.sh` reports the distance to G4; it enforces only the G3 floor.
+7,461 (94.3%), above G4. `eng/check-xslt-baseline.sh` reports the distance to G4 and enforces the floor set in P5-01 (above).
 
 Reference sizes at the pinned commits (counted 2026-11-20 with the D2 filters): about
 **15,300** in-scope QT3 tests (`prod` ≈ 5,900, `fn` ≈ 5,700, `op` ≈ 3,300) and about
@@ -67,6 +74,16 @@ scope.
 
 An `on-multiple-match` dependency with value `error` is out of scope: it describes a processor that raises XTRE0540,
 and XTransform recovers (docs/implementation-defined.md, XSLT 2.0 §6.4). Tests that expect recovery stay in.
+
+**XML 1.1 (decided by Stephen in P5-06).** Full XML 1.1 is out of scope for v1, because `System.Xml` is the only XML
+parser and writer and none of its targets supports it. What works: a source or stylesheet that declares version 1.1
+is read as 1.0 with the character checks off, `xsl:output version="1.1"` writes the 1.1 declaration and control
+characters as references, and XML 1.0 output that would hold a character XML 1.0 forbids raises SERE0006. What does
+not: namespace undeclaration (`xmlns:p=""`) in input or in `undeclare-prefixes` output, name characters beyond the
+XML 1.0 Fourth Edition tables in sources and output, and external DTD subsets or entities of source documents (no resolver, for
+security; those of a stylesheet module are read only when `XsltCompilerOptions.AllowExternalEntities` is set, decided by Stephen
+in P5-09 so that DocBook's entity files work). The 23 `xml-version`, `namespace` and entity tests that need these are known failures with category
+`out-of-scope`; the pinned filter is unchanged. Revisit it only with an XML parser and writer of our own.
 
 Update a pin only in a dedicated commit that records the before/after pass-rates.
 

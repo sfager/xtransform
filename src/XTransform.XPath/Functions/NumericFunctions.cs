@@ -55,7 +55,7 @@ internal static class NumericFunctions
                 return XdmAtomicValue.Integer(BigInteger.Abs(av.AsBigInteger()));
 
             case XdmTypeCode.Decimal:
-                return XdmAtomicValue.Decimal(Math.Abs(av.AsDecimal().Value));
+                return XdmAtomicValue.Decimal(XsdDecimal.Abs(av.AsDecimal()));
 
             case XdmTypeCode.Float:
             {
@@ -116,7 +116,7 @@ internal static class NumericFunctions
                 return av;
 
             case XdmTypeCode.Decimal:
-                return XdmAtomicValue.Decimal(Math.Ceiling(av.AsDecimal().Value));
+                return XdmAtomicValue.Decimal(XsdDecimal.Ceiling(av.AsDecimal()));
 
             case XdmTypeCode.Float:
                 return XdmAtomicValue.Float((float)Math.Ceiling(av.AsFloat()));
@@ -170,7 +170,7 @@ internal static class NumericFunctions
                 return av;
 
             case XdmTypeCode.Decimal:
-                return XdmAtomicValue.Decimal(Math.Floor(av.AsDecimal().Value));
+                return XdmAtomicValue.Decimal(XsdDecimal.Floor(av.AsDecimal()));
 
             case XdmTypeCode.Float:
                 return XdmAtomicValue.Float((float)Math.Floor(av.AsFloat()));
@@ -228,8 +228,7 @@ internal static class NumericFunctions
                 // F&O §6.4.4: round half towards +∞ → Math.Floor(x + 0.5m)
                 // round(2.5)=3, round(-2.5)=-2
                 // xs:decimal cannot represent infinity or NaN, so no special-case needed.
-                decimal d = av.AsDecimal().Value;
-                return XdmAtomicValue.Decimal(Math.Floor(d + 0.5m));
+                return XdmAtomicValue.Decimal(XsdDecimal.Round(av.AsDecimal()));
             }
 
             case XdmTypeCode.Float:
@@ -415,23 +414,7 @@ internal static class NumericFunctions
             case XdmTypeCode.Decimal:
             {
                 // xs:decimal cannot represent infinity or NaN.
-                decimal d = av.AsDecimal().Value;
-
-                // Clamp precision to decimal's supported range (0–28 for Math.Round).
-                int clampedPrecision = Math.Max(0, Math.Min(28, precision));
-                decimal rounded;
-                if (precision < 0)
-                {
-                    // Round to left of decimal point.
-                    decimal factor = (decimal)Math.Pow(10, -precision);
-                    rounded = Math.Round(d / factor, 0, MidpointRounding.ToEven) * factor;
-                }
-                else
-                {
-                    rounded = Math.Round(d, clampedPrecision, MidpointRounding.ToEven);
-                }
-
-                return XdmAtomicValue.Decimal(rounded);
+                return XdmAtomicValue.Decimal(XsdDecimal.RoundHalfToEven(av.AsDecimal(), precision));
             }
 
             case XdmTypeCode.Float:
@@ -767,7 +750,7 @@ internal static class NumericFunctions
                 return XdmAtomicValue.Double((double)av.AsFloat());
 
             case XdmTypeCode.Decimal:
-                return XdmAtomicValue.Double((double)av.AsDecimal().Value);
+                return XdmAtomicValue.Double(av.AsDecimal().ToDouble());
 
             case XdmTypeCode.Integer:
             case XdmTypeCode.NonPositiveInteger:
@@ -804,6 +787,12 @@ internal static class NumericFunctions
                 string s = av.GetStringValue().Trim();
                 if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed))
                 {
+                    // .NET Framework parses "-0" as positive zero; the value is negative zero.
+                    if (parsed == 0 && s.Length > 0 && s[0] == '-')
+                    {
+                        parsed = -0.0;
+                    }
+
                     return XdmAtomicValue.Double(parsed);
                 }
 

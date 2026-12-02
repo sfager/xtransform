@@ -112,7 +112,7 @@ internal sealed class TinyTreeBuilderTests
     {
         // Arrange
         NamePool pool = Pool();
-        int elemCode = pool.Allocate("http://example.com", "e");
+        int elemCode = pool.Allocate("ex", "http://example.com", "e");
         TinyTreeBuilder builder = new TinyTreeBuilder(pool, null);
 
         // Act
@@ -134,6 +134,34 @@ internal sealed class TinyTreeBuilderTests
         Assert.That(tree.GetNamespaceUri(1), Is.EqualTo("http://example.com"));
     }
 
+    // XSLT 2.0 §5.7.3 (namespace fixup): the namespace of an element's or attribute's own name is in scope on the element.
+    [Test]
+    public void Namespaces_OfElementAndAttributeNames_AreInScopeOnTheElement()
+    {
+        // Arrange
+        NamePool pool = Pool();
+        int elemCode = pool.Allocate("o", "urn:o", "e");
+        int attrCode = pool.Allocate("a", "urn:a", "x");
+        int childCode = pool.Allocate("o", "urn:o", "c");
+        TinyTreeBuilder builder = new TinyTreeBuilder(pool, null);
+
+        // Act
+        builder.StartDocument();
+        builder.StartElement(elemCode, SourceSpan.None);
+        builder.Attribute(attrCode, "1", SourceSpan.None);
+        builder.StartElement(childCode, SourceSpan.None);
+        builder.EndElement();
+        builder.EndElement();
+        builder.EndDocument();
+        TinyTree tree = builder.Build();
+
+        // Assert: xml, o and a on the outer element; the child's name needs nothing more, o being in scope already.
+        Assert.That(tree.NamespaceCount, Is.EqualTo(3));
+        Assert.That(tree.GetNamespacePrefix(1), Is.EqualTo("o"));
+        Assert.That(tree.GetNamespaceUri(1), Is.EqualTo("urn:o"));
+        Assert.That(tree.GetNamespacePrefix(2), Is.EqualTo("a"));
+        Assert.That(tree.GetNamespaceParent(2), Is.EqualTo(1));
+    }
     [Test]
     public void AdjacentText_IsMerged()
     {

@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE doc [<!ELEMENT doc ANY><!ELEMENT e ANY><!ATTLIST e id ID #IMPLIED ref IDREF #IMPLIED>]>
+<doc><e id="one">first</e><e id="two" ref="one">second</e></doc>

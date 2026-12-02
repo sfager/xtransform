@@ -476,8 +476,8 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
             {
                 return new XsdDecimal((decimal)lv);
             }
-            // BigInteger → decimal (may throw OverflowException if out of range)
-            return new XsdDecimal((decimal)(BigInteger)_payload);
+            // BigInteger → decimal, exactly
+            return XsdDecimal.FromBigInteger((BigInteger)_payload);
         }
         ThrowInvalidCast("decimal or integer family");
         return default; // unreachable
@@ -1260,7 +1260,7 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
         if (abs >= 1e-6 && abs < 1e6)
         {
             // Use "R" for round-trip fidelity, then strip unnecessary trailing zeros
-            string r = d.ToString("R", CultureInfo.InvariantCulture);
+            string r = ShortestRoundTrip(d);
             // "R" may produce scientific notation for small numbers — reformat if needed
             if (StringContainsChar(r, 'E') || StringContainsChar(r, 'e'))
             {
@@ -1292,7 +1292,7 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
 
         if (abs >= 1e-6f && abs < 1e6f)
         {
-            string r = f.ToString("R", CultureInfo.InvariantCulture);
+            string r = ShortestRoundTrip(f);
             if (StringContainsChar(r, 'E') || StringContainsChar(r, 'e'))
             {
                 r = f.ToString("G9", CultureInfo.InvariantCulture);
@@ -1305,6 +1305,63 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
         }
 
         return FormatScientificFloat(f);
+    }
+
+    // The shortest digits that read back as the same value. .NET Core 3.0 and later give that for "R"; .NET Framework tries 15 digits and then
+    // 17, so a value that needs 16 (1 div 3 is 0.3333333333333333) comes out with a spurious 17th digit. Try 16 when "R" gave 17.
+    private static string ShortestRoundTrip(double d)
+    {
+        string r = d.ToString("R", CultureInfo.InvariantCulture);
+        if (CountDigits(r) >= 17)
+        {
+            string shorter = d.ToString("G16", CultureInfo.InvariantCulture);
+            if (double.Parse(shorter, NumberStyles.Float, CultureInfo.InvariantCulture) == d)
+            {
+                return shorter;
+            }
+        }
+
+        return r;
+    }
+
+    private static string ShortestRoundTrip(float f)
+    {
+        string r = f.ToString("R", CultureInfo.InvariantCulture);
+        if (CountDigits(r) >= 9)
+        {
+            string shorter = f.ToString("G8", CultureInfo.InvariantCulture);
+            if (float.Parse(shorter, NumberStyles.Float, CultureInfo.InvariantCulture) == f)
+            {
+                return shorter;
+            }
+        }
+
+        return r;
+    }
+
+    // Significant digits in a formatted number: the digits of the mantissa, without leading zeros.
+    private static int CountDigits(string s)
+    {
+        int count = 0;
+        bool leading = true;
+        for (int i = 0; i < s.Length && s[i] != 'E' && s[i] != 'e'; i++)
+        {
+            char c = s[i];
+            if (c < '0' || c > '9')
+            {
+                continue;
+            }
+
+            if (leading && c == '0')
+            {
+                continue;
+            }
+
+            leading = false;
+            count++;
+        }
+
+        return count;
     }
 
     private static string StripTrailingZerosDecimal(string s)
@@ -1327,9 +1384,9 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
 
     // F&O §17.1.2: the canonical form of a double or float outside [1e-6, 1e6): one digit, a point, at least one more digit, E, the exponent.
     // The digits are the shortest that round-trip, so 1e-13 is 1.0E-13 and xs:float(1e-8) is 1.0E-8.
-    private static string FormatScientific(double d) => ScientificFromRoundTrip(d.ToString("R", CultureInfo.InvariantCulture));
+    private static string FormatScientific(double d) => ScientificFromRoundTrip(ShortestRoundTrip(d));
 
-    private static string FormatScientificFloat(float f) => ScientificFromRoundTrip(f.ToString("R", CultureInfo.InvariantCulture));
+    private static string FormatScientificFloat(float f) => ScientificFromRoundTrip(ShortestRoundTrip(f));
 
     private static string ScientificFromRoundTrip(string roundTrip)
     {
@@ -1498,8 +1555,8 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
     {
         if (payload is XsdDecimal xd) { return xd; }
         if (payload is long lv) { return new XsdDecimal((decimal)lv); }
-        // BigInteger — may overflow for truly huge integers, but that is acceptable
-        return new XsdDecimal((decimal)(BigInteger)payload);
+        // BigInteger, exactly
+        return XsdDecimal.FromBigInteger((BigInteger)payload);
     }
 
     private static int HashCombine(int h1, int h2)

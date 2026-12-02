@@ -1,0 +1,1 @@
+<out xmlns:a="urn:a" xmlns:b="urn:b" xmlns:z="urn:z"><z:item b:attr="1">urn:a|a:item</z:item><p>plain</p></out>

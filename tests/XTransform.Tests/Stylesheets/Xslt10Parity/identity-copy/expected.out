@@ -1,0 +1,7 @@
+<library>
+  <book id="b1" year="1999" lang="en"><title>Gamma &amp; Delta</title><author>Zed</author><price>12.50</price><tags><tag>x</tag><tag>y</tag></tags></book>
+  <book id="b2" year="2005" lang="fr"><title>alpha</title><author>Amy</author><price>8</price><tags><tag>y</tag></tags></book>
+  <book id="b3" year="2005" lang="en"><title>Beta</title><author>Bob</author><price>30.125</price><tags /></book>
+  <book id="b4" year="1987" lang="en-GB"><title>Écrit</title><author>Amy</author><price>0.1</price><tags><tag>z</tag><tag>x</tag><tag>y</tag></tags></book>
+  <note>Plain <b>bold</b> and <i>italic</i> text.</note>
+</library>

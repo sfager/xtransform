@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><iso:schema queryBinding="xslt" schemaVersion="1.0" xmlns:iso="http://purl.oclc.org/dsdl/schematron" xmlns="http://example.com/orders">
+  <iso:title>Order rules</iso:title>
+  <iso:ns prefix="o" uri="http://example.com/orders" />
+  <iso:let name="maxQuantity" value="100" />
+  <?DSDL_INCLUDE_START common.sch?><iso:pattern id="ids">
+  <iso:rule context="*[@id]">
+    <iso:assert test="count(//*[@id = current()/@id]) = 1">The id <iso:value-of select="@id" /> is used more than once.</iso:assert>
+  </iso:rule>
+</iso:pattern><?DSDL_INCLUDE_END common.sch?>
+  <iso:pattern abstract="true" id="positive">
+    <iso:rule context="$item">
+      <iso:assert test="number($value) &gt; 0" diagnostics="d1">The <iso:name /> element must be positive, found <iso:value-of select="$value" />.</iso:assert>
+    </iso:rule>
+  </iso:pattern>
+  <iso:pattern is-a="positive" id="quantity-positive">
+    <iso:param name="item" value="o:line" />
+    <iso:param name="value" value="@quantity" />
+  </iso:pattern>
+  <iso:pattern id="limits">
+    <iso:rule context="o:line">
+      <iso:report test="@quantity &gt; $maxQuantity" role="warning">Quantity <iso:value-of select="@quantity" /> exceeds <iso:value-of select="$maxQuantity" />.</iso:report>
+      <iso:assert test="normalize-space(@sku) != ''">A line needs a sku.</iso:assert>
+    </iso:rule>
+    <iso:rule context="o:order">
+      <iso:assert test="o:line">An order needs at least one line.</iso:assert>
+    </iso:rule>
+  </iso:pattern>
+  <iso:diagnostics><iso:diagnostic id="d1">Check the order form.</iso:diagnostic></iso:diagnostics>
+</iso:schema>

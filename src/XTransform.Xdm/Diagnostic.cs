@@ -16,7 +16,7 @@ public enum DiagnosticSeverity
 public sealed class Diagnostic
 {
     /// <summary>Initializes a diagnostic with the given fields.</summary>
-    public Diagnostic(DiagnosticSeverity severity, QName code, string message, SourceSpan location)
+    internal Diagnostic(DiagnosticSeverity severity, QName code, string message, SourceSpan location)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (message is null)

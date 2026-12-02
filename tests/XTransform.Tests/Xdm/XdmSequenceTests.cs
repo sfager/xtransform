@@ -388,9 +388,10 @@ public sealed class XdmSequenceTests
 
     [Test]
     [TestCaseSource(nameof(CloneTestCases))]
-    public void Clone_RestartsFromBeginning(IXdmIterator iterator, XdmItem[] expectedItems)
+    public void Clone_RestartsFromBeginning(object source, XdmItem[] expectedItems)
     {
         // Arrange — advance iterator partway
+        IXdmIterator iterator = (IXdmIterator)source;
         iterator.Next();
 
         // Act

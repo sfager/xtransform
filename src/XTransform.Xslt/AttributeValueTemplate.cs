@@ -122,6 +122,32 @@ internal sealed class AttributeValueTemplate
                         continue;
                     }
 
+                    // An XPath 2.0 comment (: ... :), which may nest and may hold braces and quotes, is skipped (XPath 2.0 §A.2.4).
+                    if (ec == '(' && cursor + 1 < length && value[cursor + 1] == ':')
+                    {
+                        int depth = 1;
+                        cursor += 2;
+                        while (cursor < length && depth > 0)
+                        {
+                            if (value[cursor] == '(' && cursor + 1 < length && value[cursor + 1] == ':')
+                            {
+                                depth++;
+                                cursor += 2;
+                            }
+                            else if (value[cursor] == ':' && cursor + 1 < length && value[cursor + 1] == ')')
+                            {
+                                depth--;
+                                cursor += 2;
+                            }
+                            else
+                            {
+                                cursor++;
+                            }
+                        }
+
+                        continue;
+                    }
+
                     if (ec == '}')
                     {
                         break;

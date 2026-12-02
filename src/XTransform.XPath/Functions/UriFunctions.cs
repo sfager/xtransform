@@ -46,6 +46,32 @@ internal static class UriFunctions
     private static bool HasHash(string text) => text.IndexOf('#') >= 0;
 #pragma warning restore CA2249
 
+    // RFC 3986 §3.1: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." ) followed by a colon.
+    private static bool HasScheme(string reference)
+    {
+        if (reference.Length < 2 || !((reference[0] >= 'a' && reference[0] <= 'z') || (reference[0] >= 'A' && reference[0] <= 'Z')))
+        {
+            return false;
+        }
+
+        for (int i = 1; i < reference.Length; i++)
+        {
+            char c = reference[i];
+            if (c == ':')
+            {
+                return true;
+            }
+
+            bool schemeChar = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '+' || c == '-' || c == '.';
+            if (!schemeChar)
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
     internal static IXdmIterator Resolve(XdmSequence relativeArg, string baseUri)
     {
         XdmItem? relativeItem = relativeArg.FirstOrNull();
@@ -55,7 +81,7 @@ internal static class UriFunctions
         }
 
         // F&O §8.1: the base must be an absolute URI, which has no fragment, and the relative reference at most one "#".
-        if (HasHash(baseUri) || !Uri.TryCreate(baseUri, UriKind.Absolute, out Uri? baseResult))
+        if (HasHash(baseUri) || !HasScheme(baseUri) || !Uri.TryCreate(baseUri, UriKind.Absolute, out Uri? baseResult))
         {
             throw new XPathDynamicException(
                 XPathErrors.FORG0002,
@@ -64,6 +90,14 @@ internal static class UriFunctions
         }
 
         string relative = relativeItem.GetStringValue();
+
+        // RFC 3986 §5.2.2: a reference with a scheme is already absolute and is returned as it is (.NET will not combine
+        // `g:h` with an http base, but the result is the reference itself).
+        if (relative.IndexOf('#') == relative.LastIndexOf('#') && HasScheme(relative))
+        {
+            return new SingleItemIterator(XdmAtomicValue.AnyUri(relative));
+        }
+
         if (relative.IndexOf('#') != relative.LastIndexOf('#') || !Uri.TryCreate(baseResult, relative, out Uri? resolved))
         {
             throw new XPathDynamicException(

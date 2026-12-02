@@ -388,7 +388,7 @@ internal static class ItemSorter
             {
                 XdmTypeCode.Double => value.AsDouble(),
                 XdmTypeCode.Float => value.AsFloat(),
-                XdmTypeCode.Decimal => (double)value.AsDecimal().Value,
+                XdmTypeCode.Decimal => value.AsDecimal().ToDouble(),
                 _ => (double)value.AsBigInteger(),
             };
         }

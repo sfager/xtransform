@@ -110,7 +110,7 @@ internal static class BooleanFunctions
             }
 
             case XdmTypeCode.Decimal:
-                return av.AsDecimal().Value != 0m;
+                return !av.AsDecimal().IsZero;
 
             case XdmTypeCode.Integer:
             case XdmTypeCode.NonPositiveInteger:

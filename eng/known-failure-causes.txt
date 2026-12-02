@@ -4,12 +4,6 @@
 output/output-0285	serialization	an empty element is written as "<ok />" and the test matches the text "<ok/>"
 output/output-0311	serialization	a DOCTYPE with both public and system identifiers is not written as the test's text pattern expects
 namespace/namespace-2608	serialization	an empty element is written as "<b />" and the test matches the text "<b/>"
-namespace/namespace-2603	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2604	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2605	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:m=""
-namespace/namespace-2606	serialization	XML 1.1 output does not write the namespace undeclaration
-namespace/namespace-2607	serialization	XML 1.1 output does not write the namespace undeclaration xmlns:n=""
-namespace/namespace-2610	serialization	XML 1.1 output does not write the namespace undeclarations
 normalize-unicode/normalize-unicode-010	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 normalize-unicode/normalize-unicode-011	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 normalize-unicode/normalize-unicode-012	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
@@ -17,9 +11,6 @@ normalize-unicode/normalize-unicode-013	serialization	characters outside ISO-885
 normalize-unicode/normalize-unicode-015	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 normalize-unicode/normalize-unicode-017	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
 normalize-unicode/normalize-unicode-018	serialization	characters outside ISO-8859-1 are not escaped as the test's text pattern expects
-math/math-3311	implementation-limit	xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 41 digits
-math/math-3313	implementation-limit	xs:decimal is limited to the range of System.Decimal (28 digits); the test uses 35 digits
-math/math-3315	implementation-limit	decimal literals with more than 28 digits are rejected
 number/number-0802	implementation-limit	xsl:number words are English only; the test asks for another language
 number/number-0812	implementation-limit	xsl:number words are English only; the test asks for another language
 number/number-0813	implementation-limit	xsl:number words are English only; the test asks for another language
@@ -37,7 +28,6 @@ date/date-064	output-mismatch	format-time with a width modifier on the AM/PM mar
 date/date-072	output-mismatch	dateTime minus dateTime across a year gives -P366DT4M where the test expects -P365DT19H4M; cause not found
 id/id-001	output-mismatch	document() with a fragment identifier returns the whole document where the test expects the element the ID names
 mode/mode-1105	harness-limit	the test starts with an initial mode and an initial context node (the doc element); the harness applies the initial mode to the document node
-namespace/namespace-2101	output-mismatch	an attribute whose namespace prefix is chosen at run time keeps the name d7p1 and the assertion expects the namespace node soapenc on the element; namespace fixup does not copy the in-scope namespace
 namespace/namespace-2615	output-mismatch	xsl:element name="p:item" with xsl:namespace name="p" for another URI: the element keeps the prefix p; it must be given another prefix (conflict between the element and a namespace node)
 number/number-0901	implementation-limit	xsl:number format tokens other than 1, a, A, i, I and the digit families are not supported (this one asks for Greek alphabetic and traditional numerals)
 number/number-0902	implementation-limit	xsl:number format tokens other than 1, a, A, i, I and the digit families are not supported (this one asks for Greek alphabetic numerals)
@@ -57,3 +47,46 @@ use-when/use-when-0119	output-mismatch	the template guarded by use-when="contain
 variable/variable-4802	implementation-limit	an XSLT 3.0 stylesheet (expand-text, xsl:mode): the 2.0 engine writes {.} as text
 whitespace/whitespace-015	output-mismatch	white-space text nodes before xsl:sort inside an element with xml:space="preserve" are kept; the test expects them stripped
 xpath-default-namespace/xpath-default-namespace-0201	output-mismatch	strip-space with elements names resolved through xpath-default-namespace followed by a preserve-space: white space is kept where the test expects it stripped
+error/error-0640d	dynamic-error-not-raised	a circularity through a variable used in a match pattern (a global param whose value applies templates whose patterns use it) is not detected
+error/error-0640f	dynamic-error-not-raised	a circularity through a variable used in a key's use expression (xsl:key and a global param that calls key()) is not detected
+error/error-FODC0002a	dynamic-error-not-raised	document() of a resource that cannot be read recovers with an empty sequence (the recoverable error XTRE1160); the test expects FODC0002 or FODC0005
+strip-space/strip-space-023	harness-limit	the source document's context node is a white-space text node the stylesheet strips, so the test expects no context item (XPDY0002); the harness gives the document node
+type/type-0168a	dynamic-error-not-raised	xs:QName() with an argument that is not a string literal is not rejected (XPTY0004); the engine resolves the prefix at run time
+collection/collection-001	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-002	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-003	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-004	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+collection/collection-005	missing-function	collection() is not implemented: it needs a collection resolver, which the public API does not have yet (a decision for the owner)
+docbook/docbook-001	harness-limit	DocBook's chunker needs an extension that writes several result documents (exsl:document, saxon:output, xt:document) and stops with xsl:message
+id/id-041	out-of-scope	XPath 3.0 string concatenation operator || in a version 3.0 stylesheet
+function/function-0302	out-of-scope	XPath 3.0 string concatenation operator || in the stylesheet
+sequence/sequence-0132	out-of-scope	needs xsl:sequence with a sequence constructor (XSLT 3.0); in XSLT 2.0 that content is the static error XTSE0010
+error/error-0010bb	out-of-scope	XSLT 3.0 raises the static error XTSE0010 for an unknown instruction under forwards-compatible processing; XSLT 2.0 defers it to the dynamic error XTDE1450
+embedded-stylesheet/embedded-stylesheet-014	spurious-static-error	use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+embedded-stylesheet/embedded-stylesheet-015	spurious-static-error	use-when="false()" on the root of an embedded or included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+use-when/use-when-0116	spurious-static-error	use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+use-when/use-when-0222	spurious-static-error	use-when on the root of an included module: the engine raises XTSE0010; XSLT 2.0 section 3.12 for module roots has not been worked through
+use-when/use-when-0227	wrong-error-code	use-when="false()" on the root has no effect, so the invalid version attribute is XTSE0110; the engine raises XTSE0010 for the removed root
+namespace/namespace-2603	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2604	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2605	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2606	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2607	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+namespace/namespace-2610	out-of-scope	undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
+xml-version/xml-version-012	out-of-scope	a name character outside the XML 1.0 Fourth Edition tables (U+0346) in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-023	out-of-scope	an element name with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml writer rejects it (P5-06)
+xml-version/xml-version-024	out-of-scope	the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-025	out-of-scope	the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-026	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-027	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-028	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-029	out-of-scope	the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-030	out-of-scope	the source document has names with U+0133 (XML 1.1, XML 1.0 Fifth Edition): the System.Xml reader rejects it (P5-06)
+xml-version/xml-version-035	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-041	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+xml-version/xml-version-042	out-of-scope	XML 1.1 namespace undeclaration xmlns:p="" in the stylesheet: System.Xml rejects it (P5-06)
+copy/copy-1201	out-of-scope	the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+copy/copy-1202	out-of-scope	the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+docbook/docbook-002	out-of-scope	the stylesheet's external DTD subset is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+include/include-0101	out-of-scope	the stylesheet's external parameter entity is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)
+whitespace/whitespace-011	out-of-scope	the stylesheet's external parameter entity is not read (XmlResolver is null, so a document cannot reach files or the network): its entities are undeclared (P5-06)

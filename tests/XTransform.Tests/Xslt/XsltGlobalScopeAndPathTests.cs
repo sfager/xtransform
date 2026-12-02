@@ -32,6 +32,40 @@ internal sealed class XsltGlobalScopeAndPathTests
     }
 
     [Test]
+    public void CallTemplate_BodyNamingGlobalVariable_DoesNotSeeCallersLocalVariable()
+    {
+        // Arrange
+        const string xsl =
+            "<xsl:variable name='v' select=\"'global'\"/>" +
+            "<xsl:template match='/'><xsl:variable name='v' select=\"'local'\"/>" +
+            "<xsl:value-of select='$v'/>,<xsl:call-template name='t'/></xsl:template>" +
+            "<xsl:template name='t'><xsl:value-of select='$v'/></xsl:template>";
+
+        // Act
+        string output = Run(xsl, Doc);
+
+        // Assert
+        Assert.That(output, Is.EqualTo("local,global"));
+    }
+
+    [Test]
+    public void UserFunction_BodyNamingGlobalVariable_DoesNotSeeCallersLocalVariable()
+    {
+        // Arrange
+        const string xsl =
+            "<xsl:variable name='v' select=\"'global'\"/>" +
+            "<xsl:function name='f:g' xmlns:f='urn:f'><xsl:sequence select='$v'/></xsl:function>" +
+            "<xsl:template match='/' xmlns:f='urn:f'><xsl:variable name='v' select=\"'local'\"/>" +
+            "<xsl:value-of select='$v'/>,<xsl:value-of select='f:g()'/></xsl:template>";
+
+        // Act
+        string output = Run(xsl, Doc);
+
+        // Assert
+        Assert.That(output, Is.EqualTo("local,global"));
+    }
+
+    [Test]
     public void GlobalVariable_CallingKey_IsResolved()
     {
         // Arrange

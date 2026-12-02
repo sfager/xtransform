@@ -1,0 +1,3 @@
+# Reference outputs are compared byte for byte: never convert their line endings.
+tests/XTransform.Tests/Stylesheets/**/expected.out -text
+tests/XTransform.Tests/Stylesheets/**/actual.out -text

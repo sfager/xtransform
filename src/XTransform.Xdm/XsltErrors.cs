@@ -37,6 +37,9 @@ public static class XsltErrors
     /// <summary>Serialization error: a serialization parameter has an invalid value, such as a doctype-public that is not a public identifier. (Serialization 2.0 §3)</summary>
     public static readonly QName SEPM0016 = new QName("err", XPathErrors.Namespace, "SEPM0016");
 
+    /// <summary>Serialization error: XML 1.0 output holds a character that XML 1.0 does not allow, such as a control character from an XML 1.1 document. (Serialization 2.0 §7.1)</summary>
+    public static readonly QName SERE0006 = new QName("err", XPathErrors.Namespace, "SERE0006");
+
     /// <summary>Serialization error: the html method was asked to serialize a character in the range #x7F-#x9F. (Serialization 2.0 §7.1)</summary>
     public static readonly QName SERE0014 = new QName("err", XPathErrors.Namespace, "SERE0014");
 
@@ -123,6 +126,15 @@ public static class XsltErrors
 
     /// <summary>It is a dynamic error if the initial mode is not used by any template rule. (XSLT 2.0 §2.3)</summary>
     public static readonly QName XTDE0045 = new QName("err", XPathErrors.Namespace, "XTDE0045");
+
+    /// <summary>It is a dynamic error if the invocation of the stylesheet specifies both an initial mode and an initial template. (XSLT 2.0 §2.3)</summary>
+    public static readonly QName XTDE0047 = new QName("err", XPathErrors.Namespace, "XTDE0047");
+
+    /// <summary>It is a dynamic error if the name of an xsl:element uses the xmlns prefix or the XMLNS namespace. (XSLT 2.0 §11.2, erratum E6)</summary>
+    public static readonly QName XTDE0835 = new QName("err", XPathErrors.Namespace, "XTDE0835");
+
+    /// <summary>It is a dynamic error if the name of an xsl:attribute uses the xmlns prefix or the XMLNS namespace. (XSLT 2.0 §11.3.1, erratum E6)</summary>
+    public static readonly QName XTDE0865 = new QName("err", XPathErrors.Namespace, "XTDE0865");
 
     /// <summary>It is a dynamic error if no value is supplied for a required global stylesheet parameter. (XSLT 2.0 §9.5)</summary>
     public static readonly QName XTDE0050 = new QName("err", XPathErrors.Namespace, "XTDE0050");

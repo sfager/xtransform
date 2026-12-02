@@ -84,6 +84,13 @@ internal sealed class NumberInstruction : XsltInstruction
 
         string format = Format?.Stringify(context, run) ?? "1";
         string? lang = Lang?.Stringify(context, run);
+
+        // XSLT 2.0 §12.3 (XTDE0030): a lang that is not an xs:language is a dynamic error (a literal one is a static error).
+        if (lang is not null && lang.Trim().Length > 0 && !ItemSorter.IsValidLanguage(lang.Trim()))
+        {
+            throw new XsltDynamicException(XsltErrors.XTDE0030, $"xsl:number: '{lang}' is not a valid value for the lang attribute", Location);
+        }
+
         string? letterValue = LetterValue?.Stringify(context, run);
         string? ordinal = Ordinal?.Stringify(context, run);
         string? groupingSeparator = GroupingSeparator?.Stringify(context, run);

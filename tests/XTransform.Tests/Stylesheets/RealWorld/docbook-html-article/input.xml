@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article id="intro">
+  <articleinfo>
+    <title>Transforming Documents with XSLT</title>
+    <author><firstname>Ada</firstname><surname>Lovelace</surname></author>
+    <pubdate>2026-01-15</pubdate>
+    <abstract><para>A short tour of stylesheets, templates and <emphasis>modes</emphasis>.</para></abstract>
+  </articleinfo>
+  <sect1 id="basics">
+    <title>Basics</title>
+    <para>A stylesheet is a set of <emphasis role="bold">template rules</emphasis>. See <xref linkend="modes"/> and <ulink url="http://www.w3.org/TR/xslt">the specification</ulink>.</para>
+    <itemizedlist>
+      <listitem><para>Match a node with a <literal>match</literal> pattern.</para></listitem>
+      <listitem><para>Build the result with literal elements.</para></listitem>
+    </itemizedlist>
+    <orderedlist numeration="arabic">
+      <listitem><para>Write the stylesheet.</para></listitem>
+      <listitem><para>Run the processor.</para></listitem>
+    </orderedlist>
+    <programlisting>&lt;xsl:template match="/"&gt;
+  &lt;out/&gt;
+&lt;/xsl:template&gt;</programlisting>
+    <note><para>Templates are not functions.</para></note>
+  </sect1>
+  <sect1 id="modes">
+    <title>Modes and Priorities</title>
+    <para>Modes let one node be processed in several ways.<footnote><para>Each mode has its own set of rules.</para></footnote></para>
+    <table frame="all">
+      <title>Conflict resolution</title>
+      <tgroup cols="2">
+        <thead><row><entry>Pattern</entry><entry>Priority</entry></row></thead>
+        <tbody>
+          <row><entry><literal>*</literal></entry><entry>-0.5</entry></row>
+          <row><entry><literal>para</literal></entry><entry>0</entry></row>
+          <row><entry><literal>chapter/para</literal></entry><entry>0.5</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <variablelist>
+      <varlistentry><term>mode</term><listitem><para>A name for a set of rules.</para></listitem></varlistentry>
+      <varlistentry><term>priority</term><listitem><para>Breaks ties between rules.</para></listitem></varlistentry>
+    </variablelist>
+    <sect2><title>Built-in rules</title><para>Elements recurse; text is copied.</para></sect2>
+  </sect1>
+</article>
