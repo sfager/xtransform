@@ -59,7 +59,6 @@ match/match-248  # [out-of-scope] [Compile] expected a result but got XPST0003: 
 match/match-254  # [out-of-scope] [Compile] expected a result but got XPST0003: Unexpected character '!' at offset 44
 mode/mode-1105  # [harness-limit] [Compare] the test starts with an initial mode and an initial context node (the doc element); the harness applies the initial mode to the document node
 namespace/namespace-0912  # [spurious-dynamic-error] [Run] expected a result but got XTTE0570: The value of variable $var does not match its required type
-namespace/namespace-2101  # [output-mismatch] [Compare] an attribute whose namespace prefix is chosen at run time keeps the name d7p1 and the assertion expects the namespace node soapenc on the element; namespace fixup does not copy the in-scope namespace
 namespace/namespace-2603  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
 namespace/namespace-2604  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)
 namespace/namespace-2605  # [out-of-scope] [Compare] undeclare-prefixes with XML 1.1: the constructed element must keep its own namespace nodes (xsl:element inherit-namespaces is not modelled) and the System.Xml writer cannot write xmlns:p="" (P5-06)

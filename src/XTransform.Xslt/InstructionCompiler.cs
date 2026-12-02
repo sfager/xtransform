@@ -1009,7 +1009,10 @@ internal static class InstructionCompiler
     private static XsltInstruction? CompileCopy(StylesheetElement element, XsltCompileScope scope, DiagnosticBag bag)
     {
         XsltInstruction body = CompileChildren(element, scope, bag);
-        return new CopyInstruction(body, element.Location, UseAttributeSets(GetAttribute(element, "use-attribute-sets"), element));
+        // copy-namespaces is yes or no (a value that is neither was reported by the attribute validator).
+        string? copyNamespacesValue = GetAttribute(element, "copy-namespaces")?.Trim();
+        bool copyNamespaces = !string.Equals(copyNamespacesValue, "no", StringComparison.Ordinal);
+        return new CopyInstruction(body, element.Location, UseAttributeSets(GetAttribute(element, "use-attribute-sets"), element), copyNamespaces);
     }
 
     private static XsltInstruction? CompileCopyOf(StylesheetElement element, XsltCompileScope scope, DiagnosticBag bag)

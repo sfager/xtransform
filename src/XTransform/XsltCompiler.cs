@@ -44,7 +44,7 @@ public sealed class XsltCompiler
 #pragma warning restore CA1510
 
         IResourceResolver resolver = ResolverOrDefault();
-        return Build(() => StylesheetLinker.Link(stylesheetUri, resolver), resolver, stylesheetUri);
+        return Build(() => StylesheetLinker.Link(stylesheetUri, resolver, _options.AllowExternalEntities), resolver, stylesheetUri);
     }
 
     /// <summary>Compiles a stylesheet read from <paramref name="stylesheet"/>.</summary>
@@ -64,7 +64,7 @@ public sealed class XsltCompiler
 
         IResourceResolver resolver = ResolverOrDefault();
         Uri? effectiveBase = baseUri ?? _options.BaseUri;
-        return Build(() => StylesheetLinker.Link(stylesheet, effectiveBase, resolver), resolver, effectiveBase);
+        return Build(() => StylesheetLinker.Link(stylesheet, effectiveBase, resolver, _options.AllowExternalEntities), resolver, effectiveBase);
     }
 
     /// <summary>Compiles a stylesheet read from <paramref name="stylesheet"/>.</summary>
@@ -82,7 +82,13 @@ public sealed class XsltCompiler
 #pragma warning restore CA1510
 
         Uri? effectiveBase = baseUri ?? _options.BaseUri;
-        using XmlReader reader = XmlReader.Create(stylesheet, XsltInput.CreateReaderSettings(), effectiveBase?.OriginalString);
+        XmlReaderSettings readerSettings = XsltInput.CreateReaderSettings();
+        if (_options.AllowExternalEntities)
+        {
+            readerSettings.XmlResolver = new ResourceXmlResolver(ResolverOrDefault());
+        }
+
+        using XmlReader reader = XmlReader.Create(stylesheet, readerSettings, effectiveBase?.OriginalString);
         return Compile(reader, effectiveBase);
     }
 

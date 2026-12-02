@@ -57,3 +57,5 @@ XTransform.XsltTransformer.TransformAsync(System.IO.Stream? input, System.IO.Str
 XTransform.XsltTransformer.TransformToSequence(System.Xml.XmlReader? input) -> XTransform.Xdm.XdmSequence!
 XTransform.XsltCompilerOptions.AllowDocumentFunction.get -> bool
 XTransform.XsltCompilerOptions.AllowDocumentFunction.init -> void
+XTransform.XsltCompilerOptions.AllowExternalEntities.get -> bool
+XTransform.XsltCompilerOptions.AllowExternalEntities.init -> void

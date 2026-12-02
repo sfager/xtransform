@@ -115,6 +115,10 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
         {
             Namespace("xml", "http://www.w3.org/XML/1998/namespace");
         }
+
+        // XSLT 2.0 §5.7.3 (namespace fixup): the namespace of the element's own name is in scope on it.
+        QName elementName = _namePool.GetQName(nameCode);
+        EnsureNamespaceBinding(nodeIndex, elementName.Prefix, elementName.NamespaceUri);
     }
 
     /// <inheritdoc/>
@@ -151,6 +155,14 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
         ThrowIfBuilt();
         int parentIndex = _openElements.Count > 0 ? _openElements.Peek() : 0;
         nameCode = ResolvePrefixConflict(nameCode, parentIndex);
+        if (parentIndex > 0)
+        {
+            QName attributeName = _namePool.GetQName(nameCode);
+            if (attributeName.Prefix.Length > 0)
+            {
+                EnsureNamespaceBinding(parentIndex, attributeName.Prefix, attributeName.NamespaceUri);
+            }
+        }
 
         int attrIndex = _attrParent.Count;
         _attrParent.Add(parentIndex);
@@ -178,6 +190,43 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
         {
             FlagLastAttribute(DtdInfo.IdFlag);
         }
+    }
+
+    // Declares prefix -> uri on the element unless that binding is already in scope there. A name in no namespace needs nothing,
+    // and neither does the xml prefix. A prefix the element itself has bound to another namespace is left as it is.
+    private void EnsureNamespaceBinding(int elementIndex, string prefix, string uri)
+    {
+        if (uri.Length == 0 || string.Equals(prefix, "xml", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        int element = elementIndex;
+        while (element > 0 && _kind[element] == (byte)XdmNodeKind.Element)
+        {
+            for (int k = _beta[element]; k >= 0 && k < _nsParent.Count && _nsParent[k] == element; k++)
+            {
+                if (string.Equals(_nsPrefix[k], prefix, StringComparison.Ordinal))
+                {
+                    if (string.Equals(_nsUri[k], uri, StringComparison.Ordinal) || element == elementIndex)
+                    {
+                        return;
+                    }
+
+                    element = -1;
+                    break;
+                }
+            }
+
+            if (element < 0)
+            {
+                break;
+            }
+
+            element = _parent[element];
+        }
+
+        Namespace(prefix, uri);
     }
 
     // XSLT 2.0 §5.7.3 (namespace fixup): two names of one element may not use the same non-empty prefix for different namespaces,

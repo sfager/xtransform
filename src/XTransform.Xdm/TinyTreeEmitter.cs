@@ -156,6 +156,47 @@ internal static class TinyTreeEmitter
         }
     }
 
+    /// <summary>
+    /// Emits every namespace in scope on the element at <paramref name="elementIndex"/>: its own declarations first, then those
+    /// it inherits that no nearer declaration of the same prefix replaces. This is what <c>xsl:copy</c> gives a copied element
+    /// (XSLT 2.0 §11.9.1, copy-namespaces="yes"). A declaration that undeclares the default namespace is not emitted.
+    /// </summary>
+    internal static void EmitInScopeNamespaces(TinyTree tree, int elementIndex, IResultReceiver sink)
+    {
+        List<string>? seen = null;
+        int element = elementIndex;
+        while (element >= 0 && tree.GetKind(element) == XdmNodeKind.Element)
+        {
+            int first = tree.GetFirstNamespace(element);
+            if (first >= 0)
+            {
+                for (int k = first; k < tree.NamespaceCount && tree.GetNamespaceParent(k) == element; k++)
+                {
+                    string prefix = tree.GetNamespacePrefix(k);
+                    if (seen is not null && seen.Contains(prefix))
+                    {
+                        continue;
+                    }
+
+                    (seen ??= new List<string>()).Add(prefix);
+                    string uri = tree.GetNamespaceUri(k);
+                    if (uri.Length > 0)
+                    {
+                        sink.Namespace(prefix, uri);
+                    }
+                }
+            }
+
+            int parent = tree.GetParent(element);
+            if (parent == element)
+            {
+                break;
+            }
+
+            element = parent;
+        }
+    }
+
     private static void EmitNamespaces(TinyTree tree, int elementIndex, IResultReceiver sink)
     {
         int ns = tree.GetFirstNamespace(elementIndex);

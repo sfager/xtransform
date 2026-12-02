@@ -81,7 +81,7 @@ internal static class UriFunctions
         }
 
         // F&O §8.1: the base must be an absolute URI, which has no fragment, and the relative reference at most one "#".
-        if (HasHash(baseUri) || !Uri.TryCreate(baseUri, UriKind.Absolute, out Uri? baseResult))
+        if (HasHash(baseUri) || !HasScheme(baseUri) || !Uri.TryCreate(baseUri, UriKind.Absolute, out Uri? baseResult))
         {
             throw new XPathDynamicException(
                 XPathErrors.FORG0002,

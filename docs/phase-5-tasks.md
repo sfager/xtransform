@@ -212,8 +212,21 @@ regression threshold, not a gate) and add a deep-recursion scenario.
 
 ## P5-09 Real-world stylesheet corpus
 
-- [ ] Done
+- [x] Done
 
+
+**Result (branch `p5-09-realworld`; sources chosen by Stephen: public upstream XSLT).** Eleven cases now: the five
+from G3 plus six new ones: DocBook XSL 1.79.2 (`html` and `fo`, 40 modules each, MIT) and the four stages of ISO
+Schematron (include, abstract expand, compile to a validator, and the generated validator run on a document; MIT). All
+pass on net8.0 and net462. The five old cases and the three byte-identical-after-encoding-name Schematron cases are
+compared as bytes or with the encoding name and line breaks folded; the DocBook and `schematron-compile` cases need
+the documented normalisation (attribute order, character references, `generate-id()` values, indentation), each with its
+reason in `tests/XTransform.Tests/Stylesheets/RealWorld/README.md`. DocBook's `manpages` stylesheet cannot run on the
+reference and is not kept. The corpus found three engine gaps, fixed here: `xsl:copy` now copies the namespaces in scope
+(`copy-namespaces="no"` honoured; fixes `namespace-2101`), a constructed element or attribute gets a namespace node for its
+own name (namespace fixup, §5.7.3), and a stylesheet's external entities can be read with the new
+`XsltCompilerOptions.AllowExternalEntities` (default false; chosen by Stephen; source documents never read them).
+Now: core 5,841 of 6,001, `unicode-90` 1,337 of 1,460, combined 7,178 of 7,461. QT3 unchanged (13,915).
 **Scope.** G3 checks five stylesheets byte for byte. Add more from real use (DocBook, DITA, and
 Stephen's own integration stylesheets) in the differential layer of design.md's testing table:
 each is run on a reference processor and compared. The two failing `docbook` tests are the

@@ -28,7 +28,6 @@ date/date-064	output-mismatch	format-time with a width modifier on the AM/PM mar
 date/date-072	output-mismatch	dateTime minus dateTime across a year gives -P366DT4M where the test expects -P365DT19H4M; cause not found
 id/id-001	output-mismatch	document() with a fragment identifier returns the whole document where the test expects the element the ID names
 mode/mode-1105	harness-limit	the test starts with an initial mode and an initial context node (the doc element); the harness applies the initial mode to the document node
-namespace/namespace-2101	output-mismatch	an attribute whose namespace prefix is chosen at run time keeps the name d7p1 and the assertion expects the namespace node soapenc on the element; namespace fixup does not copy the in-scope namespace
 namespace/namespace-2615	output-mismatch	xsl:element name="p:item" with xsl:namespace name="p" for another URI: the element keeps the prefix p; it must be given another prefix (conflict between the element and a namespace node)
 number/number-0901	implementation-limit	xsl:number format tokens other than 1, a, A, i, I and the digit families are not supported (this one asks for Greek alphabetic and traditional numerals)
 number/number-0902	implementation-limit	xsl:number format tokens other than 1, a, A, i, I and the digit families are not supported (this one asks for Greek alphabetic numerals)
