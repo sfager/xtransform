@@ -300,7 +300,7 @@ implementation-defined behaviour linked from `docs/implementation-defined.md`.
 
 ## P5-13 Gate G5 run, `1.0.0-rc.1`, stabilisation
 
-- [ ] Done
+- [ ] Done (gate run, baselines and `1.0.0-rc.1` packages are done, see docs/g5-report.md; the 4-week stabilisation is still to run)
 
 **Scope.** Run both XSLT shards and QT3, the parity corpus through both paths, the real-world
 stylesheets and the unit tests on net8.0 and net462. Bump `Directory.Build.props` to
