@@ -178,10 +178,11 @@ public sealed class CastTableMatrixTests
                     return;
                 }
 
-                // Act / Assert — cast must throw FORG0001
+                // Act / Assert — cast must throw FORG0001; F&O §17.1.2: NaN or INF to xs:integer / xs:decimal is FOCA0002
                 XPathDynamicException? ex = Assert.Throws<XPathDynamicException>(
                     () => CastTable.Cast(sourceValue, targetCode, SourceSpan.None));
-                Assert.That(ex!.ErrorCode, Is.EqualTo(XPathErrors.FORG0001));
+                bool nonFiniteToExact = (sourceName == "Float" || sourceName == "Double") && (targetName == "Integer" || targetName == "Decimal");
+                Assert.That(ex!.ErrorCode, Is.EqualTo(nonFiniteToExact ? XPathErrors.FOCA0002 : XPathErrors.FORG0001));
                 break;
             }
 

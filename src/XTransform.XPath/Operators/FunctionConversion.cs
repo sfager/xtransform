@@ -64,6 +64,12 @@ internal static class FunctionConversion
                 item = ConvertAtomic(av, targetAtomicCode.Value, location);
             }
 
+            if (buffer.Count >= XdmSequence.MaxMaterialised)
+            {
+                // Implementation limit (implementation-defined.md): a sequence is held in memory, so one this long is refused.
+                throw new XPathDynamicException(XPathErrors.XPDY0130, "The sequence has more than " + XdmSequence.MaxMaterialised + " items.", location);
+            }
+
             buffer.Add(item);
             item = step.Next();
         }
