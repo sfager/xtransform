@@ -127,7 +127,7 @@ internal sealed class NumberFormatterTests
     [TestCase("-", new[] { 5L }, "-5-")]                       // a lone non-alphanumeric token is prefix and suffix
     [TestCase("", new[] { 7L }, "7")]
     [TestCase("1-1", new[] { 1L, 2L, 3L }, "1-2-3")]
-    [TestCase("a.1", new[] { 1L, 2L, 3L }, "a.2.3")]          // extra numbers reuse the last token and its separator      // extra numbers reuse the last token and its separator
+    [TestCase("a.1", new[] { 1L, 2L, 3L }, "a.2.3")]          // extra numbers reuse the last token and its separator
     public void Format_MultipleNumbers_UseSeparatorsBetweenTokens(string format, long[] numbers, string expected)
     {
         Assert.That(Format(format, numbers), Is.EqualTo(expected));
