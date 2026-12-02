@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XTransform.Service\XTransform.Service.csproj" />
+    <PackageReference Include="System.Collections.Immutable" />
   </ItemGroup>
 
 </Project>

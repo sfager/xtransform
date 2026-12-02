@@ -4,4 +4,8 @@
     <Description>A Service layer for XTransform tools like XQuery, XPath, and XSLT.</Description>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\XTransform\XTransform.csproj" />
+  </ItemGroup>
+
 </Project>

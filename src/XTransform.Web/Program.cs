@@ -5,7 +5,7 @@ using XTransform.Service;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<IXsltService, MSXsltService>();
+builder.Services.AddSingleton<IXsltService, XTXsltService>();
 
 WebApplication app = builder.Build();
 
