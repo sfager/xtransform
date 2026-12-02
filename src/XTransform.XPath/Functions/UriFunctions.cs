@@ -80,6 +80,15 @@ internal static class UriFunctions
             return EmptyIterator.Instance;
         }
 
+        string relative = relativeItem.GetStringValue();
+
+        // F&O §8.1: a relative argument that is already an absolute URI is returned as it is, whatever the base is.
+        // RFC 3986 §5.2.2: a reference with a scheme is already absolute (.NET will not combine `g:h` with an http base).
+        if (relative.IndexOf('#') == relative.LastIndexOf('#') && HasScheme(relative))
+        {
+            return new SingleItemIterator(XdmAtomicValue.AnyUri(relative));
+        }
+
         // F&O §8.1: the base must be an absolute URI, which has no fragment, and the relative reference at most one "#".
         if (HasHash(baseUri) || !HasScheme(baseUri) || !Uri.TryCreate(baseUri, UriKind.Absolute, out Uri? baseResult))
         {
@@ -89,14 +98,6 @@ internal static class UriFunctions
                 SourceSpan.None);
         }
 
-        string relative = relativeItem.GetStringValue();
-
-        // RFC 3986 §5.2.2: a reference with a scheme is already absolute and is returned as it is (.NET will not combine
-        // `g:h` with an http base, but the result is the reference itself).
-        if (relative.IndexOf('#') == relative.LastIndexOf('#') && HasScheme(relative))
-        {
-            return new SingleItemIterator(XdmAtomicValue.AnyUri(relative));
-        }
 
         if (relative.IndexOf('#') != relative.LastIndexOf('#') || !Uri.TryCreate(baseResult, relative, out Uri? resolved))
         {

@@ -245,14 +245,23 @@ internal static class Qt3FullEvaluationRunner
             ["math"] = "http://www.w3.org/2005/xpath-functions/math",
         };
 
+        // The empty prefix declares the default element namespace of the expression (QT3 catalog, namespace element).
+        string defaultElementNamespace = string.Empty;
         foreach (KeyValuePair<string, string> kv in env.Namespaces)
         {
-            prefixes[kv.Key] = kv.Value;
+            if (kv.Key.Length == 0)
+            {
+                defaultElementNamespace = kv.Value;
+            }
+            else
+            {
+                prefixes[kv.Key] = kv.Value;
+            }
         }
 
         return new DictionaryNamespaceResolver(
             prefixes,
-            defaultElementNamespace: string.Empty,
+            defaultElementNamespace: defaultElementNamespace,
             defaultFunctionNamespace: "http://www.w3.org/2005/xpath-functions");
     }
 
