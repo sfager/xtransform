@@ -258,7 +258,17 @@ it as a process.
 
 ## P5-11 Public API review
 
-- [ ] Done
+- [x] Done
+
+**Result (branch `p5-11-public-api`; the two removals were decided by Stephen).** 570 public members in four packages:
+`XTransform` 60 (7 types), `XTransform.Compat` 25 (1), `XTransform.Xslt` 24 (2: `IResourceResolver`,
+`XsltOutputSettings`), `XTransform.Xdm` 461 (24). `XTransform.XPath`, `XTransform.Serialization` and `XTransform.Cli`
+have none. Every public member has an XML doc comment (CS1591 is an error). Two members that no package uses became
+`internal`: `IXdmIterator` with `XdmSequence.GetIterator()` (consumers enumerate with `IEnumerable<XdmItem>`) and the
+constructor of `Diagnostic` (only the engine creates one); `interfaces.md` says so. All four `PublicAPI.Unshipped.txt`
+are now empty and their entries are in `PublicAPI.Shipped.txt`; from here, removing or changing a member is a breaking
+change (D4). **Gap, not changed:** there is no public way to build an `XdmNode` (from an `XmlReader`, say), so a host can
+pass atomic values as parameters but not a document; add one in 1.x if hosts ask (adding is not breaking).
 
 **Scope.** List every `public` member in all packages, remove or `internal`-ise what does not
 belong, check XML doc comments, and move `PublicAPI.Unshipped.txt` to `PublicAPI.Shipped.txt`.
