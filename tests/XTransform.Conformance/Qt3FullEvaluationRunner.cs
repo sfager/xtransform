@@ -73,6 +73,25 @@ internal static class Qt3FullEvaluationRunner
             paramValues[paramQName] = paramValue;
         }
 
+        // A source whose role is "$name" is bound to the variable $name as its document node (QT3 catalog, environment).
+        foreach (KeyValuePair<string, string> source in env.SourceByRole)
+        {
+            if (source.Key.Length < 2 || source.Key[0] != '$')
+            {
+                continue;
+            }
+
+            TinyTree? sourceTree = LoadDocument(source.Value);
+            if (sourceTree is null)
+            {
+                continue;
+            }
+
+            QName sourceQName = new QName(string.Empty, string.Empty, source.Key.Substring(1));
+            externalVarDecls[sourceQName] = SequenceType.AnySequence;
+            paramValues[sourceQName] = XdmSequence.Of(new XdmNode(NodeHandle.ForNode(sourceTree, 0)));
+        }
+
         // ── 4. Compile the test expression ────────────────────────────────────
 
         CompiledExpression compiled;

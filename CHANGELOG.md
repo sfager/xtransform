@@ -21,9 +21,15 @@ Release candidate for 1.0.0 (gate G5). Not published to NuGet; the stabilisation
 - Reviewed public API: `PublicAPI.Shipped.txt` is complete for all four libraries.
 
 ### Changed
-- QT3 conformance: 14,644 of 15,326 (95.55%); the pass-rate floor is 92%. XSLT: 7,178 of 7,461 (96.21%); the floor is 95%.
+- QT3 conformance: 14,730 of 15,326 (96.11%); the pass-rate floor is 92%. XSLT: 7,178 of 7,461 (96.21%); the floor is 95%.
 - Casting NaN or INF to `xs:integer` or `xs:decimal` raises `FOCA0002` (was `FORG0001`).
 - `fn:resolve-uri` returns an absolute relative argument without needing a base URI.
 - `fn:codepoints-to-string` rejects characters that are not XML 1.0 `Char` (`FOCH0001`).
 - A sequence held in memory is limited to 16,777,216 items (`XPDY0130`); see `docs/implementation-defined.md`.
 - `system-property('xsl:product-version')` is `1.0.0`.
+
+## [Unreleased]
+
+### Fixed
+- `schema-element(name)` and `schema-attribute(name)` in an XPath expression are `XPST0008` (the processor is not schema-aware, so no declaration is in scope); they raised `XPDY0002` when evaluated.
+- QT3 harness: a source with role `$name` is bound to the variable `$name`; 86 known failures pass (QT3 96.11%).
