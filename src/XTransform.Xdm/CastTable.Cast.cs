@@ -676,7 +676,7 @@ internal static partial class CastTable
                     XmlConvert.VerifyNMTOKEN(s);
                     return true;
                 }
-                catch (XmlException)
+                catch (Exception ex) when (ex is XmlException || ex is ArgumentException)
                 {
                     errorMessage = $"'{s}' is not a valid xs:NMTOKEN value.";
                     return false;
@@ -691,7 +691,7 @@ internal static partial class CastTable
                     XmlConvert.VerifyName(s);
                     return true;
                 }
-                catch (XmlException)
+                catch (Exception ex) when (ex is XmlException || ex is ArgumentException)
                 {
                     errorMessage = $"'{s}' is not a valid xs:Name value.";
                     return false;
@@ -709,7 +709,7 @@ internal static partial class CastTable
                     XmlConvert.VerifyNCName(s);
                     return true;
                 }
-                catch (XmlException)
+                catch (Exception ex) when (ex is XmlException || ex is ArgumentException)
                 {
                     errorMessage = $"'{s}' is not a valid xs:{GetXsLocalName(target)} value.";
                     return false;

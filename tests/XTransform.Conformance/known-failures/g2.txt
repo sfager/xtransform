@@ -371,13 +371,7 @@ prod-CastExpr/K-SeqExprCast-983                                        # Expecte
 prod-CastExpr/K-SeqExprCast-988                                        # Expected error but evaluation succeeded.
 prod-CastExpr/K-SeqExprCast-989                                        # Expected True but got False.
 prod-CastExpr/K2-SeqExprCast-1                                         # Expected True but got False.
-prod-CastExpr/K2-SeqExprCast-185                                       # Expected error FORG0001 but got UNEXPECTED:ArgumentException.
 prod-CastExpr/K2-SeqExprCast-190                                       # Expected a value but got error: FORG0001.
-prod-CastExpr/K2-SeqExprCast-196                                       # Expected error FORG0001 but got UNEXPECTED:ArgumentException.
-prod-CastExpr/K2-SeqExprCast-197                                       # Expected error FORG0001 but got UNEXPECTED:ArgumentException.
-prod-CastExpr/K2-SeqExprCast-198                                       # Expected error FORG0001 but got UNEXPECTED:ArgumentException.
-prod-CastExpr/K2-SeqExprCast-199                                       # Expected error FORG0001 but got UNEXPECTED:ArgumentException.
-prod-CastExpr/K2-SeqExprCast-200                                       # Expected error FORG0001 but got UNEXPECTED:ArgumentException.
 prod-CastExpr/K2-SeqExprCast-201                                       # String value mismatch: expected 'http://example.com/defelementns', got ''.
 prod-CastExpr/K2-SeqExprCast-202                                       # Expected a value but got error: FORG0001.
 prod-CastExpr/K2-SeqExprCast-210                                       # Expected error but evaluation succeeded.
