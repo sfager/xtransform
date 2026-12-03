@@ -101,4 +101,22 @@ internal sealed class DurationArithmeticLimitTests
         // Arrange / Act / Assert
         Assert.That(ErrorCodeOf(expression), Is.EqualTo("XPTY0004"));
     }
+
+    [TestCase("1 idiv xs:double('NaN')")]
+    [TestCase("1 idiv xs:float('NaN')")]
+    [TestCase("xs:double('-INF') idiv xs:double('1')")]
+    [TestCase("(0 div 0E0) idiv 2")]
+    public void IntegerDivide_NaNOrInfiniteOperand_ThrowsFOAR0002(string expression)
+    {
+        // F&O section 6.2.5: a NaN operand or an infinite dividend is FOAR0002 (a zero divisor is FOAR0001)
+        // Arrange / Act / Assert
+        Assert.That(ErrorCodeOf(expression), Is.EqualTo("FOAR0002"));
+    }
+
+    [Test]
+    public void IntegerDivide_ByZero_StillThrowsFOAR0001()
+    {
+        // Arrange / Act / Assert
+        Assert.That(ErrorCodeOf("1 idiv 0"), Is.EqualTo("FOAR0001"));
+    }
 }

@@ -254,20 +254,6 @@ op-multiply-yearMonthDuration/cbcl-multiply-yearMonthDuration-003      # Expecte
 op-multiply-yearMonthDuration/cbcl-multiply-yearMonthDuration-006      # Expected error FOCA0005 but got FOAR0001.
 op-multiply-yearMonthDuration/op-multiply-yearMonthDuration-19         # Expected error FOCA0005 but got FOAR0001.
 op-multiply-yearMonthDuration/op-multiply-yearMonthDuration-20         # String value mismatch: expected '-P4M -P3M -P3M -P1M P0M P0M P0M P1M P1M P3M P4M P4M', got '-P4M -P4M -P3M -P1M -P1M PT0S PT0S P1M P1M P3M P4M P4M'.
-op-numeric-integer-divide/K-NumericIntegerDivide-31                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-32                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-33                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-34                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-37                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-38                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-39                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-40                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/cbcl-numeric-idivide-008                     # any-of: none passed: Expected error FOAR0002 but got FOAR0001.; Expected error FOCA0002 but got FOAR0001.; Expected a typed value but got error: FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-divide-1                  # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-dividedouble2args-1       # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-dividedouble2args-2       # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-dividefloat2args-1        # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-dividefloat2args-2        # Expected error FOAR0002 but got FOAR0001.
 op-numeric-unary-plus/K-NumericUnaryPlus-1                             # Expected error but evaluation succeeded.
 op-string-less-than/K2-StringLT-1                                      # Expected True but got False.
 op-subtract-dateTimes/cbcl-subtract-dateTimes-001                      # Expected error but evaluation succeeded.
@@ -290,20 +276,6 @@ op-subtract-times/cbcl-subtract-times-003                              # String 
 op-subtract-times/cbcl-subtract-times-004                              # String value mismatch: expected '-PT9H', got '-PT8H'.
 op-subtract-times/op-subtract-times-2                                  # String value mismatch: expected 'PT0S', got '-PT10H30M'.
 op-subtract-times/op-subtract-times-3                                  # String value mismatch: expected 'P1D', got 'PT9H'.
-op-to/RangeExpr-409                                                    # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-409a                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-409b                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-409c                                                   # Expected true but got error: XPTY0004.
-op-to/RangeExpr-409d                                                   # Expected true but got error: XPTY0004.
-op-to/RangeExpr-409e                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-411                                                    # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-411a                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-411b                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-411c                                                   # Expected true but got error: XPTY0004.
-op-to/RangeExpr-411d                                                   # Expected false but got error: XPTY0004.
-op-to/RangeExpr-411e                                                   # Expected a value but got error: XPTY0004.
-op-to/rangeExpr-28                                                     # any-of: none passed: Expected a value but got error: XPTY0004.; Expected error FOAR0002 but got XPTY0004.
-op-to/rangeExpr-29                                                     # any-of: none passed: Expected a value but got error: XPTY0004.; Expected error FOAR0002 but got XPTY0004.
 prod-CastExpr.derived/cbcl-cast-nmtoken-001b                           # Expected true but got error: FORG0001.
 prod-CastExpr.derived/cbcl-cast-normalizedString-001b                  # Expected true but got error: FORG0001.
 prod-CastExpr.derived/cbcl-cast-token-001b                             # Expected true but got error: FORG0001.

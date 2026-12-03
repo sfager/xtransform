@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using System.Numerics;
 using System.Text;
 using XTransform.Xdm;
 using XTransform.Xdm.Iterators;
@@ -174,18 +175,26 @@ internal sealed class RangeNode : ExpressionNode
     /// <inheritdoc/>
     public override IXdmIterator Iterate(DynamicContext context)
     {
-        return TryGetBounds(context, out long first, out long last) ? new RangeIterator(first, last) : EmptyIterator.Instance;
+        if (!TryGetBounds(context, out BigInteger first, out BigInteger last))
+        {
+            return EmptyIterator.Instance;
+        }
+
+        // The common case, bounds that fit in a long, keeps the cheap iterator; larger integers are counted as BigInteger.
+        return first >= long.MinValue && last <= long.MaxValue
+            ? new RangeIterator((long)first, (long)last)
+            : new BigRangeIterator(first, last);
     }
 
     /// <summary>
     /// Evaluates the two bounds. Returns false when the range is empty (an operand is the empty sequence or the lower bound is
     /// above the upper bound), so that a caller can test membership without building the sequence.
     /// </summary>
-    internal bool TryGetBounds(DynamicContext context, out long from, out long to)
+    internal bool TryGetBounds(DynamicContext context, out BigInteger from, out BigInteger to)
     {
-        // XPath 2.0 §3.3 — range expression
-        from = 0;
-        to = 0;
+        // XPath 2.0 §3.3 — range expression; xs:integer is unbounded
+        from = BigInteger.Zero;
+        to = BigInteger.Zero;
         XdmAtomicValue? lhs = Atomization.AtomizeSingle(Left.EvaluateItem(context), Location);
         XdmAtomicValue? rhs = Atomization.AtomizeSingle(Right.EvaluateItem(context), Location);
 
@@ -197,11 +206,11 @@ internal sealed class RangeNode : ExpressionNode
         try
         {
             from = lhs.TypeCode == XdmTypeCode.UntypedAtomic
-                ? long.Parse(lhs.GetStringValue(), CultureInfo.InvariantCulture)
-                : lhs.AsInt64();
+                ? BigInteger.Parse(lhs.GetStringValue(), CultureInfo.InvariantCulture)
+                : lhs.AsBigInteger();
             to = rhs.TypeCode == XdmTypeCode.UntypedAtomic
-                ? long.Parse(rhs.GetStringValue(), CultureInfo.InvariantCulture)
-                : rhs.AsInt64();
+                ? BigInteger.Parse(rhs.GetStringValue(), CultureInfo.InvariantCulture)
+                : rhs.AsBigInteger();
         }
         catch (Exception ex) when (ex is FormatException || ex is OverflowException || ex is InvalidCastException)
         {
@@ -541,4 +550,42 @@ internal sealed class RangeIterator : IXdmIterator
 
     /// <inheritdoc/>
     public IXdmIterator Clone() => new RangeIterator(_from, _to);
+}
+
+/// <summary>
+/// A lazy iterator over an integer range whose bounds do not fit in a long. XPath 2.0 §3.3: xs:integer has no upper limit.
+/// </summary>
+internal sealed class BigRangeIterator : IXdmIterator
+{
+    private readonly BigInteger _from;
+    private readonly BigInteger _to;
+    private BigInteger _next;
+    private int _position;
+
+    internal BigRangeIterator(BigInteger from, BigInteger to)
+    {
+        _from = from;
+        _to = to;
+        _next = from;
+    }
+
+    /// <inheritdoc/>
+    public int Position => _position;
+
+    /// <inheritdoc/>
+    public XdmItem? Next()
+    {
+        if (_next > _to)
+        {
+            return null;
+        }
+
+        _position++;
+        XdmAtomicValue value = XdmAtomicValue.Integer(_next);
+        _next += BigInteger.One;
+        return value;
+    }
+
+    /// <inheritdoc/>
+    public IXdmIterator Clone() => new BigRangeIterator(_from, _to);
 }

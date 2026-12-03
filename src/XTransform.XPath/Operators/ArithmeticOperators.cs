@@ -247,7 +247,7 @@ internal static class ArithmeticOperators
         }
 
         // idiv by zero is always FOAR0001 regardless of type
-        // For float/double: if quotient is NaN or Infinity → FOAR0002; zero divisor → FOAR0001
+        // F&O §6.2.5: a NaN or infinite quotient (a NaN operand, or an infinite dividend) is FOAR0002; a zero divisor is FOAR0001
         if (lt == XdmTypeCode.Double || rt == XdmTypeCode.Double)
         {
             XdmTypeCode common = NumericPromotion.CommonNumericType(left, right, location);
@@ -262,7 +262,7 @@ internal static class ArithmeticOperators
             double q = ld / rd;
             if (double.IsNaN(q) || double.IsInfinity(q))
             {
-                throw new XPathDynamicException(XPathErrors.FOAR0001, "idiv produces NaN or Infinity.", location);
+                throw new XPathDynamicException(XPathErrors.FOAR0002, "idiv produces NaN or Infinity.", location);
             }
             return XdmAtomicValue.Integer(new BigInteger(Math.Truncate(q)));
         }
@@ -281,7 +281,7 @@ internal static class ArithmeticOperators
             float qf = lf / rf;
             if (float.IsNaN(qf) || float.IsInfinity(qf))
             {
-                throw new XPathDynamicException(XPathErrors.FOAR0001, "idiv produces NaN or Infinity.", location);
+                throw new XPathDynamicException(XPathErrors.FOAR0002, "idiv produces NaN or Infinity.", location);
             }
             return XdmAtomicValue.Integer(new BigInteger((double)Math.Truncate(qf)));
         }
