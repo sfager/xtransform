@@ -237,6 +237,15 @@ internal static class ArithmeticOperators
         XdmTypeCode lt = left.TypeCode;
         XdmTypeCode rt = right.TypeCode;
 
+        // F&O §6.2.5: both operands are numeric; anything else is a type error
+        if (!NumericPromotion.IsNumeric(lt) || !NumericPromotion.IsNumeric(rt))
+        {
+            throw new XPathDynamicException(
+                XPathErrors.XPTY0004,
+                $"idiv requires numeric operands; got xs:{CastTable.GetXsLocalName(NumericPromotion.IsNumeric(lt) ? rt : lt)}.",
+                location);
+        }
+
         // idiv by zero is always FOAR0001 regardless of type
         // For float/double: if quotient is NaN or Infinity → FOAR0002; zero divisor → FOAR0001
         if (lt == XdmTypeCode.Double || rt == XdmTypeCode.Double)
@@ -491,22 +500,85 @@ internal static class ArithmeticOperators
         if (dt == XdmTypeCode.YearMonthDuration)
         {
             // F&O §10.5.3: scale months, truncate
-            long months = (long)Math.Round(dur.Months * factor, MidpointRounding.AwayFromZero);
-            return XdmAtomicValue.YearMonthDuration(new XsdDuration((int)months, new XsdDecimal(0m)));
+            return XdmAtomicValue.YearMonthDuration(new XsdDuration(ScaleMonths(dur.Months * factor, location), new XsdDecimal(0m)));
         }
 
         if (dt == XdmTypeCode.DayTimeDuration)
         {
             // F&O §10.5.9: scale seconds
-            decimal newSecs = dur.Seconds.Value * (decimal)factor;
-            return XdmAtomicValue.DayTimeDuration(new XsdDuration(0, new XsdDecimal(newSecs)));
+            return XdmAtomicValue.DayTimeDuration(new XsdDuration(0, new XsdDecimal(MultiplySeconds(dur.Seconds.Value, factor, location))));
         }
 
         // Plain xs:duration — scale both
-        int newMonths = (int)Math.Round(dur.Months * factor, MidpointRounding.AwayFromZero);
-        decimal newS = dur.Seconds.Value * (decimal)factor;
+        int newMonths = ScaleMonths(dur.Months * factor, location);
+        decimal newS = MultiplySeconds(dur.Seconds.Value, factor, location);
         return XdmAtomicValue.Duration(new XsdDuration(newMonths, new XsdDecimal(newS)));
     }
+
+    // The number of months a scaled duration has, rounded half away from zero. F&O §10.5.3: a result outside the
+    // range of the duration (and an infinite or NaN product) is FODT0002.
+    private static int ScaleMonths(double months, SourceSpan location)
+    {
+        double rounded = Math.Round(months, MidpointRounding.AwayFromZero);
+        if (double.IsNaN(rounded) || Math.Abs(rounded) > int.MaxValue)
+        {
+            throw new XPathDynamicException(XPathErrors.FODT0002, "The duration is out of range.", location);
+        }
+
+        return (int)rounded;
+    }
+
+    // Seconds times a double. The factor is converted to decimal, which holds about 7.9E28, so a larger one (or an infinite one)
+    // is out of range for any non-zero duration (FODT0002); zero seconds stay zero.
+    private static decimal MultiplySeconds(decimal seconds, double factor, SourceSpan location)
+    {
+        if (seconds == 0m && !double.IsInfinity(factor))
+        {
+            return 0m;
+        }
+
+        if (double.IsInfinity(factor) || Math.Abs(factor) >= DecimalLimit)
+        {
+            throw new XPathDynamicException(XPathErrors.FODT0002, "The duration is out of range.", location);
+        }
+
+        try
+        {
+            return seconds * (decimal)factor;
+        }
+        catch (OverflowException)
+        {
+            throw new XPathDynamicException(XPathErrors.FODT0002, "The duration is out of range.", location);
+        }
+    }
+
+    // Seconds divided by a non-zero double. A divisor beyond the decimal range (or infinite) gives zero; one so small that it
+    // converts to zero in decimal, or a quotient beyond the decimal range, is out of range (FODT0002).
+    private static decimal DivideSeconds(decimal seconds, double divisor, SourceSpan location)
+    {
+        if (seconds == 0m || double.IsInfinity(divisor) || Math.Abs(divisor) >= DecimalLimit)
+        {
+            return 0m;
+        }
+
+        decimal d = (decimal)divisor;
+        if (d == 0m)
+        {
+            throw new XPathDynamicException(XPathErrors.FODT0002, "The duration is out of range.", location);
+        }
+
+        try
+        {
+            return seconds / d;
+        }
+        catch (OverflowException)
+        {
+            throw new XPathDynamicException(XPathErrors.FODT0002, "The duration is out of range.", location);
+        }
+    }
+
+    // The largest magnitude a double converts to decimal without overflow (decimal.MaxValue is about 7.9E28).
+    private const double DecimalLimit = 7.9e28;
 
     private static XdmAtomicValue DivideDurationByNumber(XdmAtomicValue duration, XdmAtomicValue number, SourceSpan location)
     {
@@ -527,18 +599,16 @@ internal static class ArithmeticOperators
 
         if (dt == XdmTypeCode.YearMonthDuration)
         {
-            long months = (long)Math.Round(dur.Months / divisor, MidpointRounding.AwayFromZero);
-            return XdmAtomicValue.YearMonthDuration(new XsdDuration((int)months, new XsdDecimal(0m)));
+            return XdmAtomicValue.YearMonthDuration(new XsdDuration(ScaleMonths(dur.Months / divisor, location), new XsdDecimal(0m)));
         }
 
         if (dt == XdmTypeCode.DayTimeDuration)
         {
-            decimal newSecs = dur.Seconds.Value / (decimal)divisor;
-            return XdmAtomicValue.DayTimeDuration(new XsdDuration(0, new XsdDecimal(newSecs)));
+            return XdmAtomicValue.DayTimeDuration(new XsdDuration(0, new XsdDecimal(DivideSeconds(dur.Seconds.Value, divisor, location))));
         }
 
-        int newMonths = (int)Math.Round(dur.Months / divisor, MidpointRounding.AwayFromZero);
-        decimal newS = dur.Seconds.Value / (decimal)divisor;
+        int newMonths = ScaleMonths(dur.Months / divisor, location);
+        decimal newS = DivideSeconds(dur.Seconds.Value, divisor, location);
         return XdmAtomicValue.Duration(new XsdDuration(newMonths, new XsdDecimal(newS)));
     }
 
@@ -564,7 +634,15 @@ internal static class ArithmeticOperators
             {
                 throw new XPathDynamicException(XPathErrors.FOAR0001, "Division of duration by zero duration.", location);
             }
-            return XdmAtomicValue.Decimal(left.AsDuration().Seconds.Value / rs);
+            try
+            {
+                return XdmAtomicValue.Decimal(left.AsDuration().Seconds.Value / rs);
+            }
+            catch (OverflowException)
+            {
+                // F&O §10.5.5: the quotient is beyond the range of xs:decimal
+                throw new XPathDynamicException(XPathErrors.FOAR0002, "The quotient of the durations is out of range.", location);
+            }
         }
 
         throw new XPathDynamicException(

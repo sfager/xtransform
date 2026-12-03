@@ -6,7 +6,7 @@
   "qt3Commit": "201a6e466940cdfc727f4babfedcde5332b9f578",
   "measuredAt": "2026-12-03",
   "inScopeCount": 15326,
-  "passed": 14736,
-  "knownFailures": 590,
+  "passed": 14745,
+  "knownFailures": 581,
   "minimumPassRate": 0.92
 }

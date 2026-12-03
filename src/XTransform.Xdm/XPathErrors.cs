@@ -55,6 +55,12 @@ public static class XPathErrors
     /// <summary>Arithmetic overflow or underflow (division by zero or similar).</summary>
     public static readonly QName FOAR0001 = new QName("err", Namespace, "FOAR0001");
 
+    /// <summary>Numeric operation overflow (F&amp;O §6.2). Not part of the public contract.</summary>
+    internal static readonly QName FOAR0002 = new QName("err", Namespace, "FOAR0002");
+
+    /// <summary>Duration value out of range (F&amp;O §10.5). Not part of the public contract.</summary>
+    internal static readonly QName FODT0002 = new QName("err", Namespace, "FODT0002");
+
     /// <summary>Invalid lexical value for the target type.</summary>
     public static readonly QName FOCA0002 = new QName("err", Namespace, "FOCA0002");
 
