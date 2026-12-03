@@ -19,6 +19,9 @@ public static class XPathErrors
     /// <summary>It is a static error if the number of arguments passed to a function does not match the declared arity.</summary>
     public static readonly QName XPST0017 = new QName("err", Namespace, "XPST0017");
 
+    /// <summary>The target of cast or castable is xs:NOTATION or xs:anyAtomicType (XPath 2.0 §3.10.2). Not part of the public contract.</summary>
+    internal static readonly QName XPST0080 = new QName("err", Namespace, "XPST0080");
+
     /// <summary>It is a static error if the type of an expression refers to an unknown atomic type.</summary>
     public static readonly QName XPST0051 = new QName("err", Namespace, "XPST0051");
 

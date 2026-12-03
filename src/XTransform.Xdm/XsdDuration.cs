@@ -89,6 +89,7 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
         long minutes = 0;
         decimal seconds = 0m;
         bool hasComponent = false;
+        bool hasDateComponent = false;
         bool inTimePart = false;
 
         while (pos < lexical.Length)
@@ -101,6 +102,8 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
                 }
 
                 inTimePart = true;
+                hasDateComponent = hasComponent;
+                hasComponent = false; // from here it records the time components: a 'T' needs at least one
                 pos++;
                 // T must be followed by at least one component (checked after loop)
                 continue;
@@ -229,7 +232,7 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
         }
 
         // At least one component must be present
-        if (!hasComponent)
+        if (!hasComponent && !hasDateComponent)
         {
             return false;
         }

@@ -307,82 +307,17 @@ op-to/rangeExpr-29                                                     # any-of:
 prod-CastExpr.derived/cbcl-cast-nmtoken-001b                           # Expected true but got error: FORG0001.
 prod-CastExpr.derived/cbcl-cast-normalizedString-001b                  # Expected true but got error: FORG0001.
 prod-CastExpr.derived/cbcl-cast-token-001b                             # Expected true but got error: FORG0001.
-prod-CastExpr/CastAs451                                                # Expected error but evaluation succeeded.
-prod-CastExpr/CastAs454                                                # Expected error but evaluation succeeded.
-prod-CastExpr/CastAs498                                                # Expected error but evaluation succeeded.
-prod-CastExpr/CastAs499                                                # Expected error but evaluation succeeded.
 prod-CastExpr/CastAs677                                                # Expected a value but got error: FORG0001.
 prod-CastExpr/CastAs678                                                # Expected a value but got error: FORG0001.
-prod-CastExpr/K-SeqExprCast-1000                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1052                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1090                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1091                                       # Expected True but got False.
-prod-CastExpr/K-SeqExprCast-1092                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1093                                       # Expected True but got False.
-prod-CastExpr/K-SeqExprCast-1104                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1156                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1208                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1260                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-129                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1312                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1364                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1416                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1466                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-152                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-174                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-199                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-319                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-355                                        # Expected error but evaluation succeeded.
 prod-CastExpr/K-SeqExprCast-422                                        # Expected error XPTY0004 but got FORG0001.
-prod-CastExpr/K-SeqExprCast-424                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-436                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-484                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-532                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-584                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-6                                          # Expected error XPST0080 but got XPTY0004.
-prod-CastExpr/K-SeqExprCast-61                                         # Expected error XPST0080 but got XPTY0004.
-prod-CastExpr/K-SeqExprCast-62                                         # Expected error XPST0080 but got XPTY0004.
-prod-CastExpr/K-SeqExprCast-63                                         # any-of: none passed: Expected error but evaluation succeeded.; Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-636                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-688                                        # Expected error but evaluation succeeded.
 prod-CastExpr/K-SeqExprCast-71a                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-740                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-792                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-844                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-896                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-948                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-982                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-983                                        # Expected True but got False.
-prod-CastExpr/K-SeqExprCast-988                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-989                                        # Expected True but got False.
 prod-CastExpr/K2-SeqExprCast-1                                         # Expected True but got False.
 prod-CastExpr/K2-SeqExprCast-190                                       # Expected a value but got error: FORG0001.
 prod-CastExpr/K2-SeqExprCast-201                                       # String value mismatch: expected 'http://example.com/defelementns', got ''.
 prod-CastExpr/K2-SeqExprCast-202                                       # Expected a value but got error: FORG0001.
-prod-CastExpr/K2-SeqExprCast-210                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-225                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-226                                       # Expected error but evaluation succeeded.
 prod-CastExpr/K2-SeqExprCast-231a                                      # Expected a value but got error: FORG0001.
 prod-CastExpr/K2-SeqExprCast-232a                                      # Expected a value but got error: FORG0001.
-prod-CastExpr/K2-SeqExprCast-422                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-423                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-424                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-505                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-522                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-523                                       # Expected error but evaluation succeeded.
-prod-CastExpr/casthc43                                                 # Expected error XPST0080 but got XPTY0004.
-prod-CastableExpr/CastableAs451                                        # Expected False but got True.
-prod-CastableExpr/CastableAs454                                        # Expected False but got True.
-prod-CastableExpr/CastableAs498                                        # Expected False but got True.
-prod-CastableExpr/CastableAs499                                        # Expected False but got True.
 prod-CastableExpr/CastableAs648                                        # Expected False but got True.
-prod-CastableExpr/K-SeqExprCastable-10                                 # Expected error but evaluation succeeded.
-prod-CastableExpr/K-SeqExprCastable-11                                 # Expected error but evaluation succeeded.
-prod-CastableExpr/K-SeqExprCastable-7                                  # Expected error but evaluation succeeded.
-prod-CastableExpr/K-SeqExprCastable-8                                  # Expected error but evaluation succeeded.
-prod-CastableExpr/K-SeqExprCastable-9                                  # Expected error but evaluation succeeded.
-prod-CastableExpr/K2-SeqExprCastable-6                                 # Expected False but got True.
-prod-CastableExpr/K2-SeqExprCastable-7                                 # Expected False but got True.
 prod-CastableExpr/cbcl-castable-date-001                               # Expected False but got True.
 prod-CastableExpr/cbcl-castable-date-002                               # Expected False but got True.
 prod-CastableExpr/cbcl-castable-dateTime-001                           # Expected False but got True.
@@ -406,8 +341,6 @@ prod-ReturnClause/ReturnExpr007                                        # Evaluat
 prod-ReturnClause/ReturnExpr009                                        # Evaluation exceeded 5s watchdog timeout.
 prod-ReturnClause/ReturnExpr011                                        # Evaluation exceeded 5s watchdog timeout.
 prod-ReturnClause/ReturnExpr015                                        # Evaluation exceeded 5s watchdog timeout.
-xs-base64Binary/base64-906                                             # Expected error but evaluation succeeded.
-xs-base64Binary/base64-907                                             # Expected error but evaluation succeeded.
 xs-dateTimeStamp/xs-dateTimeStamp-2                                    # Expected a value but got error: XPST0017.
 xs-dateTimeStamp/xs-dateTimeStamp-3                                    # Expected error FORG0001 but got XPST0017.
 xs-dateTimeStamp/xs-dateTimeStamp-4                                    # Expected error FORG0001 but got XPST0017.

@@ -36,3 +36,6 @@ Release candidate for 1.0.0 (gate G5). Not published to NuGet; the stabilisation
 - Duration arithmetic at the limits: a duration times an infinite or huge double is `FODT0002`; a duration divided by an infinite or huge double is zero; a quotient of two durations beyond `xs:decimal` is `FOAR0002`. These escaped as `OverflowException`.
 - `idiv` with a non-numeric operand is `XPTY0004` (it escaped as `InvalidCastException`). QT3 is 14,745 of 15,326.
 - Casting the empty string to `xs:NMTOKEN`, `xs:Name`, `xs:NCName`, `xs:ID`, `xs:IDREF` or `xs:ENTITY` raises `FORG0001` (it escaped as an `ArgumentException`); QT3 is 14,745 of 15,326.
+- `cast as` and `castable as` to `xs:NOTATION` or `xs:anyAtomicType` are the static error `XPST0080`.
+- Casts the specification does not allow are `XPTY0004`: `xs:gYearMonth` to `xs:gYear` or `xs:gMonth`, and `xs:gMonthDay` to `xs:gDay` or `xs:gMonth` (they succeeded).
+- Lexical forms that are not valid are refused: `xs:double` / `xs:float` other than the XSD forms (`nan`, `Infinity`); `xs:anyURI` with a bad percent-escape or a leading colon; `xs:base64Binary` with non-zero unused bits in the last character; a duration with a `T` and no time component (`P1DT`); `xs:dateTime` / `xs:time` with seconds of 60 or more. QT3 is 14,818 of 15,326.
