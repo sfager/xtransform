@@ -96,6 +96,9 @@ jobs:
         run: dotnet build tests/XTransform.Conformance --no-restore --configuration Release
 
       - name: Run QT3 conformance (full evaluation, gate G2)
+        env:
+          # The class filter does not keep the test host from running the XSLT fixture; this leaves it out.
+          XTRANSFORM_SKIP_XSLT: '1'
         run: dotnet test tests/XTransform.Conformance --no-build --configuration Release --filter "FullyQualifiedName~Qt3ConformanceTests" --logger "console;verbosity=minimal"
 
       - name: Upload QT3 summary

@@ -35,3 +35,4 @@ Release candidate for 1.0.0 (gate G5). Not published to NuGet; the stabilisation
 - QT3 harness: a source with role `$name` is bound to the variable `$name`; 86 known failures pass (QT3 96.11%).
 - Duration arithmetic at the limits: a duration times an infinite or huge double is `FODT0002`; a duration divided by an infinite or huge double is zero; a quotient of two durations beyond `xs:decimal` is `FOAR0002`. These escaped as `OverflowException`.
 - `idiv` with a non-numeric operand is `XPTY0004` (it escaped as `InvalidCastException`). QT3 is 14,745 of 15,326.
+- Casting the empty string to `xs:NMTOKEN`, `xs:Name`, `xs:NCName`, `xs:ID`, `xs:IDREF` or `xs:ENTITY` raises `FORG0001` (it escaped as an `ArgumentException`); QT3 is 14,745 of 15,326.

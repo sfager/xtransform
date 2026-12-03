@@ -26,7 +26,9 @@ internal sealed class XsltConformanceTests
 
     private static DiscoveryState Discover()
     {
-        string? root = FindXsltRoot();
+        // XTRANSFORM_SKIP_XSLT=1 finds no XSLT cases. A "FullyQualifiedName~Qt3ConformanceTests" filter does not keep the test
+        // host from running this fixture (about 15 minutes), so a QT3-only run sets this to leave it out.
+        string? root = Environment.GetEnvironmentVariable("XTRANSFORM_SKIP_XSLT") == "1" ? null : FindXsltRoot();
         if (root is null)
         {
             return new DiscoveryState(null, Array.Empty<XsltTestInstance>(), new KnownFailures(null));
@@ -78,6 +80,11 @@ internal sealed class XsltConformanceTests
     public static IEnumerable<TestCaseData> DiscoverCases()
     {
         DiscoveryState state = s_state.Value;
+        if (state.Root is null && Environment.GetEnvironmentVariable("XTRANSFORM_SKIP_XSLT") == "1")
+        {
+            yield break;
+        }
+
         if (state.Root is null)
         {
             yield return new TestCaseData((XsltTestInstance?)null)
