@@ -7,3 +7,23 @@ versioning: see docs/decisions.md D4.
 
 ### Added
 - Repository scaffold: solution, projects, build configuration, CI, design docs.
+
+## [1.0.0-rc.1] - 2026-12-02
+
+Release candidate for 1.0.0 (gate G5). Not published to NuGet; the stabilisation period (4 weeks) starts here.
+
+### Added
+- XSLT 2.0 and XPath 2.0 engine: `XTransform.Xdm`, `XTransform.XPath`, `XTransform.Serialization`, `XTransform.Xslt` and the public
+  API in `XTransform` (`XsltCompiler`, `XsltTransformer`).
+- `XTransform.Compat`: a drop-in `XslCompiledTransform` (see `docs/migration-guide.md`).
+- `XTransform.Cli`: the `xtransform` dotnet tool (`docs/cli.md`).
+- User guide, migration guide and compat-differences; every C# sample in them is compiled and run by a test.
+- Reviewed public API: `PublicAPI.Shipped.txt` is complete for all four libraries.
+
+### Changed
+- QT3 conformance: 14,644 of 15,326 (95.55%); the pass-rate floor is 92%. XSLT: 7,178 of 7,461 (96.21%); the floor is 95%.
+- Casting NaN or INF to `xs:integer` or `xs:decimal` raises `FOCA0002` (was `FORG0001`).
+- `fn:resolve-uri` returns an absolute relative argument without needing a base URI.
+- `fn:codepoints-to-string` rejects characters that are not XML 1.0 `Char` (`FOCH0001`).
+- A sequence held in memory is limited to 16,777,216 items (`XPDY0130`); see `docs/implementation-defined.md`.
+- `system-property('xsl:product-version')` is `1.0.0`.

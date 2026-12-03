@@ -43,6 +43,9 @@ public static class XPathErrors
     /// <summary>The static base URI is needed (fn:resolve-uri with one argument, fn:static-base-uri) but is not defined.</summary>
     public static readonly QName FONS0005 = new QName("err", Namespace, "FONS0005");
 
+    /// <summary>An implementation limit: a sequence too long to hold in memory. Not part of the public contract.</summary>
+    internal static readonly QName XPDY0130 = new QName("err", Namespace, "XPDY0130");
+
     /// <summary>It is a dynamic error if the context item is undefined where it is needed.</summary>
     public static readonly QName XPDY0002 = new QName("err", Namespace, "XPDY0002");
 

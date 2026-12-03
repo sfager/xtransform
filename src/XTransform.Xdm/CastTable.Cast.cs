@@ -915,7 +915,7 @@ internal static partial class CastTable
                 if (float.IsNaN(fVal) || float.IsInfinity(fVal))
                 {
                     throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
+                        XPathErrors.FOCA0002,
                         $"Cannot cast xs:float value '{fVal}' to xs:integer.",
                         location);
                 }
@@ -928,7 +928,7 @@ internal static partial class CastTable
                 if (float.IsNaN(fVal) || float.IsInfinity(fVal))
                 {
                     throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
+                        XPathErrors.FOCA0002,
                         $"Cannot cast xs:float value '{fVal}' to xs:decimal.",
                         location);
                 }
@@ -974,7 +974,7 @@ internal static partial class CastTable
                 if (double.IsNaN(dVal) || double.IsInfinity(dVal))
                 {
                     throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
+                        XPathErrors.FOCA0002,
                         $"Cannot cast xs:double value '{dVal}' to xs:integer.",
                         location);
                 }
@@ -986,7 +986,7 @@ internal static partial class CastTable
                 if (double.IsNaN(dVal) || double.IsInfinity(dVal))
                 {
                     throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
+                        XPathErrors.FOCA0002,
                         $"Cannot cast xs:double value '{dVal}' to xs:decimal.",
                         location);
                 }

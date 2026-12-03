@@ -24,6 +24,10 @@ internal sealed class Qt3ConformanceTests
     private static readonly string s_mode =
         Environment.GetEnvironmentVariable("XTRANSFORM_CONFORMANCE_MODE") ?? "full";
 
+    // XTRANSFORM_QT3_RUN_KNOWN=1 runs the known failures as ordinary tests, to see which still fail and which now pass.
+    private static readonly bool s_runKnownFailures =
+        Environment.GetEnvironmentVariable("XTRANSFORM_QT3_RUN_KNOWN") == "1";
+
     private static bool IsFullEvalMode =>
         !string.Equals(s_mode, "parse", StringComparison.OrdinalIgnoreCase);
 
@@ -120,7 +124,7 @@ internal sealed class Qt3ConformanceTests
 
         DiscoveryState state = s_state.Value;
 
-        if (state.KnownFailures.IsKnownFailure(instance.FullName, out string? reason))
+        if (!s_runKnownFailures && state.KnownFailures.IsKnownFailure(instance.FullName, out string? reason))
         {
             RecordOutcome(instance.Area, Qt3ParseOnlyRunner.Outcome.Skipped);
             Assert.Ignore($"known failure: {reason}");

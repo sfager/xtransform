@@ -93,7 +93,7 @@ internal static class SystemFunctions
             "vendor" => "XTransform",
             "vendor-url" => "https://github.com/sfager/xtransform",
             "product-name" => "XTransform",
-            "product-version" => "0.4.0",
+            "product-version" => "1.0.0",
             "is-schema-aware" => "no",
             "supports-serialization" => "yes",
             "supports-backwards-compatibility" => "yes",
