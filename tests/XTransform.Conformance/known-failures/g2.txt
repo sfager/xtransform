@@ -15,7 +15,6 @@
 #   * a handful of long-running tests that exceed the 5s harness watchdog
 # All tracked for phase 3 cleanup.
 
-app-FunctxFn/functx-fn-doc-available-1                                 # Expected true but got error: XPST0017.
 fn-QName/ExpandedQNameConstructFunc011                                 # Expected error but evaluation succeeded.
 fn-QName/K-ExpandedQNameConstructFunc-4                                # Expected True but got False.
 fn-adjust-date-to-timezone/K-AdjDateToTimezoneFunc-8                   # Expected error but evaluation succeeded.
@@ -24,95 +23,22 @@ fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003            # Expecte
 fn-adjust-dateTime-to-timezone/K-AdjDateTimeToTimezoneFunc-9           # Expected error but evaluation succeeded.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002    # Expected error but evaluation succeeded.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-003    # Expected error but evaluation succeeded.
-fn-adjust-dateTime-to-timezone/fn-adjust-dateTime-to-timezone-18       # String value mismatch: expected '-P1461DT1H', got '-P1460DT20H'.
-fn-adjust-dateTime-to-timezone/fn-adjust-dateTime-to-timezone-19       # String value mismatch: expected 'P364DT23H', got 'P365DT4H'.
 fn-adjust-time-to-timezone/K-AdjTimeToTimezoneFunc-8                   # Expected error but evaluation succeeded.
 fn-avg/cbcl-avg-003                                                    # Expected error FODT0002 but got FORG0001.
 fn-avg/fn-avg-mix-args-021                                             # Value mismatch: '-500000000000000000' != '-500000000000000000'.
 fn-avg/fn-avg-mix-args-023                                             # Value mismatch: '-500000000000000000' != '-500000000000000000'.
 fn-base-uri/fn-base-uri-2                                              # Expected error but evaluation succeeded.
 fn-codepoints-to-string/cbcl-codepoints-to-string-026                  # String value mismatch: expected '', got '
-fn-collection/K2-SeqCollectionFunc-1                                   # any-of: none passed: Expected error FODC0004 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-collection/K2-SeqCollectionFunc-2                                   # any-of: none passed: Expected error FODC0004 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-collection/cbcl-collection-001                                      # any-of: none passed: Expected error FODC0004 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-collection/collection-001                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-002                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-003                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-004                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-collection/collection-005                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-006                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-007                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-008                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
 fn-collection/collection-010                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-900                                           # Expected error FODC0002 but got XPST0017.
-fn-collection/collection-901                                           # Expected error FODC0002 but got XPST0017.
-fn-collection/collection-902                                           # any-of: none passed: Expected error FODC0004 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-collection/collection-903                                           # Expected error FODC0002 but got XPST0017.
-fn-collection/fn-collection-2                                          # Expected error FODC0002 but got XPST0017.
-fn-collection/fn-collection-3                                          # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0004 but got XPST0017.
-fn-collection/fn-collection-4                                          # Expected a value but got error: XPST0017.
-fn-collection/fn-collection-4d                                         # Expected a value but got error: XPST0017.
-fn-collection/fn-collection-5                                          # Expected a value but got error: XPST0017.
-fn-collection/fn-collection-5d                                         # Expected a value but got error: XPST0017.
-fn-collection/fn-collection-7                                          # any-of: none passed: Expected a value but got error: XPST0017.; Expected error XPST0005 but got XPST0017.
 fn-collection/fn-collection-8                                          # any-of: none passed: Skipped: assertion 'assert-xml' not supported in full-eval mode.; Skipped: assertion 'assert-xml' not supported in full-eval mode.
 fn-compare/compare-010                                                 # Value mismatch: '1' != '0'.
 fn-deep-equal/K-SeqDeepEqualFunc-56                                    # Expected True but got False.
 fn-deep-equal/K-SeqDeepEqualFunc-57                                    # Needs a catalog-defined collation (feature non_unicode_codepoint_collation) that this engine does not implement.
-fn-doc-available/K2-SeqDocAvailableFunc-1                              # any-of: none passed: Expected false but got error: XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc-available/cbcl-doc-available-001                                # Expected false but got error: XPST0017.
-fn-doc-available/cbcl-doc-available-002                                # any-of: none passed: Expected error FODC0005 but got XPST0017.; Expected false but got error: XPST0017.
-fn-doc-available/cbcl-doc-available-003                                # Expected false but got error: XPST0017.
-fn-doc-available/fn-doc-available-2                                    # Expected error XPTY0004 but got XPST0017.
-fn-doc-available/fn-doc-available-3                                    # any-of: none passed: Expected false but got error: XPST0017.; Expected true but got error: XPST0017.
-fn-doc-available/fn-doc-available-4                                    # any-of: none passed: Expected true but got error: XPST0017.; Expected false but got error: XPST0017.
-fn-doc-available/fn-doc-available-5                                    # Expected true but got error: XPST0017.
-fn-doc-available/fn-doc-available-6                                    # Expected false but got error: XPST0017.
-fn-doc-available/fn-doc-available-7                                    # Expected false but got error: XPST0017.
-fn-doc-available/fn-doc-available-8                                    # Expected false but got error: XPST0017.
-fn-doc/K2-SeqDocFunc-1                                                 # Expected true but got error: XPST0017.
-fn-doc/K2-SeqDocFunc-10                                                # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-11                                                # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-14                                                # Expected error FODC0005 but got XPST0017.
-fn-doc/K2-SeqDocFunc-3                                                 # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-4                                                 # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-5                                                 # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-6                                                 # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-7                                                 # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc/K2-SeqDocFunc-8                                                 # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc/K2-SeqDocFunc-9                                                 # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc/fn-doc-1                                                        # any-of: none passed: Expected error FODC0005 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-15                                                       # Expected a value but got error: XPST0017.
-fn-doc/fn-doc-16                                                       # Expected a value but got error: XPST0017.
-fn-doc/fn-doc-17                                                       # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc/fn-doc-18                                                       # Expected false but got error: XPST0017.
-fn-doc/fn-doc-19                                                       # Expected true but got error: XPST0017.
-fn-doc/fn-doc-20                                                       # Expected false but got error: XPST0017.
-fn-doc/fn-doc-21                                                       # Expected true but got error: XPST0017.
-fn-doc/fn-doc-22                                                       # Expected true but got error: XPST0017.
 fn-doc/fn-doc-24                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
 fn-doc/fn-doc-25                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
 fn-doc/fn-doc-26                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
-fn-doc/fn-doc-27                                                       # Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-28                                                       # Expected error FODC0002 but got XPST0017.
 fn-doc/fn-doc-29                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
-fn-doc/fn-doc-3                                                        # Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-30                                                       # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-31                                                       # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-32                                                       # Expected a value but got error: XPST0017.
 fn-doc/fn-doc-34                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
-fn-doc/fn-doc-35                                                       # Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-36                                                       # Expected a value but got error: XPST0017.
-fn-doc/fn-doc-4                                                        # Expected empty sequence but got error: XPST0017.
-fn-doc/fn-doc-5                                                        # Expected true but got error: XPST0017.
-fn-doc/fn-doc-6                                                        # Expected false but got error: XPST0017.
-fn-doc/fn-doc-7                                                        # Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-12                                     # any-of: none passed: Expected true but got error: XPST0017.; Expected false but got error: XPST0017.
-fn-document-uri/fn-document-uri-15                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-16                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-17                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-18                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-19                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
 fn-element-with-id/fn-element-with-id-1                                # Expected a value but got error: XPST0017.
 fn-element-with-id/fn-element-with-id-2                                # Expected a value but got error: XPST0017.
 fn-element-with-id/fn-element-with-id-3                                # Expected a value but got error: XPST0017.
@@ -124,51 +50,10 @@ fn-error/K-ErrorFunc-7                                                 # Expecte
 fn-error/fn-error-5                                                    # Expected error FOER0000 but got XPST0017.
 fn-error/fn-error-6                                                    # Expected error FOER0000 but got XPST0017.
 fn-generate-id/generate-id-018                                         # Expected true but got error: XPST0017.
-fn-id/K2-SeqIDFunc-1                                                   # Expected error but evaluation succeeded.
-fn-id/fn-id-dtd-12                                                     # String value mismatch: expected 'elementwithid-3', got ''.
-fn-id/fn-id-dtd-13                                                     # String value mismatch: expected 'elementwithid-4', got ''.
-fn-id/fn-id-dtd-15                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-16                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-17                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-18                                                     # String value mismatch: expected 'elementwithid-6', got ''.
-fn-id/fn-id-dtd-19                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-20                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-21                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-5                                                      # String value mismatch: expected 'id1', got ''.
-fn-id/fn-id-dtd-7                                                      # String value mismatch: expected 'elementwithid-2', got ''.
-fn-id/fn-id-dtd-8                                                      # String value mismatch: expected 'elementwithid-1 elementwithid-2', got ''.
-fn-id/fn-id-dtd-9                                                      # String value mismatch: expected 'elementwithid-1', got ''.
-fn-idref/K2-SeqIDREFFunc-1                                             # Expected error but evaluation succeeded.
-fn-idref/fn-idref-dtd-12                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-13                                               # Expected true but got error: XPTY0004.
-fn-idref/fn-idref-dtd-14                                               # Expected false but got error: XPTY0004.
-fn-idref/fn-idref-dtd-15                                               # Value mismatch: '2' != '1'.
-fn-idref/fn-idref-dtd-16                                               # Value mismatch: '2' != '1'.
-fn-idref/fn-idref-dtd-17                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-18                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-19                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-20                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-21                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-25                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-5                                                # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-7                                                # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-9                                                # Expected a value but got error: XPTY0004.
-fn-implicit-timezone/fn-implicit-timezone-10                           # Expected error FOCA0005 but got FOAR0001.
-fn-implicit-timezone/fn-implicit-timezone-11                           # Expected error FODT0002 but got FOAR0001.
-fn-implicit-timezone/fn-implicit-timezone-12                           # Expected error FODT0002 but got FOAR0001.
-fn-implicit-timezone/fn-implicit-timezone-6                            # Expected error FOCA0005 but got FOAR0001.
-fn-in-scope-prefixes/fn-in-scope-prefixes-25                           # Permutation count mismatch: got 2, expected 3.
 fn-in-scope-prefixes/fn-in-scope-prefixes-27                           # Expected a value but got error: XPDY0002.
 fn-in-scope-prefixes/fn-in-scope-prefixes-28                           # Expected a value but got error: XPDY0002.
 fn-in-scope-prefixes/fn-in-scope-prefixes-29                           # Expected a value but got error: XPDY0002.
 fn-in-scope-prefixes/fn-in-scope-prefixes-30                           # Expected a value but got error: XPDY0002.
-fn-index-of/K-SeqIndexOfFunc-10                                        # Expected True but got False.
-fn-index-of/K-SeqIndexOfFunc-7                                         # Expected True but got False.
-fn-index-of/K-SeqIndexOfFunc-8                                         # Expected True but got False.
-fn-index-of/K-SeqIndexOfFunc-9                                         # Expected True but got False.
-fn-index-of/cbcl-fn-indexof-006                                        # Expected error but evaluation succeeded.
-fn-index-of/fn-indexof-mix-args-008                                    # String value mismatch: expected '', got '1'.
-fn-index-of/fn-indexof-mix-args-009                                    # String value mismatch: expected '', got '1'.
 fn-insert-before/fn-insert-before-mix-args-009                         # assert-deep-eq failed: actual count=4, expected count=4.
 fn-insert-before/fn-insert-before-mix-args-012                         # assert-deep-eq failed: actual count=4, expected count=4.
 fn-local-name-from-QName/LocalNameFromQNameFunc005                     # Expected true but got error: FORG0005.
@@ -181,17 +66,6 @@ fn-matches/K2-MatchesFunc-1                                            # Expecte
 fn-matches/K2-MatchesFunc-16a                                          # Expected error but evaluation succeeded.
 fn-matches/caselessmatch14                                             # Expected False but got True.
 fn-matches/fn-matches-26                                               # Expected False but got True.
-fn-max/K-SeqMAXFunc-16                                                 # Expected True but got False.
-fn-max/K-SeqMAXFunc-17                                                 # Expected True but got False.
-fn-max/K-SeqMAXFunc-27                                                 # Expected True but got False.
-fn-max/K-SeqMAXFunc-28                                                 # Expected True but got False.
-fn-max/K-SeqMAXFunc-31                                                 # Expected True but got False.
-fn-max/fn-max-14                                                       # Value does not match type 'xs:nonNegativeInteger'.
-fn-max/fn-max-16                                                       # Expected a value but got error: XPTY0004.
-fn-max/fn-max-18                                                       # Expected a value but got error: XPTY0004.
-fn-min/fn-min-14                                                       # Value does not match type 'xs:nonNegativeInteger'.
-fn-min/fn-min-16                                                       # Expected a value but got error: XPTY0004.
-fn-min/fn-min-18                                                       # Expected a value but got error: XPTY0004.
 fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc015               # Evaluation exceeded 5s watchdog timeout.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-001a                    # Expected error but evaluation succeeded.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-006                     # String value mismatch: expected ' া', got 'া'.
@@ -228,16 +102,6 @@ op-anyURI-less-than/K2-AnyURILtGt-4                                    # Expecte
 op-anyURI-less-than/K2-AnyURILtGt-6                                    # Expected true but got error: XPTY0004.
 op-anyURI-less-than/K2-AnyURILtGt-8                                    # Expected true but got error: XPTY0004.
 op-concatenate/sequenceexpressionhc9                                   # Skipped: assertion 'assert-xml' not supported in full-eval mode.
-op-divide-dayTimeDuration/K-DayTimeDurationDivide-4                    # Expected error FODT0002 but got FOAR0001.
-op-divide-dayTimeDuration/K-DayTimeDurationDivide-5                    # Expected error FOCA0005 but got FOAR0001.
-op-divide-dayTimeDuration/K-DayTimeDurationDivide-6                    # Expected error FODT0002 but got FOAR0001.
-op-divide-dayTimeDuration/K-DayTimeDurationDivide-7                    # Expected error but evaluation succeeded.
-op-divide-dayTimeDuration/cbcl-divide-dayTimeDuration-003              # any-of: none passed: Could not evaluate assert-eq expression 'xs:dayTimeDuration("P18446744073709551614D")': FORG0001: Invalid lexical value 'P18446744073709551614D' for type xs:dayTimeDuration.; Expected error but evaluation succeeded.
-op-divide-yearMonthDuration/K-YearMonthDurationDivide-4                # Expected error FODT0002 but got FOAR0001.
-op-divide-yearMonthDuration/K-YearMonthDurationDivide-5                # Expected error FOCA0005 but got FOAR0001.
-op-divide-yearMonthDuration/K-YearMonthDurationDivide-6                # Expected error FODT0002 but got FOAR0001.
-op-divide-yearMonthDuration/op-divide-yearMonthDuration-17             # String value mismatch: expected '-P2M -P1M P0M P0M P0M P1M P1M P3M', got '-P3M -P1M -P1M PT0S PT0S P1M P1M P3M'.
-op-divide-yearMonthDuration/op-divide-yearMonthDuration-8              # String value mismatch: expected '-P5Y', got '-P5Y1M'.
 op-gDay-equal/cbcl-gDay-equal-015                                      # Expected True but got False.
 op-gDay-equal/cbcl-gDay-equal-016                                      # Expected True but got False.
 op-gDay-equal/cbcl-gDay-equal-017                                      # Expected False but got True.
@@ -246,143 +110,22 @@ op-gMonthDay-equal/cbcl-gMonthDay-equal-015                            # Expecte
 op-gMonthDay-equal/cbcl-gMonthDay-equal-016                            # Expected True but got False.
 op-gMonthDay-equal/cbcl-gMonthDay-equal-017                            # Expected False but got True.
 op-gMonthDay-equal/cbcl-gMonthDay-equal-018                            # Expected False but got True.
-op-multiply-dayTimeDuration/K-DayTimeDurationMultiply-9                # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/K-YearMonthDurationMultiply-7            # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/K-YearMonthDurationMultiply-8            # Expected error but evaluation succeeded.
-op-multiply-yearMonthDuration/K-YearMonthDurationMultiply-9            # Expected error but evaluation succeeded.
-op-multiply-yearMonthDuration/cbcl-multiply-yearMonthDuration-003      # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/cbcl-multiply-yearMonthDuration-006      # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/op-multiply-yearMonthDuration-19         # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/op-multiply-yearMonthDuration-20         # String value mismatch: expected '-P4M -P3M -P3M -P1M P0M P0M P0M P1M P1M P3M P4M P4M', got '-P4M -P4M -P3M -P1M -P1M PT0S PT0S P1M P1M P3M P4M P4M'.
-op-numeric-integer-divide/K-NumericIntegerDivide-31                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-32                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-33                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-34                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-37                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-38                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-39                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/K-NumericIntegerDivide-40                    # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/cbcl-numeric-idivide-008                     # any-of: none passed: Expected error FOAR0002 but got FOAR0001.; Expected error FOCA0002 but got FOAR0001.; Expected a typed value but got error: FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-divide-1                  # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-dividedouble2args-1       # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-dividedouble2args-2       # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-dividefloat2args-1        # Expected error FOAR0002 but got FOAR0001.
-op-numeric-integer-divide/op-numeric-integer-dividefloat2args-2        # Expected error FOAR0002 but got FOAR0001.
 op-numeric-unary-plus/K-NumericUnaryPlus-1                             # Expected error but evaluation succeeded.
 op-string-less-than/K2-StringLT-1                                      # Expected True but got False.
-op-subtract-dateTimes/cbcl-subtract-dateTimes-001                      # Expected error but evaluation succeeded.
-op-subtract-dateTimes/cbcl-subtract-dateTimes-002                      # Expected error but evaluation succeeded.
-op-subtract-dateTimes/cbcl-subtract-dateTimes-003                      # String value mismatch: expected 'P2192DT1H', got 'P2192D'.
-op-subtract-dateTimes/cbcl-subtract-dateTimes-004                      # String value mismatch: expected '-P2192DT1H', got '-P2192D'.
-op-subtract-dateTimes/op-subtract-dateTimes-yielding-DTD-1             # String value mismatch: expected 'P337DT2H12M', got 'P336DT21H12M'.
-op-subtract-dates/cbcl-subtract-dates-001                              # Expected error but evaluation succeeded.
-op-subtract-dates/cbcl-subtract-dates-002                              # Expected error but evaluation succeeded.
-op-subtract-dates/cbcl-subtract-dates-003                              # String value mismatch: expected 'P2192DT1H', got 'P2192D'.
-op-subtract-dates/cbcl-subtract-dates-004                              # String value mismatch: expected '-P2192DT1H', got '-P2192D'.
-op-subtract-dates/op-subtract-dates-yielding-DTD-2                     # String value mismatch: expected 'P336DT19H', got 'P337D'.
-op-subtract-dates/op-subtract-dates-yielding-DTD-3                     # String value mismatch: expected 'P5DT7H', got 'P5D'.
-op-subtract-dayTimeDuration-from-time/K-TimeSubtractDTD-2              # Expected error but evaluation succeeded.
-op-subtract-dayTimeDuration-from-time/K-TimeSubtractDTD-3              # Expected error but evaluation succeeded.
-op-subtract-dayTimeDuration-from-time/K-TimeSubtractDTD-5              # Expected error but evaluation succeeded.
-op-subtract-times/cbcl-subtract-times-001                              # String value mismatch: expected '-PT1H', got 'PT0S'.
-op-subtract-times/cbcl-subtract-times-002                              # String value mismatch: expected 'PT1H', got 'PT0S'.
-op-subtract-times/cbcl-subtract-times-003                              # String value mismatch: expected 'PT9H', got 'PT8H'.
-op-subtract-times/cbcl-subtract-times-004                              # String value mismatch: expected '-PT9H', got '-PT8H'.
-op-subtract-times/op-subtract-times-2                                  # String value mismatch: expected 'PT0S', got '-PT10H30M'.
-op-subtract-times/op-subtract-times-3                                  # String value mismatch: expected 'P1D', got 'PT9H'.
-op-to/RangeExpr-409                                                    # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-409a                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-409b                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-409c                                                   # Expected true but got error: XPTY0004.
-op-to/RangeExpr-409d                                                   # Expected true but got error: XPTY0004.
-op-to/RangeExpr-409e                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-411                                                    # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-411a                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-411b                                                   # Expected a value but got error: XPTY0004.
-op-to/RangeExpr-411c                                                   # Expected true but got error: XPTY0004.
-op-to/RangeExpr-411d                                                   # Expected false but got error: XPTY0004.
-op-to/RangeExpr-411e                                                   # Expected a value but got error: XPTY0004.
-op-to/rangeExpr-28                                                     # any-of: none passed: Expected a value but got error: XPTY0004.; Expected error FOAR0002 but got XPTY0004.
-op-to/rangeExpr-29                                                     # any-of: none passed: Expected a value but got error: XPTY0004.; Expected error FOAR0002 but got XPTY0004.
 prod-CastExpr.derived/cbcl-cast-nmtoken-001b                           # Expected true but got error: FORG0001.
 prod-CastExpr.derived/cbcl-cast-normalizedString-001b                  # Expected true but got error: FORG0001.
 prod-CastExpr.derived/cbcl-cast-token-001b                             # Expected true but got error: FORG0001.
-prod-CastExpr/CastAs451                                                # Expected error but evaluation succeeded.
-prod-CastExpr/CastAs454                                                # Expected error but evaluation succeeded.
-prod-CastExpr/CastAs498                                                # Expected error but evaluation succeeded.
-prod-CastExpr/CastAs499                                                # Expected error but evaluation succeeded.
 prod-CastExpr/CastAs677                                                # Expected a value but got error: FORG0001.
 prod-CastExpr/CastAs678                                                # Expected a value but got error: FORG0001.
-prod-CastExpr/K-SeqExprCast-1000                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1052                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1090                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1091                                       # Expected True but got False.
-prod-CastExpr/K-SeqExprCast-1092                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1093                                       # Expected True but got False.
-prod-CastExpr/K-SeqExprCast-1104                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1156                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1208                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1260                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-129                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1312                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1364                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1416                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-1466                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-152                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-174                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-199                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-319                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-355                                        # Expected error but evaluation succeeded.
 prod-CastExpr/K-SeqExprCast-422                                        # Expected error XPTY0004 but got FORG0001.
-prod-CastExpr/K-SeqExprCast-424                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-436                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-484                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-532                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-584                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-6                                          # Expected error XPST0080 but got XPTY0004.
-prod-CastExpr/K-SeqExprCast-61                                         # Expected error XPST0080 but got XPTY0004.
-prod-CastExpr/K-SeqExprCast-62                                         # Expected error XPST0080 but got XPTY0004.
-prod-CastExpr/K-SeqExprCast-63                                         # any-of: none passed: Expected error but evaluation succeeded.; Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-636                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-688                                        # Expected error but evaluation succeeded.
 prod-CastExpr/K-SeqExprCast-71a                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-740                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-792                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-844                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-896                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-948                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-982                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-983                                        # Expected True but got False.
-prod-CastExpr/K-SeqExprCast-988                                        # Expected error but evaluation succeeded.
-prod-CastExpr/K-SeqExprCast-989                                        # Expected True but got False.
 prod-CastExpr/K2-SeqExprCast-1                                         # Expected True but got False.
 prod-CastExpr/K2-SeqExprCast-190                                       # Expected a value but got error: FORG0001.
 prod-CastExpr/K2-SeqExprCast-201                                       # String value mismatch: expected 'http://example.com/defelementns', got ''.
 prod-CastExpr/K2-SeqExprCast-202                                       # Expected a value but got error: FORG0001.
-prod-CastExpr/K2-SeqExprCast-210                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-225                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-226                                       # Expected error but evaluation succeeded.
 prod-CastExpr/K2-SeqExprCast-231a                                      # Expected a value but got error: FORG0001.
 prod-CastExpr/K2-SeqExprCast-232a                                      # Expected a value but got error: FORG0001.
-prod-CastExpr/K2-SeqExprCast-422                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-423                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-424                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-505                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-522                                       # Expected error but evaluation succeeded.
-prod-CastExpr/K2-SeqExprCast-523                                       # Expected error but evaluation succeeded.
-prod-CastExpr/casthc43                                                 # Expected error XPST0080 but got XPTY0004.
-prod-CastableExpr/CastableAs451                                        # Expected False but got True.
-prod-CastableExpr/CastableAs454                                        # Expected False but got True.
-prod-CastableExpr/CastableAs498                                        # Expected False but got True.
-prod-CastableExpr/CastableAs499                                        # Expected False but got True.
 prod-CastableExpr/CastableAs648                                        # Expected False but got True.
-prod-CastableExpr/K-SeqExprCastable-10                                 # Expected error but evaluation succeeded.
-prod-CastableExpr/K-SeqExprCastable-11                                 # Expected error but evaluation succeeded.
-prod-CastableExpr/K-SeqExprCastable-7                                  # Expected error but evaluation succeeded.
-prod-CastableExpr/K-SeqExprCastable-8                                  # Expected error but evaluation succeeded.
-prod-CastableExpr/K-SeqExprCastable-9                                  # Expected error but evaluation succeeded.
-prod-CastableExpr/K2-SeqExprCastable-6                                 # Expected False but got True.
-prod-CastableExpr/K2-SeqExprCastable-7                                 # Expected False but got True.
 prod-CastableExpr/cbcl-castable-date-001                               # Expected False but got True.
 prod-CastableExpr/cbcl-castable-date-002                               # Expected False but got True.
 prod-CastableExpr/cbcl-castable-dateTime-001                           # Expected False but got True.
@@ -397,7 +140,6 @@ prod-GeneralComp.eq/K-GenCompEq-54                                     # Expecte
 prod-GeneralComp.eq/K-GenCompEq-56                                     # Expected error but evaluation succeeded.
 prod-GeneralComp.ne/K-GenCompNE-35                                     # Expected error but evaluation succeeded.
 prod-GeneralComp.ne/K-GenCompNE-39                                     # Expected error but evaluation succeeded.
-prod-IfExpr/CondExpr022                                                # Expected a value but got error: XPST0017.
 prod-NodeTest/K2-NodeTest-12                                           # Expected error XPST0003 but got XPST0051.
 prod-NodeTest/K2-NodeTest-13                                           # Expected error XPST0003 but got XPST0051.
 prod-Predicate/filterexpressionhc1                                     # Evaluation exceeded 5s watchdog timeout.
@@ -406,8 +148,6 @@ prod-ReturnClause/ReturnExpr007                                        # Evaluat
 prod-ReturnClause/ReturnExpr009                                        # Evaluation exceeded 5s watchdog timeout.
 prod-ReturnClause/ReturnExpr011                                        # Evaluation exceeded 5s watchdog timeout.
 prod-ReturnClause/ReturnExpr015                                        # Evaluation exceeded 5s watchdog timeout.
-xs-base64Binary/base64-906                                             # Expected error but evaluation succeeded.
-xs-base64Binary/base64-907                                             # Expected error but evaluation succeeded.
 xs-dateTimeStamp/xs-dateTimeStamp-2                                    # Expected a value but got error: XPST0017.
 xs-dateTimeStamp/xs-dateTimeStamp-3                                    # Expected error FORG0001 but got XPST0017.
 xs-dateTimeStamp/xs-dateTimeStamp-4                                    # Expected error FORG0001 but got XPST0017.

@@ -122,6 +122,7 @@ internal static class Qt3FullEvaluationRunner
         // 5-second cap as a hard ceiling for test runtime.
         using CancellationTokenSource timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         RunState run = new RunState(timeoutCts.Token) { StaticBaseUri = env.StaticBaseUri };
+        run.Documents = new Qt3DocumentSource(env, DirectoryUri(testSet.FilePath), LoadDocument);
         DynamicContext ctx = DynamicContext.Root(run).WithFrame(compiled.SlotCount);
 
         // Bind param variables to their compile-time slots
@@ -286,6 +287,13 @@ internal static class Qt3FullEvaluationRunner
 
     // ── Document loading ──────────────────────────────────────────────────────
 
+    // The URI of the directory that holds a file, with the trailing slash a base URI needs.
+    private static string DirectoryUri(string filePath)
+    {
+        string directory = Path.GetDirectoryName(filePath) ?? string.Empty;
+        return new Uri(directory.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar).AbsoluteUri;
+    }
+
     private static TinyTree? LoadDocument(string filePath)
     {
         lock (s_docCache)
@@ -303,13 +311,8 @@ internal static class Qt3FullEvaluationRunner
 
         try
         {
-            XmlReaderSettings settings = new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Ignore,
-                XmlResolver = null,
-            };
-
-            using XmlReader reader = XmlReader.Create(filePath, settings);
+            // The DTD is parsed (no external subset is read), so the ID and IDREF attributes it declares are known to fn:id and fn:idref.
+            using XmlReader reader = XmlReader.Create(filePath, XTransform.Xslt.XsltInput.CreateReaderSettings());
             TinyTree tree = TinyTreeBuilder.Load(reader, s_sharedPool);
 
             lock (s_docCache)

@@ -212,12 +212,8 @@ internal static partial class CastTable
         m[d, gd]   = true;
         m[d, gm]   = true;
         // Time → nothing other than Time/String/UntypedAtomic (already covered above) — no extra rows
-        // GYearMonth → GYear, GMonth Y
-        m[gym, gy] = true;
-        m[gym, gm] = true;
-        // GMonthDay → GMonth, GDay Y
-        m[gmd, gm] = true;
-        m[gmd, gd] = true;
+        // F&O §17.1: only xs:date and xs:dateTime cast to the other g-types; xs:gYearMonth to xs:gYear or xs:gMonth,
+        // and xs:gMonthDay to xs:gDay or xs:gMonth, are not allowed (XPTY0004).
 
         // --- Binary conversions ---
         m[hb, b64]  = true;

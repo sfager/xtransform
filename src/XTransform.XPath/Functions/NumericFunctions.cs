@@ -598,6 +598,26 @@ internal static class NumericFunctions
     // comparable with each other (F&O §15.4.5, §15.4.6).
     private static SingleItemIterator MinMaxComparable(List<XdmAtomicValue> values, bool isMin, string fnName, XdmCollation? coll)
     {
+        // F&O §15.4.4: an xs:anyURI among strings is promoted to xs:string
+        bool hasUri = false;
+        bool hasString = false;
+        foreach (XdmAtomicValue v in values)
+        {
+            hasUri |= v.TypeCode == XdmTypeCode.AnyUri;
+            hasString |= CastTable.IsSubtypeOf(v.TypeCode, XdmTypeCode.String);
+        }
+
+        if (hasUri && hasString)
+        {
+            List<XdmAtomicValue> promoted = new List<XdmAtomicValue>(values.Count);
+            foreach (XdmAtomicValue v in values)
+            {
+                promoted.Add(v.TypeCode == XdmTypeCode.AnyUri ? XdmAtomicValue.String(v.GetStringValue()) : v);
+            }
+
+            values = promoted;
+        }
+
         XdmAtomicValue extreme = values[0];
         // Only ordered types may be compared: xs:duration (as opposed to its two subtypes), the Gregorian partial
         // dates, QName, NOTATION and the binary types have no order (F&O §15.4.5).
@@ -663,8 +683,20 @@ internal static class NumericFunctions
             targetType = ExpandCommonNumericType(targetType, prepared[i].TypeCode);
         }
 
+        // F&O §15.4.4, §15.4.5: if any value is NaN (after untypedAtomic became xs:double) the result is NaN.
+        foreach (XdmAtomicValue v in prepared)
+        {
+            XdmAtomicValue promoted = NumericPromotion.PromoteNumeric(v, targetType, default);
+            if ((promoted.TypeCode == XdmTypeCode.Double && double.IsNaN(promoted.AsDouble())) ||
+                (promoted.TypeCode == XdmTypeCode.Float && float.IsNaN(promoted.AsFloat())))
+            {
+                return new SingleItemIterator(promoted);
+            }
+        }
+
         // Promote all to the common type, then find the min/max.
         XdmAtomicValue extreme = NumericPromotion.PromoteNumeric(prepared[0], targetType, default);
+        XdmAtomicValue extremeOriginal = prepared[0];
         for (int i = 1; i < prepared.Count; i++)
         {
             XdmAtomicValue current = NumericPromotion.PromoteNumeric(prepared[i], targetType, default);
@@ -680,10 +712,13 @@ internal static class NumericFunctions
             if ((isMin && cmp.Value < 0) || (!isMin && cmp.Value > 0))
             {
                 extreme = current;
+                extremeOriginal = prepared[i];
             }
         }
 
-        return new SingleItemIterator(extreme);
+        // Integers of a derived type are not promoted to xs:integer, so the result keeps its own type (xs:unsignedShort stays an
+        // xs:nonNegativeInteger).
+        return new SingleItemIterator(targetType == XdmTypeCode.Integer && NumericPromotion.IsIntegerFamily(extremeOriginal.TypeCode) ? extremeOriginal : extreme);
     }
 
     // =========================================================================

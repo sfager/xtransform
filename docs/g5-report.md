@@ -29,7 +29,7 @@ are not in the standalone XPath library (they exist in XSLT), which accounts for
 
 ## Open items before 1.0.0
 
-- No public way to build an `XdmNode`; no `collection()` resolver hook.
+- No public way to build an `XdmNode`; no public `collection()` or `doc()` resolver hook (an internal one serves the QT3 harness).
 - Decimal division is slow for very long results.
 - NuGet publication of `1.0.0-rc.1` is a manual step by Stephen. `1.0.0` is not published until Stephen says so.
 

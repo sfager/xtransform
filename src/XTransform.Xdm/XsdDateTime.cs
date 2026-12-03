@@ -561,7 +561,7 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
             return minute == 0 && secVal == 0m;
         }
 
-        return hour <= 23 && minute <= 59 && secVal >= 0m && secVal < 61m;
+        return hour <= 23 && minute <= 59 && secVal >= 0m && secVal < 60m;
     }
 
     // XML Schema Part 2 §3.2.7: the day must exist in the month (leap years included).

@@ -1335,7 +1335,19 @@ internal static class XPathParser
                 throw _lexer.SyntaxError("Expected atomic type name");
             }
             Token typeToken = Consume();
-            return ResolveAtomicType(typeToken.Text!, typeToken, allowQuestionMark: true);
+            SequenceType singleType = ResolveAtomicType(typeToken.Text!, typeToken, allowQuestionMark: true);
+
+            // XPath 2.0 §3.10.2: the target of cast and castable cannot be xs:NOTATION or xs:anyAtomicType (XPST0080).
+            if (singleType.ItemType is ItemType.AtomicItemType atomic &&
+                (atomic.TypeCode == XdmTypeCode.Notation || atomic.TypeCode == XdmTypeCode.AnyAtomicType))
+            {
+                throw new XPathStaticException(
+                    XPathErrors.XPST0080,
+                    $"'{typeToken.Text}' cannot be the target type of a cast",
+                    _baseSpan.WithRange(typeToken.Start, typeToken.Length));
+            }
+
+            return singleType;
         }
 
         // XPath 2.0 §A.1: ItemType ::= KindTest | "item" "()" | AtomicType

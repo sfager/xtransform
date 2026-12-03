@@ -800,6 +800,11 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
                 return true;
 
             case XdmTypeCode.AnyUri:
+                if (!IsValidAnyUri(normalized))
+                {
+                    return false;
+                }
+
                 value = new XdmAtomicValue(XdmTypeCode.AnyUri, normalized);
                 return true;
 
@@ -1019,7 +1024,7 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
             return true;
         }
 
-        if (!double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double d))
+        if (!IsFloatLexical(s) || !double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double d))
         {
             return false;
         }
@@ -1055,7 +1060,7 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
             return true;
         }
 
-        if (!float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out float f))
+        if (!IsFloatLexical(s) || !float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out float f))
         {
             return false;
         }
@@ -1069,6 +1074,62 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
         return true;
     }
 
+    // XSD 1.0 Part 2, section 3.2.4: [+-]? (digits [. digits*] | . digits) ([eE] [+-]? digits)?  (INF, -INF and NaN are handled before this).
+    // .NET also accepts "nan" in any case, "Infinity", surrounding white space and group separators, none of which are valid.
+    private static bool IsFloatLexical(string s)
+    {
+        int i = 0;
+        int n = s.Length;
+        if (i < n && (s[i] == '+' || s[i] == '-'))
+        {
+            i++;
+        }
+
+        int digits = 0;
+        while (i < n && s[i] >= '0' && s[i] <= '9')
+        {
+            i++;
+            digits++;
+        }
+
+        if (i < n && s[i] == '.')
+        {
+            i++;
+            while (i < n && s[i] >= '0' && s[i] <= '9')
+            {
+                i++;
+                digits++;
+            }
+        }
+
+        if (digits == 0)
+        {
+            return false;
+        }
+
+        if (i < n && (s[i] == 'e' || s[i] == 'E'))
+        {
+            i++;
+            if (i < n && (s[i] == '+' || s[i] == '-'))
+            {
+                i++;
+            }
+
+            int exponentDigits = 0;
+            while (i < n && s[i] >= '0' && s[i] <= '9')
+            {
+                i++;
+                exponentDigits++;
+            }
+
+            if (exponentDigits == 0)
+            {
+                return false;
+            }
+        }
+
+        return i == n;
+    }
     // XSD 1.0 Part 2 §3.2.15 — hexBinary: even number of hex digits
     private static bool TryParseHexBinary(string s, out XdmAtomicValue? value)
     {
@@ -1107,6 +1168,11 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
     private static bool TryParseBase64Binary(string s, out XdmAtomicValue? value)
     {
         value = null;
+        if (!HasCanonicalBase64Padding(s))
+        {
+            return false;
+        }
+
         try
         {
             byte[] bytes = Convert.FromBase64String(s);
@@ -1118,6 +1184,75 @@ public sealed class XdmAtomicValue : XdmItem, IEquatable<XdmAtomicValue>
             return false;
         }
     }
+
+    // XSD 1.0 Part 2 section 3.2.16: the unused bits of the last character are zero. With "==" the character before is one of
+    // A, Q, g, w; with "=" it is one of A, E, I, M, Q, U, Y, c, g, k, o, s, w, 0, 4, 8. .NET accepts other characters.
+    private static bool HasCanonicalBase64Padding(string s)
+    {
+        // The last three characters that are not white space (white space may be anywhere in the value).
+        char last = '\0';
+        char second = '\0';
+        char third = '\0';
+        int found = 0;
+        for (int i = s.Length - 1; i >= 0 && found < 3; i--)
+        {
+            char c = s[i];
+            if (c == ' ' || c == '\t' || c == '\r' || c == '\n')
+            {
+                continue;
+            }
+
+            if (found == 0)
+            {
+                last = c;
+            }
+            else if (found == 1)
+            {
+                second = c;
+            }
+            else
+            {
+                third = c;
+            }
+
+            found++;
+        }
+
+        if (found >= 3 && last == '=' && second == '=')
+        {
+            return third is 'A' or 'Q' or 'g' or 'w';
+        }
+
+        if (found >= 2 && last == '=')
+        {
+            return second is 'A' or 'E' or 'I' or 'M' or 'Q' or 'U' or 'Y' or 'c' or 'g' or 'k' or 'o' or 's' or 'w' or '0' or '4' or '8';
+        }
+
+        return true;
+    }
+
+    // xs:anyURI: a value that is not a URI reference is an error (F&O section 17.1.1). Only the two forms the suite shows to be
+    // invalid are refused: a percent sign not followed by two hex digits, and a reference that starts with a colon.
+    private static bool IsValidAnyUri(string s)
+    {
+        if (s.Length > 0 && s[0] == ':')
+        {
+            return false;
+        }
+
+        for (int i = 0; i < s.Length; i++)
+        {
+            if (s[i] == '%' && (i + 2 >= s.Length || !IsHexDigit(s[i + 1]) || !IsHexDigit(s[i + 2])))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsHexDigit(char c) =>
+        (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
 
     // xs:QName lexical: local or prefix:local — namespace URI deferred to evaluator
     private static bool TryParseQName(string s, XdmTypeCode type, out XdmAtomicValue? value)

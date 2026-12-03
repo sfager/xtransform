@@ -84,11 +84,12 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
         // Parse date part components: Y, M, D
         long years = 0;
         long months = 0;
-        long days = 0;
-        long hours = 0;
-        long minutes = 0;
+        decimal days = 0m;
+        decimal hours = 0m;
+        decimal minutes = 0m;
         decimal seconds = 0m;
         bool hasComponent = false;
+        bool hasDateComponent = false;
         bool inTimePart = false;
 
         while (pos < lexical.Length)
@@ -101,6 +102,8 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
                 }
 
                 inTimePart = true;
+                hasDateComponent = hasComponent;
+                hasComponent = false; // from here it records the time components: a 'T' needs at least one
                 pos++;
                 // T must be followed by at least one component (checked after loop)
                 continue;
@@ -176,7 +179,7 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
                         hasComponent = true;
                         break;
                     case 'D':
-                        if (!long.TryParse(numStr, NumberStyles.None, CultureInfo.InvariantCulture, out days))
+                        if (!decimal.TryParse(numStr, NumberStyles.None, CultureInfo.InvariantCulture, out days))
                         {
                             return false;
                         }
@@ -193,7 +196,7 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
                 switch (designator)
                 {
                     case 'H':
-                        if (!long.TryParse(numStr, NumberStyles.None, CultureInfo.InvariantCulture, out hours))
+                        if (!decimal.TryParse(numStr, NumberStyles.None, CultureInfo.InvariantCulture, out hours))
                         {
                             return false;
                         }
@@ -201,7 +204,7 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
                         hasComponent = true;
                         break;
                     case 'M':
-                        if (!long.TryParse(numStr, NumberStyles.None, CultureInfo.InvariantCulture, out minutes))
+                        if (!decimal.TryParse(numStr, NumberStyles.None, CultureInfo.InvariantCulture, out minutes))
                         {
                             return false;
                         }
@@ -229,7 +232,7 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
         }
 
         // At least one component must be present
-        if (!hasComponent)
+        if (!hasComponent && !hasDateComponent)
         {
             return false;
         }
@@ -242,7 +245,15 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
         }
 
         int totalMonths = (int)totalMonthsLong;
-        decimal totalSeconds = days * 86400m + hours * 3600m + minutes * 60m + seconds;
+        decimal totalSeconds;
+        try
+        {
+            totalSeconds = days * 86400m + hours * 3600m + minutes * 60m + seconds;
+        }
+        catch (OverflowException)
+        {
+            return false; // beyond the range of xs:decimal
+        }
 
         if (negative)
         {
@@ -277,12 +288,13 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
 
         // Decompose absSeconds into days, hours, minutes, fractional seconds
         decimal totalSecs = absSeconds;
-        long totalSecsTrunc = (long)Math.Floor(totalSecs);
-        long daysD = totalSecsTrunc / 86400;
-        long remaining = totalSecsTrunc % 86400;
-        long hoursH = remaining / 3600;
-        long remaining2 = remaining % 3600;
-        long minutesM = remaining2 / 60;
+        // decimal throughout: a duration of more than 2^63 seconds has more days than a long holds
+        decimal totalSecsTrunc = Math.Floor(totalSecs);
+        decimal daysD = Math.Floor(totalSecsTrunc / 86400m);
+        decimal remaining = totalSecsTrunc - (daysD * 86400m);
+        decimal hoursH = Math.Floor(remaining / 3600m);
+        decimal remaining2 = remaining - (hoursH * 3600m);
+        decimal minutesM = Math.Floor(remaining2 / 60m);
         decimal secsFrac = totalSecs - (daysD * 86400m + hoursH * 3600m + minutesM * 60m);
 
         StringBuilder sb = new StringBuilder();

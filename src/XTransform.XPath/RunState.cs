@@ -63,6 +63,12 @@ internal sealed class RunState
     public string? StaticBaseUri { get; set; }
 
     /// <summary>
+    /// Where fn:doc, fn:doc-available and fn:collection read from, or null when the host gives no documents (then fn:doc is
+    /// FODC0002 and fn:doc-available is false). Set by the host.
+    /// </summary>
+    public IDocumentSource? Documents { get; set; }
+
+    /// <summary>
     /// Captures UTC now as an <see cref="XsdDateTime"/> with UTC timezone (offset = 0).
     /// Never uses <see cref="System.DateTime"/> for storage; raw components are stored instead.
     /// </summary>
