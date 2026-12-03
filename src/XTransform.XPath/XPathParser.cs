@@ -1233,6 +1233,17 @@ internal static class XPathParser
                             ? ""
                             : _ns.DefaultElementNamespace;
                         nameArg = ResolveQName(nameToken.Text!, defaultNs, nameToken);
+
+                        // XPath 2.0 §2.5.4.1: the name in schema-element() / schema-attribute() must be an in-scope declaration (XPST0008).
+                        // This processor is not schema-aware, so there are none.
+                        if (string.Equals(kindName, "schema-element", StringComparison.Ordinal) ||
+                            string.Equals(kindName, "schema-attribute", StringComparison.Ordinal))
+                        {
+                            throw new XPathStaticException(
+                                XPathErrors.XPST0008,
+                                $"There is no {(kindName == "schema-element" ? "element" : "attribute")} declaration for '{nameToken.Text}' in the in-scope schema declarations",
+                                _baseSpan.WithRange(nameToken.Start, nameToken.Length));
+                        }
                     }
                     else
                     {

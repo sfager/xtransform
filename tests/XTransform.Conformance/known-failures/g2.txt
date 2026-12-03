@@ -253,8 +253,6 @@ op-gMonthDay-equal/cbcl-gMonthDay-equal-015                            # Expecte
 op-gMonthDay-equal/cbcl-gMonthDay-equal-016                            # Expected True but got False.
 op-gMonthDay-equal/cbcl-gMonthDay-equal-017                            # Expected False but got True.
 op-gMonthDay-equal/cbcl-gMonthDay-equal-018                            # Expected False but got True.
-op-is-same-node/nodeexpression12                                       # Expected false but got error: XPST0008.
-op-is-same-node/nodeexpression15                                       # Expected false but got error: XPST0008.
 op-multiply-dayTimeDuration/K-DayTimeDurationMultiply-7                # Expected error FODT0002 but got UNEXPECTED:OverflowException.
 op-multiply-dayTimeDuration/K-DayTimeDurationMultiply-8                # Expected error FODT0002 but got UNEXPECTED:OverflowException.
 op-multiply-dayTimeDuration/K-DayTimeDurationMultiply-9                # Expected error FOCA0005 but got FOAR0001.
@@ -269,10 +267,6 @@ op-multiply-yearMonthDuration/cbcl-multiply-yearMonthDuration-003      # Expecte
 op-multiply-yearMonthDuration/cbcl-multiply-yearMonthDuration-006      # Expected error FOCA0005 but got FOAR0001.
 op-multiply-yearMonthDuration/op-multiply-yearMonthDuration-19         # Expected error FOCA0005 but got FOAR0001.
 op-multiply-yearMonthDuration/op-multiply-yearMonthDuration-20         # String value mismatch: expected '-P4M -P3M -P3M -P1M P0M P0M P0M P1M P1M P3M P4M P4M', got '-P4M -P4M -P3M -P1M -P1M PT0S PT0S P1M P1M P3M P4M P4M'.
-op-node-after/nodeexpression44                                         # any-of: none passed: Expected false but got error: XPST0008.; Expected true but got error: XPST0008.
-op-node-after/nodeexpression47                                         # Expected true but got error: XPST0008.
-op-node-before/nodeexpression28                                        # any-of: none passed: Expected true but got error: XPST0008.; Expected false but got error: XPST0008.
-op-node-before/nodeexpression31                                        # Expected true but got error: XPST0008.
 op-numeric-integer-divide/K-NumericIntegerDivide-31                    # Expected error FOAR0002 but got FOAR0001.
 op-numeric-integer-divide/K-NumericIntegerDivide-32                    # Expected error FOAR0002 but got FOAR0001.
 op-numeric-integer-divide/K-NumericIntegerDivide-33                    # Expected error FOAR0002 but got FOAR0001.
@@ -422,91 +416,11 @@ prod-GeneralComp.eq/GenCompEq-4                                        # Expecte
 prod-GeneralComp.eq/GenCompEq-6                                        # Expected error but evaluation succeeded.
 prod-GeneralComp.eq/K-GenCompEq-54                                     # Expected error but evaluation succeeded.
 prod-GeneralComp.eq/K-GenCompEq-56                                     # Expected error but evaluation succeeded.
-prod-GeneralComp.eq/generalexpression10                                # Expected false but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression19                                # Expected false but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression29                                # Expected false but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression39                                # Expected false but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression79                                # Expected true but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression89                                # Expected true but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression90                                # Expected false but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression91                                # Expected false but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression92                                # Expected false but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression93                                # Expected false but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression97                                # Expected true but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression98                                # Expected true but got error: XPST0008.
-prod-GeneralComp.eq/generalexpression99                                # Expected true but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression505                               # Expected false but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression514                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression524                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression534                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression574                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression584                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression585                               # Expected false but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression586                               # Expected false but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression587                               # Expected false but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression588                               # Expected false but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression592                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression593                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ge/generalexpression594                               # Expected true but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression406                               # Expected false but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression415                               # Expected true but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression425                               # Expected true but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression435                               # Expected true but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression475                               # Expected false but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression485                               # Expected false but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression486                               # Expected false but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression487                               # Expected false but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression488                               # Expected false but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression489                               # Expected false but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression493                               # Expected false but got error: XPST0008.
-prod-GeneralComp.gt/generalexpression494                               # Expected true but got error: XPST0008.
-prod-GeneralComp.le/generalexpression307                               # Expected false but got error: XPST0008.
-prod-GeneralComp.le/generalexpression316                               # Expected false but got error: XPST0008.
-prod-GeneralComp.le/generalexpression326                               # Expected false but got error: XPST0008.
-prod-GeneralComp.le/generalexpression336                               # Expected false but got error: XPST0008.
-prod-GeneralComp.le/generalexpression376                               # Expected true but got error: XPST0008.
-prod-GeneralComp.le/generalexpression386                               # Expected true but got error: XPST0008.
-prod-GeneralComp.le/generalexpression387                               # Expected false but got error: XPST0008.
-prod-GeneralComp.le/generalexpression388                               # Expected true but got error: XPST0008.
-prod-GeneralComp.le/generalexpression389                               # Expected true but got error: XPST0008.
-prod-GeneralComp.le/generalexpression390                               # Expected true but got error: XPST0008.
-prod-GeneralComp.le/generalexpression394                               # Expected true but got error: XPST0008.
-prod-GeneralComp.le/generalexpression395                               # Expected true but got error: XPST0008.
-prod-GeneralComp.le/generalexpression396                               # Expected true but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression208                               # Expected false but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression217                               # Expected false but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression227                               # Expected false but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression237                               # Expected false but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression277                               # Expected false but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression287                               # Expected true but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression288                               # Expected false but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression289                               # Expected true but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression290                               # Expected true but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression291                               # Expected true but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression295                               # Expected false but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression296                               # Expected false but got error: XPST0008.
-prod-GeneralComp.lt/generalexpression297                               # Expected false but got error: XPST0008.
 prod-GeneralComp.ne/K-GenCompNE-35                                     # Expected error but evaluation succeeded.
 prod-GeneralComp.ne/K-GenCompNE-39                                     # Expected error but evaluation succeeded.
-prod-GeneralComp.ne/generalexpression109                               # Expected false but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression118                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression128                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression138                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression178                               # Expected false but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression188                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression189                               # Expected false but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression190                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression191                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression192                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression196                               # Expected false but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression197                               # Expected true but got error: XPST0008.
-prod-GeneralComp.ne/generalexpression198                               # Expected false but got error: XPST0008.
 prod-IfExpr/CondExpr022                                                # Expected a value but got error: XPST0017.
-prod-NameTest/K2-NameTest-37                                           # Expected error XPST0008 but got XPDY0002.
-prod-NameTest/K2-NameTest-38                                           # Expected error XPST0008 but got XPDY0002.
 prod-NodeTest/K2-NodeTest-12                                           # Expected error XPST0003 but got XPST0051.
 prod-NodeTest/K2-NodeTest-13                                           # Expected error XPST0003 but got XPST0051.
-prod-NodeTest/K2-NodeTest-19                                           # Expected error XPST0008 but got XPDY0002.
 prod-Predicate/filterexpressionhc1                                     # Evaluation exceeded 5s watchdog timeout.
 prod-ReturnClause/ReturnExpr005                                        # Evaluation exceeded 5s watchdog timeout.
 prod-ReturnClause/ReturnExpr007                                        # Evaluation exceeded 5s watchdog timeout.

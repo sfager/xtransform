@@ -23,7 +23,7 @@ cheap to close.
 
 679 tests are skipped in the full-evaluation run: 579 known failures (511 in `g2.txt`, 68 in `g1.txt`, each with its symptom) and
 about 100 that the pinned filters skip (feature and spec dependencies). The largest symptoms in `g2.txt` are 'expected an error but
-the evaluation succeeded' (89 tests) and XPST0008, an undeclared variable (81 tests; cause not yet analysed). 3 tests need XML 1.1
+the evaluation succeeded' (89 tests) and XPST0008 (undeclared variable); these were the harness not binding the environment's `$name` sources, fixed after rc.1 (86 tests pass). 3 tests need XML 1.1
 (`xml-version` dependency); the engine follows XML 1.0. `fn:doc`, `fn:doc-available`, `fn:collection` and `fn:element-with-id`
 are not in the standalone XPath library (they exist in XSLT), which accounts for a further group.
 

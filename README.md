@@ -2,7 +2,7 @@
 An educational C#/.NET project exploring the development of a custom XSLT 2.0 and XPath 2.0 transformation engine, with future plans for AI-assisted transformation development.
 
 > **Status:** release candidate (`1.0.0-rc.1`). XSLT 2.0 and XPath 2.0 are implemented and measured against the W3C suites:
-> 96.2% of the in-scope XSLT tests (7,178 of 7,461) and 95.6% of the QT3 tests (14,644 of 15,326) pass; the pass-rate floors are
+> 96.2% of the in-scope XSLT tests (7,178 of 7,461) and 96.1% of the QT3 tests (14,730 of 15,326) pass; the pass-rate floors are
 > enforced in CI. The package is not on NuGet yet; `1.0.0-rc.1` is built and starts the stabilisation period (docs/g5-report.md).
 
 ## What it is
