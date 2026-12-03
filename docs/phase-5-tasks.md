@@ -30,7 +30,8 @@ Same rules as Phase 4:
   (`eng/generate-xslt-known-failures.ps1`) and raises the baseline files in the same PR. Never
   lower a floor silently.
 - Do not wrap the full suite in `timeout`; use the `XTRANSFORM_XSLT_SETS` /
-  `XTRANSFORM_XSLT_SKIP_SETS` selectors. Never build while a conformance run is going.
+  `XTRANSFORM_XSLT_SKIP_SETS` selectors. Never build while a conformance run is going. A QT3-only run sets
+  `XTRANSFORM_SKIP_XSLT=1`: a `FullyQualifiedName~Qt3ConformanceTests` filter alone still runs the XSLT fixture (about 15 minutes).
 - Ask before changing public API, adding packages, or changing pinned suites, filters or gate
   thresholds. Note implementation-defined choices in `implementation-defined.md`.
 - Publishing to NuGet stays a separate, manual, confirmed step.

@@ -33,3 +33,4 @@ Release candidate for 1.0.0 (gate G5). Not published to NuGet; the stabilisation
 ### Fixed
 - `schema-element(name)` and `schema-attribute(name)` in an XPath expression are `XPST0008` (the processor is not schema-aware, so no declaration is in scope); they raised `XPDY0002` when evaluated.
 - QT3 harness: a source with role `$name` is bound to the variable `$name`; 86 known failures pass (QT3 96.11%).
+- Casting the empty string to `xs:NMTOKEN`, `xs:Name`, `xs:NCName`, `xs:ID`, `xs:IDREF` or `xs:ENTITY` raises `FORG0001` (it escaped as an `ArgumentException`); QT3 is 14,736 of 15,326.

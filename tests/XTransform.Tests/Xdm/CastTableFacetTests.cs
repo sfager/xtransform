@@ -10,6 +10,30 @@ namespace XTransform.Tests.Xdm;
 public sealed class CastTableFacetTests
 {
     // -------------------------------------------------------------------------
+    // Name types — the empty string
+    // -------------------------------------------------------------------------
+
+    [TestCase(XdmTypeCode.NmToken)]
+    [TestCase(XdmTypeCode.Name)]
+    [TestCase(XdmTypeCode.NcName)]
+    [TestCase(XdmTypeCode.Id)]
+    [TestCase(XdmTypeCode.IdRef)]
+    [TestCase(XdmTypeCode.Entity)]
+    public void Cast_EmptyStringToNameType_ThrowsFORG0001(XdmTypeCode target)
+    {
+        // F&O §17.1.3: an empty string is not a valid name; the error is FORG0001, not a .NET exception
+        // Arrange
+        XdmAtomicValue value = XdmAtomicValue.String(string.Empty);
+
+        // Act
+        XPathDynamicException ex = Assert.Throws<XPathDynamicException>(
+            () => CastTable.Cast(value, target, SourceSpan.None))!;
+
+        // Assert
+        Assert.That(ex.ErrorCode, Is.EqualTo(XPathErrors.FORG0001));
+    }
+
+    // -------------------------------------------------------------------------
     // Integer range facets — xs:byte
     // -------------------------------------------------------------------------
 
