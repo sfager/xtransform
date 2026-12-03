@@ -247,6 +247,8 @@ internal sealed class BuiltInFunctionLibrary : FunctionLibrary
         new SequenceType(ItemType.Atomic(XdmTypeCode.Double), Occurrence.ExactlyOne);
     private static SequenceType ST_AnyAtomicType_ZeroOrOne =>
         new SequenceType(ItemType.Atomic(XdmTypeCode.AnyAtomicType), Occurrence.ZeroOrOne);
+    private static SequenceType ST_AnyAtomicType_ExactlyOne =>
+        new SequenceType(ItemType.Atomic(XdmTypeCode.AnyAtomicType), Occurrence.ExactlyOne);
 
     private void RegisterErrors()
     {
@@ -708,10 +710,10 @@ internal sealed class BuiltInFunctionLibrary : FunctionLibrary
 
         // F&O §15.1.4 fn:index-of
         Register("index-of", 2, ST_Integer_Star,
-            new[] { ST_AnyAtomicType_Star, ST_AnyAtomicType_ZeroOrOne },
+            new[] { ST_AnyAtomicType_Star, ST_AnyAtomicType_ExactlyOne },
             SequenceFunctions.FnIndexOf2);
         Register("index-of", 3, ST_Integer_Star,
-            new[] { ST_AnyAtomicType_Star, ST_AnyAtomicType_ZeroOrOne, ST_String_ExactlyOne },
+            new[] { ST_AnyAtomicType_Star, ST_AnyAtomicType_ExactlyOne, ST_String_ExactlyOne },
             SequenceFunctions.FnIndexOf3);
 
         // F&O §15.1.5 fn:insert-before($target, $position, $inserts)
@@ -765,15 +767,32 @@ internal sealed class BuiltInFunctionLibrary : FunctionLibrary
             SequenceFunctions.FnId1,
             ExpressionDependencies.ContextItem);
         Register("id", 2, ST_Element_Star,
-            new[] { ST_String_Star, ST_Node_ZeroOrOne },
+            new[] { ST_String_Star, ST_Node_ExactlyOne },
             SequenceFunctions.FnId2);
 
+        // F&O 14.8 to 14.10 fn:doc, fn:doc-available, fn:collection: read through the host's IDocumentSource (XSLT has its own doc)
+        Register("doc", 1, ST_Node_ZeroOrOne, new[] { ST_String_ZeroOrOne },
+            DocumentFunctions.FnDoc);
+        Register("doc-available", 1, ST_Boolean_ExactlyOne, new[] { ST_String_ZeroOrOne },
+            DocumentFunctions.FnDocAvailable);
+        Register("collection", 0, ST_Node_Star, System.Array.Empty<SequenceType>(),
+            DocumentFunctions.FnCollection0);
+        Register("collection", 1, ST_Node_Star, new[] { ST_String_ZeroOrOne },
+            DocumentFunctions.FnCollection1);
+
+        // F&O 15.5.4 fn:element-with-id: the elements that fn:id finds (no schema, so no element of type xs:ID)
+        Register("element-with-id", 1, ST_Element_Star, new[] { ST_String_Star },
+            SequenceFunctions.FnId1,
+            ExpressionDependencies.ContextItem);
+        Register("element-with-id", 2, ST_Element_Star,
+            new[] { ST_String_Star, ST_Node_ExactlyOne },
+            SequenceFunctions.FnId2);
         // F&O §15.5.2 fn:idref
         Register("idref", 1, ST_Node_Star, new[] { ST_String_Star },
             SequenceFunctions.FnIdRef1,
             ExpressionDependencies.ContextItem);
         Register("idref", 2, ST_Node_Star,
-            new[] { ST_String_Star, ST_Node_ZeroOrOne },
+            new[] { ST_String_Star, ST_Node_ExactlyOne },
             SequenceFunctions.FnIdRef2);
     }
 

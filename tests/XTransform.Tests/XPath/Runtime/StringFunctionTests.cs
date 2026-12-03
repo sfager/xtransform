@@ -451,6 +451,50 @@ internal sealed class StringFunctionTests
         Assert.That(ex.ErrorCode, Is.EqualTo(XPathErrors.FOCH0001));
     }
 
+    [Test]
+    public void FnResolveUri_AbsoluteRelativeArgument_NeedsNoBaseUri()
+    {
+        // F&O §8.1: an absolute relative argument is returned as it is, even when there is no base URI
+        // Arrange
+        // Act
+        string result = StringResult("fn:resolve-uri('http://example.com/a', '')");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("http://example.com/a"));
+    }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(8)]
+    [TestCase(11)]
+    [TestCase(31)]
+    [TestCase(65534)]
+    [TestCase(65535)]
+    public void FnCodepointsToString_NotAnXmlChar_ThrowsFOCH0001(int codePoint)
+    {
+        // F&O §7.2.1: the code point must be a legal XML character (XML 1.0 Char production)
+        // Arrange
+        // Act + Assert
+        XPathDynamicException ex = Assert.Throws<XPathDynamicException>(
+            () => StringResult("fn:codepoints-to-string((" + codePoint + "))"))!;
+        Assert.That(ex.ErrorCode, Is.EqualTo(XPathErrors.FOCH0001));
+    }
+
+    [TestCase(9)]
+    [TestCase(10)]
+    [TestCase(13)]
+    [TestCase(65533)]
+    [TestCase(65536)]
+    public void FnCodepointsToString_XmlChar_ReturnsTheCharacter(int codePoint)
+    {
+        // Arrange
+        // Act
+        string result = StringResult("fn:codepoints-to-string((" + codePoint + "))");
+
+        // Assert
+        Assert.That(result, Is.EqualTo(char.ConvertFromUtf32(codePoint)));
+    }
+
     // =========================================================================
     // fn:compare
     // =========================================================================

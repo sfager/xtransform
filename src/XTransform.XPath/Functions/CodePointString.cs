@@ -175,17 +175,22 @@ internal static class CodePointString
         return result;
     }
 
-    /// <summary>Validates that <paramref name="cp"/> is a legal Unicode scalar value.</summary>
+    /// <summary>Validates that <paramref name="cp"/> is a character allowed in an XML 1.0 document.</summary>
     /// <param name="cp">The code point to validate.</param>
     /// <exception cref="XPathDynamicException">Thrown with FOCH0001 if invalid.</exception>
     internal static void ValidateCodePoint(int cp)
     {
-        // F&O §7.2.1 FOCH0001: values < 1, > 0x10FFFF, or in surrogate range are invalid
-        if (cp < 1 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF))
+        // F&O §7.2.2 FOCH0001: a code point that is not a legal XML character. XML 1.0 §2.2 Char: #x9 | #xA | #xD |
+        // [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF]; this rules out the other controls, the surrogates, #xFFFE and #xFFFF.
+        bool legal = cp == 0x9 || cp == 0xA || cp == 0xD
+            || (cp >= 0x20 && cp <= 0xD7FF)
+            || (cp >= 0xE000 && cp <= 0xFFFD)
+            || (cp >= 0x10000 && cp <= 0x10FFFF);
+        if (!legal)
         {
             throw new XPathDynamicException(
                 XPathErrors.FOCH0001,
-                $"Invalid Unicode code point: {cp}.",
+                $"Invalid XML character: {cp}.",
                 default);
         }
     }

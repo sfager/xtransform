@@ -73,6 +73,25 @@ internal static class Qt3FullEvaluationRunner
             paramValues[paramQName] = paramValue;
         }
 
+        // A source whose role is "$name" is bound to the variable $name as its document node (QT3 catalog, environment).
+        foreach (KeyValuePair<string, string> source in env.SourceByRole)
+        {
+            if (source.Key.Length < 2 || source.Key[0] != '$')
+            {
+                continue;
+            }
+
+            TinyTree? sourceTree = LoadDocument(source.Value);
+            if (sourceTree is null)
+            {
+                continue;
+            }
+
+            QName sourceQName = new QName(string.Empty, string.Empty, source.Key.Substring(1));
+            externalVarDecls[sourceQName] = SequenceType.AnySequence;
+            paramValues[sourceQName] = XdmSequence.Of(new XdmNode(NodeHandle.ForNode(sourceTree, 0)));
+        }
+
         // ── 4. Compile the test expression ────────────────────────────────────
 
         CompiledExpression compiled;
@@ -103,6 +122,7 @@ internal static class Qt3FullEvaluationRunner
         // 5-second cap as a hard ceiling for test runtime.
         using CancellationTokenSource timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         RunState run = new RunState(timeoutCts.Token) { StaticBaseUri = env.StaticBaseUri };
+        run.Documents = new Qt3DocumentSource(env, DirectoryUri(testSet.FilePath), LoadDocument);
         DynamicContext ctx = DynamicContext.Root(run).WithFrame(compiled.SlotCount);
 
         // Bind param variables to their compile-time slots
@@ -245,18 +265,34 @@ internal static class Qt3FullEvaluationRunner
             ["math"] = "http://www.w3.org/2005/xpath-functions/math",
         };
 
+        // The empty prefix declares the default element namespace of the expression (QT3 catalog, namespace element).
+        string defaultElementNamespace = string.Empty;
         foreach (KeyValuePair<string, string> kv in env.Namespaces)
         {
-            prefixes[kv.Key] = kv.Value;
+            if (kv.Key.Length == 0)
+            {
+                defaultElementNamespace = kv.Value;
+            }
+            else
+            {
+                prefixes[kv.Key] = kv.Value;
+            }
         }
 
         return new DictionaryNamespaceResolver(
             prefixes,
-            defaultElementNamespace: string.Empty,
+            defaultElementNamespace: defaultElementNamespace,
             defaultFunctionNamespace: "http://www.w3.org/2005/xpath-functions");
     }
 
     // ── Document loading ──────────────────────────────────────────────────────
+
+    // The URI of the directory that holds a file, with the trailing slash a base URI needs.
+    private static string DirectoryUri(string filePath)
+    {
+        string directory = Path.GetDirectoryName(filePath) ?? string.Empty;
+        return new Uri(directory.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar).AbsoluteUri;
+    }
 
     private static TinyTree? LoadDocument(string filePath)
     {
@@ -275,13 +311,8 @@ internal static class Qt3FullEvaluationRunner
 
         try
         {
-            XmlReaderSettings settings = new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Ignore,
-                XmlResolver = null,
-            };
-
-            using XmlReader reader = XmlReader.Create(filePath, settings);
+            // The DTD is parsed (no external subset is read), so the ID and IDREF attributes it declares are known to fn:id and fn:idref.
+            using XmlReader reader = XmlReader.Create(filePath, XTransform.Xslt.XsltInput.CreateReaderSettings());
             TinyTree tree = TinyTreeBuilder.Load(reader, s_sharedPool);
 
             lock (s_docCache)

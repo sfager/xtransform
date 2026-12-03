@@ -103,15 +103,15 @@ internal sealed class GeneralComparisonNode : ExpressionNode
         }
 
 
-        // A value compared with a range ($c = (32 to 55295)) is a bounds test; the range is never built.
-        if (Op == GeneralComparisonOp.Equals && !Compatibility)
+        // A value compared with a range ($c = (32 to 55295), $c < (1 to 1000000000000)) is a bounds test; the range is never built.
+        if (!Compatibility)
         {
-            if (Right is RangeNode rightRange && TryRangeMembership(context, rightRange, Left, out bool inRange))
+            if (Right is RangeNode rightRange && TryRangeComparison(context, rightRange, Left, rangeOnRight: true, out bool inRange))
             {
                 return inRange;
             }
 
-            if (Left is RangeNode leftRange && TryRangeMembership(context, leftRange, Right, out inRange))
+            if (Left is RangeNode leftRange && TryRangeComparison(context, leftRange, Right, rangeOnRight: false, out inRange))
             {
                 return inRange;
             }
@@ -119,13 +119,14 @@ internal sealed class GeneralComparisonNode : ExpressionNode
         return EvaluateGeneral(context);
     }
 
-    // XPath 2.0 §3.5.2: an integer equals a member of "a to b" exactly when it lies between the bounds. Answers false (and leaves
-    // the work to the general algorithm) when the other operand holds anything but integers, which may raise an error or compare
-    // as another type.
-    private static bool TryRangeMembership(DynamicContext context, RangeNode range, ExpressionNode other, out bool answer)
+    // XPath 2.0 §3.5.2: an integer compares true with some member of "a to b" exactly when it does so with the nearest bound
+    // (= : between the bounds; < or <= : against the upper bound; > or >= : against the lower bound, mirrored when the range is the left
+    // operand; != : unless the range is the one value it equals). Answers false (and leaves the work to the general algorithm) when the
+    // other operand holds anything but integers, which may raise an error or compare as another type.
+    private bool TryRangeComparison(DynamicContext context, RangeNode range, ExpressionNode other, bool rangeOnRight, out bool answer)
     {
         answer = false;
-        if (!range.TryGetBounds(context, out long from, out long to))
+        if (!range.TryGetBounds(context, out System.Numerics.BigInteger from, out System.Numerics.BigInteger to))
         {
             return false;
         }
@@ -141,7 +142,30 @@ internal sealed class GeneralComparisonNode : ExpressionNode
             }
 
             System.Numerics.BigInteger number = value.AsBigInteger();
-            if (number >= from && number <= to)
+            bool matches;
+            switch (Op)
+            {
+                case GeneralComparisonOp.Equals:
+                    matches = number >= from && number <= to;
+                    break;
+                case GeneralComparisonOp.NotEquals:
+                    matches = from != to || number != from;
+                    break;
+                case GeneralComparisonOp.LessThan:
+                    matches = rangeOnRight ? number < to : from < number;
+                    break;
+                case GeneralComparisonOp.LessThanOrEqual:
+                    matches = rangeOnRight ? number <= to : from <= number;
+                    break;
+                case GeneralComparisonOp.GreaterThan:
+                    matches = rangeOnRight ? number > from : to > number;
+                    break;
+                default: // GreaterThanOrEqual
+                    matches = rangeOnRight ? number >= from : to >= number;
+                    break;
+            }
+
+            if (matches)
             {
                 answer = true;
                 return true;

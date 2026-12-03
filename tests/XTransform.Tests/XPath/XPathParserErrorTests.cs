@@ -14,6 +14,39 @@ internal sealed class XPathParserErrorTests
             () => XPathParser.ParseExpression(expr, SourceSpan.None, DictionaryNamespaceResolver.Default))!;
     }
 
+    // ── XPST0080: the target of cast / castable ──────────────────────────────
+
+    [TestCase("'a' cast as xs:NOTATION")]
+    [TestCase("'a' castable as xs:NOTATION")]
+    [TestCase("'a' cast as xs:anyAtomicType")]
+    [TestCase("'a' castable as xs:anyAtomicType")]
+    [TestCase("() cast as xs:NOTATION?")]
+    public void CastTarget_NotationOrAnyAtomicType_ThrowsXPST0080(string expression)
+    {
+        // XPath 2.0 section 3.10.2: neither is allowed as the target type
+        // Arrange / Act
+        XPathStaticException ex = ParseError(expression);
+
+        // Assert
+        Assert.That(ex.ErrorCode, Is.EqualTo(XPathErrors.XPST0080));
+    }
+
+    // ── XPST0008: schema-element / schema-attribute with no declaration ──────
+
+    [TestCase("schema-element(item)")]
+    [TestCase("schema-attribute(code)")]
+    [TestCase("document-node(schema-element(item))")]
+    [TestCase("/a/schema-element(item)")]
+    public void SchemaKindTest_WithAName_ThrowsXPST0008(string expression)
+    {
+        // XPath 2.0 §2.5.4.1: a name that is not an in-scope declaration; this processor has no schema
+        // Arrange / Act
+        XPathStaticException ex = ParseError(expression);
+
+        // Assert
+        Assert.That(ex.ErrorCode, Is.EqualTo(XPathErrors.XPST0008));
+    }
+
     // ── XPST0081: undeclared prefix ──────────────────────────────────────────
 
     [Test]

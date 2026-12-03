@@ -30,7 +30,8 @@ Same rules as Phase 4:
   (`eng/generate-xslt-known-failures.ps1`) and raises the baseline files in the same PR. Never
   lower a floor silently.
 - Do not wrap the full suite in `timeout`; use the `XTRANSFORM_XSLT_SETS` /
-  `XTRANSFORM_XSLT_SKIP_SETS` selectors. Never build while a conformance run is going.
+  `XTRANSFORM_XSLT_SKIP_SETS` selectors. Never build while a conformance run is going. A QT3-only run sets
+  `XTRANSFORM_SKIP_XSLT=1`: a `FullyQualifiedName~Qt3ConformanceTests` filter alone still runs the XSLT fixture (about 15 minutes).
 - Ask before changing public API, adding packages, or changing pinned suites, filters or gate
   thresholds. Note implementation-defined choices in `implementation-defined.md`.
 - Publishing to NuGet stays a separate, manual, confirmed step.
@@ -300,7 +301,7 @@ implementation-defined behaviour linked from `docs/implementation-defined.md`.
 
 ## P5-13 Gate G5 run, `1.0.0-rc.1`, stabilisation
 
-- [ ] Done
+- [ ] Done (gate run, baselines and `1.0.0-rc.1` packages are done, see docs/g5-report.md; the 4-week stabilisation is still to run)
 
 **Scope.** Run both XSLT shards and QT3, the parity corpus through both paths, the real-world
 stylesheets and the unit tests on net8.0 and net462. Bump `Directory.Build.props` to

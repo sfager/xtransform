@@ -212,12 +212,8 @@ internal static partial class CastTable
         m[d, gd]   = true;
         m[d, gm]   = true;
         // Time → nothing other than Time/String/UntypedAtomic (already covered above) — no extra rows
-        // GYearMonth → GYear, GMonth Y
-        m[gym, gy] = true;
-        m[gym, gm] = true;
-        // GMonthDay → GMonth, GDay Y
-        m[gmd, gm] = true;
-        m[gmd, gd] = true;
+        // F&O §17.1: only xs:date and xs:dateTime cast to the other g-types; xs:gYearMonth to xs:gYear or xs:gMonth,
+        // and xs:gMonthDay to xs:gDay or xs:gMonth, are not allowed (XPTY0004).
 
         // --- Binary conversions ---
         m[hb, b64]  = true;
@@ -676,7 +672,7 @@ internal static partial class CastTable
                     XmlConvert.VerifyNMTOKEN(s);
                     return true;
                 }
-                catch (XmlException)
+                catch (Exception ex) when (ex is XmlException || ex is ArgumentException)
                 {
                     errorMessage = $"'{s}' is not a valid xs:NMTOKEN value.";
                     return false;
@@ -691,7 +687,7 @@ internal static partial class CastTable
                     XmlConvert.VerifyName(s);
                     return true;
                 }
-                catch (XmlException)
+                catch (Exception ex) when (ex is XmlException || ex is ArgumentException)
                 {
                     errorMessage = $"'{s}' is not a valid xs:Name value.";
                     return false;
@@ -709,7 +705,7 @@ internal static partial class CastTable
                     XmlConvert.VerifyNCName(s);
                     return true;
                 }
-                catch (XmlException)
+                catch (Exception ex) when (ex is XmlException || ex is ArgumentException)
                 {
                     errorMessage = $"'{s}' is not a valid xs:{GetXsLocalName(target)} value.";
                     return false;
@@ -915,7 +911,7 @@ internal static partial class CastTable
                 if (float.IsNaN(fVal) || float.IsInfinity(fVal))
                 {
                     throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
+                        XPathErrors.FOCA0002,
                         $"Cannot cast xs:float value '{fVal}' to xs:integer.",
                         location);
                 }
@@ -928,7 +924,7 @@ internal static partial class CastTable
                 if (float.IsNaN(fVal) || float.IsInfinity(fVal))
                 {
                     throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
+                        XPathErrors.FOCA0002,
                         $"Cannot cast xs:float value '{fVal}' to xs:decimal.",
                         location);
                 }
@@ -974,7 +970,7 @@ internal static partial class CastTable
                 if (double.IsNaN(dVal) || double.IsInfinity(dVal))
                 {
                     throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
+                        XPathErrors.FOCA0002,
                         $"Cannot cast xs:double value '{dVal}' to xs:integer.",
                         location);
                 }
@@ -986,7 +982,7 @@ internal static partial class CastTable
                 if (double.IsNaN(dVal) || double.IsInfinity(dVal))
                 {
                     throw new XPathDynamicException(
-                        XPathErrors.FORG0001,
+                        XPathErrors.FOCA0002,
                         $"Cannot cast xs:double value '{dVal}' to xs:decimal.",
                         location);
                 }

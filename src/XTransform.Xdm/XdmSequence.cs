@@ -26,6 +26,9 @@ namespace XTransform.Xdm;
 /// </remarks>
 public abstract class XdmSequence : IEnumerable<XdmItem>
 {
+    // The most items a sequence will hold when an iterator is drained into memory.
+    internal const int MaxMaterialised = 1 << 24;
+
     /// <summary>Prevents external derivation.</summary>
     private protected XdmSequence() { }
 
@@ -281,6 +284,12 @@ public abstract class XdmSequence : IEnumerable<XdmItem>
             XdmItem? item;
             while ((item = _source.Next()) != null)
             {
+                if (_buffer.Count >= MaxMaterialised)
+                {
+                    // Implementation limit (implementation-defined.md): a sequence is held in memory, so one this long is refused.
+                    throw new XPathDynamicException(XPathErrors.XPDY0130, "The sequence has more than " + MaxMaterialised + " items.", default);
+                }
+
                 _buffer.Add(item);
             }
 

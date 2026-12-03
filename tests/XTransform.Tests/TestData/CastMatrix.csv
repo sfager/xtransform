@@ -338,10 +338,10 @@ GYearMonth,DateTime,N,,
 GYearMonth,Date,N,,
 GYearMonth,Time,N,,
 GYearMonth,GYearMonth,Y,2024-01,2024-01
-GYearMonth,GYear,Y,2024-01,2024
+GYearMonth,GYear,N,,
 GYearMonth,GMonthDay,N,,
 GYearMonth,GDay,N,,
-GYearMonth,GMonth,Y,2024-01,--01
+GYearMonth,GMonth,N,,
 GYearMonth,HexBinary,N,,
 GYearMonth,Base64Binary,N,,
 GYearMonth,AnyUri,N,,
@@ -388,8 +388,8 @@ GMonthDay,Time,N,,
 GMonthDay,GYearMonth,N,,
 GMonthDay,GYear,N,,
 GMonthDay,GMonthDay,Y,--01-15,--01-15
-GMonthDay,GDay,Y,--01-15,---15
-GMonthDay,GMonth,Y,--01-15,--01
+GMonthDay,GDay,N,,
+GMonthDay,GMonth,N,,
 GMonthDay,HexBinary,N,,
 GMonthDay,Base64Binary,N,,
 GMonthDay,AnyUri,N,,

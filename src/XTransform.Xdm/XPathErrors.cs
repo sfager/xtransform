@@ -19,6 +19,9 @@ public static class XPathErrors
     /// <summary>It is a static error if the number of arguments passed to a function does not match the declared arity.</summary>
     public static readonly QName XPST0017 = new QName("err", Namespace, "XPST0017");
 
+    /// <summary>The target of cast or castable is xs:NOTATION or xs:anyAtomicType (XPath 2.0 §3.10.2). Not part of the public contract.</summary>
+    internal static readonly QName XPST0080 = new QName("err", Namespace, "XPST0080");
+
     /// <summary>It is a static error if the type of an expression refers to an unknown atomic type.</summary>
     public static readonly QName XPST0051 = new QName("err", Namespace, "XPST0051");
 
@@ -43,6 +46,9 @@ public static class XPathErrors
     /// <summary>The static base URI is needed (fn:resolve-uri with one argument, fn:static-base-uri) but is not defined.</summary>
     public static readonly QName FONS0005 = new QName("err", Namespace, "FONS0005");
 
+    /// <summary>An implementation limit: a sequence too long to hold in memory. Not part of the public contract.</summary>
+    internal static readonly QName XPDY0130 = new QName("err", Namespace, "XPDY0130");
+
     /// <summary>It is a dynamic error if the context item is undefined where it is needed.</summary>
     public static readonly QName XPDY0002 = new QName("err", Namespace, "XPDY0002");
 
@@ -51,6 +57,27 @@ public static class XPathErrors
 
     /// <summary>Arithmetic overflow or underflow (division by zero or similar).</summary>
     public static readonly QName FOAR0001 = new QName("err", Namespace, "FOAR0001");
+
+    /// <summary>Numeric operation overflow (F&amp;O §6.2). Not part of the public contract.</summary>
+    internal static readonly QName FOAR0002 = new QName("err", Namespace, "FOAR0002");
+
+    /// <summary>Overflow in date/time arithmetic (F&amp;O §10.7). Not part of the public contract.</summary>
+    internal static readonly QName FODT0001 = new QName("err", Namespace, "FODT0001");
+
+    /// <summary>Duration value out of range (F&amp;O §10.5). Not part of the public contract.</summary>
+    internal static readonly QName FODT0002 = new QName("err", Namespace, "FODT0002");
+
+    /// <summary>A resource that fn:doc or fn:collection names cannot be retrieved (F&amp;O §14). Not part of the public contract.</summary>
+    internal static readonly QName FODC0002 = new QName("err", Namespace, "FODC0002");
+
+    /// <summary>An invalid collection URI (F&amp;O §14.10). Not part of the public contract.</summary>
+    internal static readonly QName FODC0004 = new QName("err", Namespace, "FODC0004");
+
+    /// <summary>An invalid URI for fn:doc (F&amp;O §14.8). Not part of the public contract.</summary>
+    internal static readonly QName FODC0005 = new QName("err", Namespace, "FODC0005");
+
+    /// <summary>NaN supplied as a float or double value (F&amp;O §10.5). Not part of the public contract.</summary>
+    internal static readonly QName FOCA0005 = new QName("err", Namespace, "FOCA0005");
 
     /// <summary>Invalid lexical value for the target type.</summary>
     public static readonly QName FOCA0002 = new QName("err", Namespace, "FOCA0002");

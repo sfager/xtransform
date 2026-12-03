@@ -1233,6 +1233,17 @@ internal static class XPathParser
                             ? ""
                             : _ns.DefaultElementNamespace;
                         nameArg = ResolveQName(nameToken.Text!, defaultNs, nameToken);
+
+                        // XPath 2.0 §2.5.4.1: the name in schema-element() / schema-attribute() must be an in-scope declaration (XPST0008).
+                        // This processor is not schema-aware, so there are none.
+                        if (string.Equals(kindName, "schema-element", StringComparison.Ordinal) ||
+                            string.Equals(kindName, "schema-attribute", StringComparison.Ordinal))
+                        {
+                            throw new XPathStaticException(
+                                XPathErrors.XPST0008,
+                                $"There is no {(kindName == "schema-element" ? "element" : "attribute")} declaration for '{nameToken.Text}' in the in-scope schema declarations",
+                                _baseSpan.WithRange(nameToken.Start, nameToken.Length));
+                        }
                     }
                     else
                     {
@@ -1324,7 +1335,19 @@ internal static class XPathParser
                 throw _lexer.SyntaxError("Expected atomic type name");
             }
             Token typeToken = Consume();
-            return ResolveAtomicType(typeToken.Text!, typeToken, allowQuestionMark: true);
+            SequenceType singleType = ResolveAtomicType(typeToken.Text!, typeToken, allowQuestionMark: true);
+
+            // XPath 2.0 §3.10.2: the target of cast and castable cannot be xs:NOTATION or xs:anyAtomicType (XPST0080).
+            if (singleType.ItemType is ItemType.AtomicItemType atomic &&
+                (atomic.TypeCode == XdmTypeCode.Notation || atomic.TypeCode == XdmTypeCode.AnyAtomicType))
+            {
+                throw new XPathStaticException(
+                    XPathErrors.XPST0080,
+                    $"'{typeToken.Text}' cannot be the target type of a cast",
+                    _baseSpan.WithRange(typeToken.Start, typeToken.Length));
+            }
+
+            return singleType;
         }
 
         // XPath 2.0 §A.1: ItemType ::= KindTest | "item" "()" | AtomicType
