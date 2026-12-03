@@ -767,15 +767,32 @@ internal sealed class BuiltInFunctionLibrary : FunctionLibrary
             SequenceFunctions.FnId1,
             ExpressionDependencies.ContextItem);
         Register("id", 2, ST_Element_Star,
-            new[] { ST_String_Star, ST_Node_ZeroOrOne },
+            new[] { ST_String_Star, ST_Node_ExactlyOne },
             SequenceFunctions.FnId2);
 
+        // F&O 14.8 to 14.10 fn:doc, fn:doc-available, fn:collection: read through the host's IDocumentSource (XSLT has its own doc)
+        Register("doc", 1, ST_Node_ZeroOrOne, new[] { ST_String_ZeroOrOne },
+            DocumentFunctions.FnDoc);
+        Register("doc-available", 1, ST_Boolean_ExactlyOne, new[] { ST_String_ZeroOrOne },
+            DocumentFunctions.FnDocAvailable);
+        Register("collection", 0, ST_Node_Star, System.Array.Empty<SequenceType>(),
+            DocumentFunctions.FnCollection0);
+        Register("collection", 1, ST_Node_Star, new[] { ST_String_ZeroOrOne },
+            DocumentFunctions.FnCollection1);
+
+        // F&O 15.5.4 fn:element-with-id: the elements that fn:id finds (no schema, so no element of type xs:ID)
+        Register("element-with-id", 1, ST_Element_Star, new[] { ST_String_Star },
+            SequenceFunctions.FnId1,
+            ExpressionDependencies.ContextItem);
+        Register("element-with-id", 2, ST_Element_Star,
+            new[] { ST_String_Star, ST_Node_ExactlyOne },
+            SequenceFunctions.FnId2);
         // F&O §15.5.2 fn:idref
         Register("idref", 1, ST_Node_Star, new[] { ST_String_Star },
             SequenceFunctions.FnIdRef1,
             ExpressionDependencies.ContextItem);
         Register("idref", 2, ST_Node_Star,
-            new[] { ST_String_Star, ST_Node_ZeroOrOne },
+            new[] { ST_String_Star, ST_Node_ExactlyOne },
             SequenceFunctions.FnIdRef2);
     }
 

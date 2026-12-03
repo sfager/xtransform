@@ -30,6 +30,12 @@ internal sealed class Qt3Environment
     /// <summary>Variable parameter name → select-expression bindings.</summary>
     public Dictionary<string, string> Params { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>The URI a source document is available at (<c>fn:doc</c>) → its file; a source with a role may have one too.</summary>
+    public Dictionary<string, string> DocumentsByUri { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>The collections by URI (an empty URI is the default collection) → the files of their documents.</summary>
+    public Dictionary<string, List<string>> CollectionFiles { get; } = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+
     /// <summary>Parses an &lt;environment&gt; element relative to <paramref name="baseDir"/>.</summary>
     public static Qt3Environment FromXml(XElement envElement, string? baseDir)
     {
@@ -39,16 +45,38 @@ internal sealed class Qt3Environment
         Dictionary<string, string> sourceByRole = new Dictionary<string, string>(StringComparer.Ordinal);
         Dictionary<string, string> namespaces = new Dictionary<string, string>(StringComparer.Ordinal);
         Dictionary<string, string> paramss = new Dictionary<string, string>(StringComparer.Ordinal);
+        Dictionary<string, string> documentsByUri = new Dictionary<string, string>(StringComparer.Ordinal);
+        Dictionary<string, List<string>> collectionFiles = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
         foreach (XElement child in envElement.Elements())
         {
             string local = child.Name.LocalName;
 
-            if (local == "source")
+            if (local == "collection")
+            {
+                // <collection uri="..."><source file="..."/>...</collection>; a collection made by a query has no files and is left out
+                string? collectionUri = (string?)child.Attribute("uri");
+                List<string> files = new List<string>();
+                foreach (XElement member in child.Elements())
+                {
+                    string? memberFile = member.Name.LocalName == "source" ? (string?)member.Attribute("file") : null;
+                    if (memberFile is not null)
+                    {
+                        files.Add(baseDir is not null ? Path.GetFullPath(Path.Combine(baseDir, memberFile)) : memberFile);
+                    }
+                }
+
+                if (collectionUri is not null && files.Count > 0)
+                {
+                    collectionFiles[collectionUri] = files;
+                }
+            }
+            else if (local == "source")
             {
                 string? role = (string?)child.Attribute("role");
                 string? file = (string?)child.Attribute("file");
-                if (role is null || file is null)
+                string? sourceUri = (string?)child.Attribute("uri");
+                if (file is null)
                 {
                     continue;
                 }
@@ -57,6 +85,16 @@ internal sealed class Qt3Environment
                 string resolved = baseDir is not null
                     ? Path.GetFullPath(Path.Combine(baseDir, file))
                     : file;
+
+                if (sourceUri is not null)
+                {
+                    documentsByUri[sourceUri] = resolved;
+                }
+
+                if (role is null)
+                {
+                    continue;
+                }
 
                 if (role == ".")
                 {
@@ -112,6 +150,16 @@ internal sealed class Qt3Environment
         foreach (KeyValuePair<string, string> kv in paramss)
         {
             env.Params[kv.Key] = kv.Value;
+        }
+
+        foreach (KeyValuePair<string, string> kv in documentsByUri)
+        {
+            env.DocumentsByUri[kv.Key] = kv.Value;
+        }
+
+        foreach (KeyValuePair<string, List<string>> kv in collectionFiles)
+        {
+            env.CollectionFiles[kv.Key] = kv.Value;
         }
 
         return env;
@@ -173,6 +221,19 @@ internal sealed class Qt3Environment
         foreach (KeyValuePair<string, string> kv in caseLevel.Params)
         {
             merged.Params[kv.Key] = kv.Value;
+        }
+
+        foreach (Qt3Environment level in new[] { setLevel, caseLevel })
+        {
+            foreach (KeyValuePair<string, string> kv in level.DocumentsByUri)
+            {
+                merged.DocumentsByUri[kv.Key] = kv.Value;
+            }
+
+            foreach (KeyValuePair<string, List<string>> kv in level.CollectionFiles)
+            {
+                merged.CollectionFiles[kv.Key] = kv.Value;
+            }
         }
 
         return merged;

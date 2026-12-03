@@ -67,6 +67,15 @@ public static class XPathErrors
     /// <summary>Duration value out of range (F&amp;O §10.5). Not part of the public contract.</summary>
     internal static readonly QName FODT0002 = new QName("err", Namespace, "FODT0002");
 
+    /// <summary>A resource that fn:doc or fn:collection names cannot be retrieved (F&amp;O §14). Not part of the public contract.</summary>
+    internal static readonly QName FODC0002 = new QName("err", Namespace, "FODC0002");
+
+    /// <summary>An invalid collection URI (F&amp;O §14.10). Not part of the public contract.</summary>
+    internal static readonly QName FODC0004 = new QName("err", Namespace, "FODC0004");
+
+    /// <summary>An invalid URI for fn:doc (F&amp;O §14.8). Not part of the public contract.</summary>
+    internal static readonly QName FODC0005 = new QName("err", Namespace, "FODC0005");
+
     /// <summary>NaN supplied as a float or double value (F&amp;O §10.5). Not part of the public contract.</summary>
     internal static readonly QName FOCA0005 = new QName("err", Namespace, "FOCA0005");
 

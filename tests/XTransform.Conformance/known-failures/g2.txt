@@ -15,7 +15,6 @@
 #   * a handful of long-running tests that exceed the 5s harness watchdog
 # All tracked for phase 3 cleanup.
 
-app-FunctxFn/functx-fn-doc-available-1                                 # Expected true but got error: XPST0017.
 fn-QName/ExpandedQNameConstructFunc011                                 # Expected error but evaluation succeeded.
 fn-QName/K-ExpandedQNameConstructFunc-4                                # Expected True but got False.
 fn-adjust-date-to-timezone/K-AdjDateToTimezoneFunc-8                   # Expected error but evaluation succeeded.
@@ -30,87 +29,16 @@ fn-avg/fn-avg-mix-args-021                                             # Value m
 fn-avg/fn-avg-mix-args-023                                             # Value mismatch: '-500000000000000000' != '-500000000000000000'.
 fn-base-uri/fn-base-uri-2                                              # Expected error but evaluation succeeded.
 fn-codepoints-to-string/cbcl-codepoints-to-string-026                  # String value mismatch: expected '', got '
-fn-collection/K2-SeqCollectionFunc-1                                   # any-of: none passed: Expected error FODC0004 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-collection/K2-SeqCollectionFunc-2                                   # any-of: none passed: Expected error FODC0004 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-collection/cbcl-collection-001                                      # any-of: none passed: Expected error FODC0004 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-collection/collection-001                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-002                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-003                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-004                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-collection/collection-005                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-006                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-007                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-008                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
 fn-collection/collection-010                                           # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0003 but got XPST0017.
-fn-collection/collection-900                                           # Expected error FODC0002 but got XPST0017.
-fn-collection/collection-901                                           # Expected error FODC0002 but got XPST0017.
-fn-collection/collection-902                                           # any-of: none passed: Expected error FODC0004 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-collection/collection-903                                           # Expected error FODC0002 but got XPST0017.
-fn-collection/fn-collection-2                                          # Expected error FODC0002 but got XPST0017.
-fn-collection/fn-collection-3                                          # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0004 but got XPST0017.
-fn-collection/fn-collection-4                                          # Expected a value but got error: XPST0017.
-fn-collection/fn-collection-4d                                         # Expected a value but got error: XPST0017.
-fn-collection/fn-collection-5                                          # Expected a value but got error: XPST0017.
-fn-collection/fn-collection-5d                                         # Expected a value but got error: XPST0017.
-fn-collection/fn-collection-7                                          # any-of: none passed: Expected a value but got error: XPST0017.; Expected error XPST0005 but got XPST0017.
 fn-collection/fn-collection-8                                          # any-of: none passed: Skipped: assertion 'assert-xml' not supported in full-eval mode.; Skipped: assertion 'assert-xml' not supported in full-eval mode.
 fn-compare/compare-010                                                 # Value mismatch: '1' != '0'.
 fn-deep-equal/K-SeqDeepEqualFunc-56                                    # Expected True but got False.
 fn-deep-equal/K-SeqDeepEqualFunc-57                                    # Needs a catalog-defined collation (feature non_unicode_codepoint_collation) that this engine does not implement.
-fn-doc-available/K2-SeqDocAvailableFunc-1                              # any-of: none passed: Expected false but got error: XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc-available/cbcl-doc-available-001                                # Expected false but got error: XPST0017.
-fn-doc-available/cbcl-doc-available-002                                # any-of: none passed: Expected error FODC0005 but got XPST0017.; Expected false but got error: XPST0017.
-fn-doc-available/cbcl-doc-available-003                                # Expected false but got error: XPST0017.
-fn-doc-available/fn-doc-available-2                                    # Expected error XPTY0004 but got XPST0017.
-fn-doc-available/fn-doc-available-3                                    # any-of: none passed: Expected false but got error: XPST0017.; Expected true but got error: XPST0017.
-fn-doc-available/fn-doc-available-4                                    # any-of: none passed: Expected true but got error: XPST0017.; Expected false but got error: XPST0017.
-fn-doc-available/fn-doc-available-5                                    # Expected true but got error: XPST0017.
-fn-doc-available/fn-doc-available-6                                    # Expected false but got error: XPST0017.
-fn-doc-available/fn-doc-available-7                                    # Expected false but got error: XPST0017.
-fn-doc-available/fn-doc-available-8                                    # Expected false but got error: XPST0017.
-fn-doc/K2-SeqDocFunc-1                                                 # Expected true but got error: XPST0017.
-fn-doc/K2-SeqDocFunc-10                                                # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-11                                                # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-14                                                # Expected error FODC0005 but got XPST0017.
-fn-doc/K2-SeqDocFunc-3                                                 # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-4                                                 # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-5                                                 # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-6                                                 # Expected error FODC0002 but got XPST0017.
-fn-doc/K2-SeqDocFunc-7                                                 # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc/K2-SeqDocFunc-8                                                 # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc/K2-SeqDocFunc-9                                                 # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc/fn-doc-1                                                        # any-of: none passed: Expected error FODC0005 but got XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-15                                                       # Expected a value but got error: XPST0017.
-fn-doc/fn-doc-16                                                       # Expected a value but got error: XPST0017.
-fn-doc/fn-doc-17                                                       # any-of: none passed: Expected error FODC0002 but got XPST0017.; Expected error FODC0005 but got XPST0017.
-fn-doc/fn-doc-18                                                       # Expected false but got error: XPST0017.
-fn-doc/fn-doc-19                                                       # Expected true but got error: XPST0017.
-fn-doc/fn-doc-20                                                       # Expected false but got error: XPST0017.
-fn-doc/fn-doc-21                                                       # Expected true but got error: XPST0017.
-fn-doc/fn-doc-22                                                       # Expected true but got error: XPST0017.
 fn-doc/fn-doc-24                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
 fn-doc/fn-doc-25                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
 fn-doc/fn-doc-26                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
-fn-doc/fn-doc-27                                                       # Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-28                                                       # Expected error FODC0002 but got XPST0017.
 fn-doc/fn-doc-29                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
-fn-doc/fn-doc-3                                                        # Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-30                                                       # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-31                                                       # any-of: none passed: Expected a value but got error: XPST0017.; Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-32                                                       # Expected a value but got error: XPST0017.
 fn-doc/fn-doc-34                                                       # Skipped: assertion 'assert-xml' not supported in full-eval mode.
-fn-doc/fn-doc-35                                                       # Expected error FODC0002 but got XPST0017.
-fn-doc/fn-doc-36                                                       # Expected a value but got error: XPST0017.
-fn-doc/fn-doc-4                                                        # Expected empty sequence but got error: XPST0017.
-fn-doc/fn-doc-5                                                        # Expected true but got error: XPST0017.
-fn-doc/fn-doc-6                                                        # Expected false but got error: XPST0017.
-fn-doc/fn-doc-7                                                        # Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-12                                     # any-of: none passed: Expected true but got error: XPST0017.; Expected false but got error: XPST0017.
-fn-document-uri/fn-document-uri-15                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-16                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-17                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-18                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
-fn-document-uri/fn-document-uri-19                                     # any-of: none passed: Expected a value but got error: XPST0017.; Expected a value but got error: XPST0017.
 fn-element-with-id/fn-element-with-id-1                                # Expected a value but got error: XPST0017.
 fn-element-with-id/fn-element-with-id-2                                # Expected a value but got error: XPST0017.
 fn-element-with-id/fn-element-with-id-3                                # Expected a value but got error: XPST0017.
@@ -122,36 +50,6 @@ fn-error/K-ErrorFunc-7                                                 # Expecte
 fn-error/fn-error-5                                                    # Expected error FOER0000 but got XPST0017.
 fn-error/fn-error-6                                                    # Expected error FOER0000 but got XPST0017.
 fn-generate-id/generate-id-018                                         # Expected true but got error: XPST0017.
-fn-id/K2-SeqIDFunc-1                                                   # Expected error but evaluation succeeded.
-fn-id/fn-id-dtd-12                                                     # String value mismatch: expected 'elementwithid-3', got ''.
-fn-id/fn-id-dtd-13                                                     # String value mismatch: expected 'elementwithid-4', got ''.
-fn-id/fn-id-dtd-15                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-16                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-17                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-18                                                     # String value mismatch: expected 'elementwithid-6', got ''.
-fn-id/fn-id-dtd-19                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-20                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-21                                                     # String value mismatch: expected 'elementwithid-1', got ''.
-fn-id/fn-id-dtd-5                                                      # String value mismatch: expected 'id1', got ''.
-fn-id/fn-id-dtd-7                                                      # String value mismatch: expected 'elementwithid-2', got ''.
-fn-id/fn-id-dtd-8                                                      # String value mismatch: expected 'elementwithid-1 elementwithid-2', got ''.
-fn-id/fn-id-dtd-9                                                      # String value mismatch: expected 'elementwithid-1', got ''.
-fn-idref/K2-SeqIDREFFunc-1                                             # Expected error but evaluation succeeded.
-fn-idref/fn-idref-dtd-12                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-13                                               # Expected true but got error: XPTY0004.
-fn-idref/fn-idref-dtd-14                                               # Expected false but got error: XPTY0004.
-fn-idref/fn-idref-dtd-15                                               # Value mismatch: '2' != '1'.
-fn-idref/fn-idref-dtd-16                                               # Value mismatch: '2' != '1'.
-fn-idref/fn-idref-dtd-17                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-18                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-19                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-20                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-21                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-25                                               # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-5                                                # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-7                                                # Expected a value but got error: XPTY0004.
-fn-idref/fn-idref-dtd-9                                                # Expected a value but got error: XPTY0004.
-fn-in-scope-prefixes/fn-in-scope-prefixes-25                           # Permutation count mismatch: got 2, expected 3.
 fn-in-scope-prefixes/fn-in-scope-prefixes-27                           # Expected a value but got error: XPDY0002.
 fn-in-scope-prefixes/fn-in-scope-prefixes-28                           # Expected a value but got error: XPDY0002.
 fn-in-scope-prefixes/fn-in-scope-prefixes-29                           # Expected a value but got error: XPDY0002.
@@ -242,7 +140,6 @@ prod-GeneralComp.eq/K-GenCompEq-54                                     # Expecte
 prod-GeneralComp.eq/K-GenCompEq-56                                     # Expected error but evaluation succeeded.
 prod-GeneralComp.ne/K-GenCompNE-35                                     # Expected error but evaluation succeeded.
 prod-GeneralComp.ne/K-GenCompNE-39                                     # Expected error but evaluation succeeded.
-prod-IfExpr/CondExpr022                                                # Expected a value but got error: XPST0017.
 prod-NodeTest/K2-NodeTest-12                                           # Expected error XPST0003 but got XPST0051.
 prod-NodeTest/K2-NodeTest-13                                           # Expected error XPST0003 but got XPST0051.
 prod-Predicate/filterexpressionhc1                                     # Evaluation exceeded 5s watchdog timeout.
