@@ -17,7 +17,7 @@ internal sealed class DurationArithmeticLimitTests
             SourceSpan.None,
             DictionaryNamespaceResolver.Default,
             BuiltInFunctionLibrary.Instance);
-        XdmItem? item = ce.Root.EvaluateItem(DynamicContext.Root(new RunState()));
+        XdmItem? item = ce.Root.EvaluateItem(DynamicContext.Root(new RunState()).WithFrame(ce.SlotCount));
         Assert.That(item, Is.Not.Null, $"'{expr}' returned the empty sequence");
         return (XdmAtomicValue)item!;
     }
@@ -118,5 +118,61 @@ internal sealed class DurationArithmeticLimitTests
     {
         // Arrange / Act / Assert
         Assert.That(ErrorCodeOf("1 idiv 0"), Is.EqualTo("FOAR0001"));
+    }
+
+    // ── Error codes of duration * and div (F&O section 10.5) ──────────────────
+
+    [TestCase("xs:dayTimeDuration('P3D') div 0", "FODT0002")]
+    [TestCase("xs:dayTimeDuration('P3D') div xs:double('-0')", "FODT0002")]
+    [TestCase("xs:yearMonthDuration('P3Y') div 0", "FODT0002")]
+    [TestCase("xs:yearMonthDuration('P3Y') div xs:double('-0')", "FODT0002")]
+    [TestCase("xs:dayTimeDuration('P3D') div xs:double('NaN')", "FOCA0005")]
+    [TestCase("xs:yearMonthDuration('P3Y') div xs:double('NaN')", "FOCA0005")]
+    [TestCase("xs:dayTimeDuration('P3D') * xs:double('NaN')", "FOCA0005")]
+    [TestCase("xs:yearMonthDuration('P3Y') * xs:double('NaN')", "FOCA0005")]
+    [TestCase("xs:duration('P1Y3M') * 3", "XPTY0004")]
+    [TestCase("3 * xs:duration('P1Y3M')", "XPTY0004")]
+    [TestCase("xs:duration('P1Y3M') div 3", "XPTY0004")]
+    public void DurationByNumber_ErrorCode(string expression, string code)
+    {
+        // Arrange / Act / Assert
+        Assert.That(ErrorCodeOf(expression), Is.EqualTo(code));
+    }
+
+    [Test]
+    public void YearMonthDuration_TimesANumber_RoundsHalfTowardPositiveInfinity()
+    {
+        // F&O section 10.5.3: the months are rounded like fn:round, so -3.5 gives -3 and 3.5 gives 4
+        // Arrange
+        const string Expression = "string-join(for $i in (-3.9, -3.5, -3.1, -0.5, 0.5, 3.5, 3.9) return string(xs:yearMonthDuration('P1M') * $i), ' ')";
+
+        // Act
+        string result = Eval(Expression).GetStringValue();
+
+        // Assert
+        Assert.That(result, Is.EqualTo("-P4M -P3M -P3M P0M P1M P4M P4M"));
+    }
+
+    [Test]
+    public void YearMonthDuration_DividedByANumber_RoundsHalfTowardPositiveInfinity()
+    {
+        // 121 months / -2 is -60.5, which is -60 months (-P5Y), not -61
+        // Arrange / Act
+        XdmAtomicValue result = Eval("xs:yearMonthDuration('P10Y01M') div -2.0");
+
+        // Assert
+        Assert.That(result.GetStringValue(), Is.EqualTo("-P5Y"));
+    }
+
+    // ── A duration of more days than a long holds ─────────────────────────────
+
+    [Test]
+    public void DayTimeDuration_MoreDaysThanALong_ParsesAndPrints()
+    {
+        // Arrange / Act
+        XdmAtomicValue result = Eval("xs:dayTimeDuration('P9223372036854775807D') div 0.5");
+
+        // Assert
+        Assert.That(result.GetStringValue(), Is.EqualTo("P18446744073709551614D"));
     }
 }

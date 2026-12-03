@@ -68,7 +68,7 @@ internal static class ArithmeticOperators
     /// Implements <c>op:subtract</c> for numeric, duration, and dateTime operand pairs.
     /// F&amp;O §6.2.2, §10.5, §10.7.
     /// </summary>
-    public static XdmAtomicValue Subtract(XdmAtomicValue left, XdmAtomicValue right, SourceSpan location)
+    public static XdmAtomicValue Subtract(XdmAtomicValue left, XdmAtomicValue right, SourceSpan location, int implicitTimezoneMinutes = 0)
     {
         left = CoerceUntypedAtomic(left, location);
         right = CoerceUntypedAtomic(right, location);
@@ -94,7 +94,7 @@ internal static class ArithmeticOperators
         // F&O §10.7.4
         if (IsDateTimeType(lt) && IsDateTimeType(rt))
         {
-            return SubtractDateTimes(left, right, location);
+            return SubtractDateTimes(left, right, location, implicitTimezoneMinutes);
         }
 
         // ── numeric - numeric ─────────────────────────────────────────────────
@@ -490,36 +490,31 @@ internal static class ArithmeticOperators
         // Promote number to double for the multiplication factor
         double factor = ToDouble(number, location);
 
+        RequireScalableDuration(dt, location);
+
+        // F&O §10.5.3, §10.5.9: NaN is FOCA0005
         if (double.IsNaN(factor))
         {
-            throw new XPathDynamicException(XPathErrors.FOAR0001, "Duration multiplication by NaN.", location);
+            throw new XPathDynamicException(XPathErrors.FOCA0005, "Duration multiplication by NaN.", location);
         }
 
         XsdDuration dur = duration.AsDuration();
 
         if (dt == XdmTypeCode.YearMonthDuration)
         {
-            // F&O §10.5.3: scale months, truncate
+            // F&O §10.5.3: scale months, round
             return XdmAtomicValue.YearMonthDuration(new XsdDuration(ScaleMonths(dur.Months * factor, location), new XsdDecimal(0m)));
         }
 
-        if (dt == XdmTypeCode.DayTimeDuration)
-        {
-            // F&O §10.5.9: scale seconds
-            return XdmAtomicValue.DayTimeDuration(new XsdDuration(0, new XsdDecimal(MultiplySeconds(dur.Seconds.Value, factor, location))));
-        }
-
-        // Plain xs:duration — scale both
-        int newMonths = ScaleMonths(dur.Months * factor, location);
-        decimal newS = MultiplySeconds(dur.Seconds.Value, factor, location);
-        return XdmAtomicValue.Duration(new XsdDuration(newMonths, new XsdDecimal(newS)));
+        // F&O §10.5.9: scale seconds
+        return XdmAtomicValue.DayTimeDuration(new XsdDuration(0, new XsdDecimal(MultiplySeconds(dur.Seconds.Value, factor, location))));
     }
 
-    // The number of months a scaled duration has, rounded half away from zero. F&O §10.5.3: a result outside the
-    // range of the duration (and an infinite or NaN product) is FODT0002.
+    // The number of months a scaled duration has, rounded half toward positive infinity (fn:round). F&O §10.5.3: a result outside
+    // the range of the duration (and an infinite or NaN product) is FODT0002.
     private static int ScaleMonths(double months, SourceSpan location)
     {
-        double rounded = Math.Round(months, MidpointRounding.AwayFromZero);
+        double rounded = Math.Floor(months + 0.5);
         if (double.IsNaN(rounded) || Math.Abs(rounded) > int.MaxValue)
         {
             throw new XPathDynamicException(XPathErrors.FODT0002, "The duration is out of range.", location);
@@ -585,14 +580,17 @@ internal static class ArithmeticOperators
         XdmTypeCode dt = duration.TypeCode;
         double divisor = ToDouble(number, location);
 
-        if (divisor == 0.0)
-        {
-            throw new XPathDynamicException(XPathErrors.FOAR0001, "Division of duration by zero.", location);
-        }
+        RequireScalableDuration(dt, location);
 
+        // F&O §10.5.4, §10.5.10: NaN is FOCA0005; a zero divisor (either sign) is FODT0002
         if (double.IsNaN(divisor))
         {
-            throw new XPathDynamicException(XPathErrors.FOAR0001, "Division of duration by NaN.", location);
+            throw new XPathDynamicException(XPathErrors.FOCA0005, "Division of duration by NaN.", location);
+        }
+
+        if (divisor == 0.0)
+        {
+            throw new XPathDynamicException(XPathErrors.FODT0002, "Division of duration by zero.", location);
         }
 
         XsdDuration dur = duration.AsDuration();
@@ -602,14 +600,20 @@ internal static class ArithmeticOperators
             return XdmAtomicValue.YearMonthDuration(new XsdDuration(ScaleMonths(dur.Months / divisor, location), new XsdDecimal(0m)));
         }
 
-        if (dt == XdmTypeCode.DayTimeDuration)
-        {
-            return XdmAtomicValue.DayTimeDuration(new XsdDuration(0, new XsdDecimal(DivideSeconds(dur.Seconds.Value, divisor, location))));
-        }
+        return XdmAtomicValue.DayTimeDuration(new XsdDuration(0, new XsdDecimal(DivideSeconds(dur.Seconds.Value, divisor, location))));
+    }
 
-        int newMonths = ScaleMonths(dur.Months / divisor, location);
-        decimal newS = DivideSeconds(dur.Seconds.Value, divisor, location);
-        return XdmAtomicValue.Duration(new XsdDuration(newMonths, new XsdDecimal(newS)));
+    // F&O §10.5: only xs:yearMonthDuration and xs:dayTimeDuration are multiplied or divided by a number; a plain xs:duration is a
+    // type error (XPTY0004).
+    private static void RequireScalableDuration(XdmTypeCode type, SourceSpan location)
+    {
+        if (type != XdmTypeCode.YearMonthDuration && type != XdmTypeCode.DayTimeDuration)
+        {
+            throw new XPathDynamicException(
+                XPathErrors.XPTY0004,
+                "xs:duration cannot be multiplied or divided by a number; use xs:yearMonthDuration or xs:dayTimeDuration.",
+                location);
+        }
     }
 
     private static XdmAtomicValue DivideDurationByDuration(XdmAtomicValue left, XdmAtomicValue right, SourceSpan location)
@@ -665,6 +669,15 @@ internal static class ArithmeticOperators
             throw new XPathDynamicException(
                 XPathErrors.XPTY0004,
                 "A duration can only be added to xs:dateTime, xs:date or xs:time.",
+                location);
+        }
+
+        // F&O §10.7.6 to §10.7.8: an xs:time takes an xs:dayTimeDuration only; a year-month duration has no meaning for it
+        if (dt.Kind == XsdDateTimeKind.Time && duration.TypeCode != XdmTypeCode.DayTimeDuration)
+        {
+            throw new XPathDynamicException(
+                XPathErrors.XPTY0004,
+                "Only an xs:dayTimeDuration can be added to or subtracted from an xs:time.",
                 location);
         }
 
@@ -768,7 +781,7 @@ internal static class ArithmeticOperators
     }
 
     // F&O §10.7.4: dateTime - dateTime → xs:dayTimeDuration (difference in seconds)
-    private static XdmAtomicValue SubtractDateTimes(XdmAtomicValue left, XdmAtomicValue right, SourceSpan location)
+    private static XdmAtomicValue SubtractDateTimes(XdmAtomicValue left, XdmAtomicValue right, SourceSpan location, int implicitTimezoneMinutes)
     {
         if (left.TypeCode != right.TypeCode)
         {
@@ -781,30 +794,38 @@ internal static class ArithmeticOperators
         XsdDateTime l = left.AsDateTime();
         XsdDateTime r = right.AsDateTime();
 
-        // Simplified: treat both as having no timezone (raw component comparison)
-        decimal lSecs = DateTimeToSeconds(l);
-        decimal rSecs = DateTimeToSeconds(r);
-        decimal diffSecs = lSecs - rSecs;
+        // F&O §10.7.4: each operand is taken at its own timezone, or at the implicit timezone when it has none; the difference
+        // is then that of the two instants (xs:time values are taken on the same reference day, so the days do not wrap).
+        decimal diffSecs = DateTimeToUtcSeconds(l, implicitTimezoneMinutes) - DateTimeToUtcSeconds(r, implicitTimezoneMinutes);
+
+        // The result has to fit in a xs:dayTimeDuration; one of more days than a long holds does not (FODT0001).
+        if (Math.Abs(diffSecs) / 86400m > long.MaxValue)
+        {
+            throw new XPathDynamicException(XPathErrors.FODT0001, "The difference is out of the range of xs:dayTimeDuration.", location);
+        }
 
         return XdmAtomicValue.DayTimeDuration(new XsdDuration(0, new XsdDecimal(diffSecs)));
     }
 
-    private static decimal DateTimeToSeconds(XsdDateTime dt)
+    // Seconds from year 1 (proleptic Gregorian, no year zero shift needed for a difference) to the instant, in UTC.
+    private static decimal DateTimeToUtcSeconds(XsdDateTime dt, int implicitTimezoneMinutes)
     {
-        // Approximate seconds from epoch for comparison purposes
         int dayOfYear = DayOfYear(dt.Year, dt.Month == 0 ? 1 : dt.Month, dt.Day == 0 ? 1 : dt.Day);
-        decimal days = (decimal)TotalDaysFromEpoch(dt.Year) + (decimal)(dayOfYear - 1);
-        return days * 86400m
-            + (decimal)dt.Hour * 3600m
-            + (decimal)dt.Minute * 60m
-            + dt.Second.Value;
+        decimal days = TotalDaysFromEpoch(dt.Year) + (decimal)(dayOfYear - 1);
+        int offsetMinutes = dt.TimezoneMinutes ?? implicitTimezoneMinutes;
+        return (days * 86400m)
+            + ((decimal)dt.Hour * 3600m)
+            + ((decimal)dt.Minute * 60m)
+            + dt.Second.Value
+            - ((decimal)offsetMinutes * 60m);
     }
 
-    private static long TotalDaysFromEpoch(long year)
+    // Days before the first of January of the year, in the proleptic Gregorian calendar (decimal: the years go beyond what a long
+    // holds when multiplied out in days).
+    private static decimal TotalDaysFromEpoch(long year)
     {
-        // Proleptic Gregorian days from year 0
-        long y = year - 1;
-        return 365L * y + y / 4 - y / 100 + y / 400;
+        decimal y = year - 1;
+        return (365m * y) + Math.Floor(y / 4m) - Math.Floor(y / 100m) + Math.Floor(y / 400m);
     }
 
     private static XdmAtomicValue NegateDuration(XdmAtomicValue value, SourceSpan location)

@@ -24,8 +24,6 @@ fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003            # Expecte
 fn-adjust-dateTime-to-timezone/K-AdjDateTimeToTimezoneFunc-9           # Expected error but evaluation succeeded.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002    # Expected error but evaluation succeeded.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-003    # Expected error but evaluation succeeded.
-fn-adjust-dateTime-to-timezone/fn-adjust-dateTime-to-timezone-18       # String value mismatch: expected '-P1461DT1H', got '-P1460DT20H'.
-fn-adjust-dateTime-to-timezone/fn-adjust-dateTime-to-timezone-19       # String value mismatch: expected 'P364DT23H', got 'P365DT4H'.
 fn-adjust-time-to-timezone/K-AdjTimeToTimezoneFunc-8                   # Expected error but evaluation succeeded.
 fn-avg/cbcl-avg-003                                                    # Expected error FODT0002 but got FORG0001.
 fn-avg/fn-avg-mix-args-021                                             # Value mismatch: '-500000000000000000' != '-500000000000000000'.
@@ -153,10 +151,6 @@ fn-idref/fn-idref-dtd-25                                               # Expecte
 fn-idref/fn-idref-dtd-5                                                # Expected a value but got error: XPTY0004.
 fn-idref/fn-idref-dtd-7                                                # Expected a value but got error: XPTY0004.
 fn-idref/fn-idref-dtd-9                                                # Expected a value but got error: XPTY0004.
-fn-implicit-timezone/fn-implicit-timezone-10                           # Expected error FOCA0005 but got FOAR0001.
-fn-implicit-timezone/fn-implicit-timezone-11                           # Expected error FODT0002 but got FOAR0001.
-fn-implicit-timezone/fn-implicit-timezone-12                           # Expected error FODT0002 but got FOAR0001.
-fn-implicit-timezone/fn-implicit-timezone-6                            # Expected error FOCA0005 but got FOAR0001.
 fn-in-scope-prefixes/fn-in-scope-prefixes-25                           # Permutation count mismatch: got 2, expected 3.
 fn-in-scope-prefixes/fn-in-scope-prefixes-27                           # Expected a value but got error: XPDY0002.
 fn-in-scope-prefixes/fn-in-scope-prefixes-28                           # Expected a value but got error: XPDY0002.
@@ -228,16 +222,6 @@ op-anyURI-less-than/K2-AnyURILtGt-4                                    # Expecte
 op-anyURI-less-than/K2-AnyURILtGt-6                                    # Expected true but got error: XPTY0004.
 op-anyURI-less-than/K2-AnyURILtGt-8                                    # Expected true but got error: XPTY0004.
 op-concatenate/sequenceexpressionhc9                                   # Skipped: assertion 'assert-xml' not supported in full-eval mode.
-op-divide-dayTimeDuration/K-DayTimeDurationDivide-4                    # Expected error FODT0002 but got FOAR0001.
-op-divide-dayTimeDuration/K-DayTimeDurationDivide-5                    # Expected error FOCA0005 but got FOAR0001.
-op-divide-dayTimeDuration/K-DayTimeDurationDivide-6                    # Expected error FODT0002 but got FOAR0001.
-op-divide-dayTimeDuration/K-DayTimeDurationDivide-7                    # Expected error but evaluation succeeded.
-op-divide-dayTimeDuration/cbcl-divide-dayTimeDuration-003              # any-of: none passed: Could not evaluate assert-eq expression 'xs:dayTimeDuration("P18446744073709551614D")': FORG0001: Invalid lexical value 'P18446744073709551614D' for type xs:dayTimeDuration.; Expected error but evaluation succeeded.
-op-divide-yearMonthDuration/K-YearMonthDurationDivide-4                # Expected error FODT0002 but got FOAR0001.
-op-divide-yearMonthDuration/K-YearMonthDurationDivide-5                # Expected error FOCA0005 but got FOAR0001.
-op-divide-yearMonthDuration/K-YearMonthDurationDivide-6                # Expected error FODT0002 but got FOAR0001.
-op-divide-yearMonthDuration/op-divide-yearMonthDuration-17             # String value mismatch: expected '-P2M -P1M P0M P0M P0M P1M P1M P3M', got '-P3M -P1M -P1M PT0S PT0S P1M P1M P3M'.
-op-divide-yearMonthDuration/op-divide-yearMonthDuration-8              # String value mismatch: expected '-P5Y', got '-P5Y1M'.
 op-gDay-equal/cbcl-gDay-equal-015                                      # Expected True but got False.
 op-gDay-equal/cbcl-gDay-equal-016                                      # Expected True but got False.
 op-gDay-equal/cbcl-gDay-equal-017                                      # Expected False but got True.
@@ -246,36 +230,8 @@ op-gMonthDay-equal/cbcl-gMonthDay-equal-015                            # Expecte
 op-gMonthDay-equal/cbcl-gMonthDay-equal-016                            # Expected True but got False.
 op-gMonthDay-equal/cbcl-gMonthDay-equal-017                            # Expected False but got True.
 op-gMonthDay-equal/cbcl-gMonthDay-equal-018                            # Expected False but got True.
-op-multiply-dayTimeDuration/K-DayTimeDurationMultiply-9                # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/K-YearMonthDurationMultiply-7            # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/K-YearMonthDurationMultiply-8            # Expected error but evaluation succeeded.
-op-multiply-yearMonthDuration/K-YearMonthDurationMultiply-9            # Expected error but evaluation succeeded.
-op-multiply-yearMonthDuration/cbcl-multiply-yearMonthDuration-003      # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/cbcl-multiply-yearMonthDuration-006      # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/op-multiply-yearMonthDuration-19         # Expected error FOCA0005 but got FOAR0001.
-op-multiply-yearMonthDuration/op-multiply-yearMonthDuration-20         # String value mismatch: expected '-P4M -P3M -P3M -P1M P0M P0M P0M P1M P1M P3M P4M P4M', got '-P4M -P4M -P3M -P1M -P1M PT0S PT0S P1M P1M P3M P4M P4M'.
 op-numeric-unary-plus/K-NumericUnaryPlus-1                             # Expected error but evaluation succeeded.
 op-string-less-than/K2-StringLT-1                                      # Expected True but got False.
-op-subtract-dateTimes/cbcl-subtract-dateTimes-001                      # Expected error but evaluation succeeded.
-op-subtract-dateTimes/cbcl-subtract-dateTimes-002                      # Expected error but evaluation succeeded.
-op-subtract-dateTimes/cbcl-subtract-dateTimes-003                      # String value mismatch: expected 'P2192DT1H', got 'P2192D'.
-op-subtract-dateTimes/cbcl-subtract-dateTimes-004                      # String value mismatch: expected '-P2192DT1H', got '-P2192D'.
-op-subtract-dateTimes/op-subtract-dateTimes-yielding-DTD-1             # String value mismatch: expected 'P337DT2H12M', got 'P336DT21H12M'.
-op-subtract-dates/cbcl-subtract-dates-001                              # Expected error but evaluation succeeded.
-op-subtract-dates/cbcl-subtract-dates-002                              # Expected error but evaluation succeeded.
-op-subtract-dates/cbcl-subtract-dates-003                              # String value mismatch: expected 'P2192DT1H', got 'P2192D'.
-op-subtract-dates/cbcl-subtract-dates-004                              # String value mismatch: expected '-P2192DT1H', got '-P2192D'.
-op-subtract-dates/op-subtract-dates-yielding-DTD-2                     # String value mismatch: expected 'P336DT19H', got 'P337D'.
-op-subtract-dates/op-subtract-dates-yielding-DTD-3                     # String value mismatch: expected 'P5DT7H', got 'P5D'.
-op-subtract-dayTimeDuration-from-time/K-TimeSubtractDTD-2              # Expected error but evaluation succeeded.
-op-subtract-dayTimeDuration-from-time/K-TimeSubtractDTD-3              # Expected error but evaluation succeeded.
-op-subtract-dayTimeDuration-from-time/K-TimeSubtractDTD-5              # Expected error but evaluation succeeded.
-op-subtract-times/cbcl-subtract-times-001                              # String value mismatch: expected '-PT1H', got 'PT0S'.
-op-subtract-times/cbcl-subtract-times-002                              # String value mismatch: expected 'PT1H', got 'PT0S'.
-op-subtract-times/cbcl-subtract-times-003                              # String value mismatch: expected 'PT9H', got 'PT8H'.
-op-subtract-times/cbcl-subtract-times-004                              # String value mismatch: expected '-PT9H', got '-PT8H'.
-op-subtract-times/op-subtract-times-2                                  # String value mismatch: expected 'PT0S', got '-PT10H30M'.
-op-subtract-times/op-subtract-times-3                                  # String value mismatch: expected 'P1D', got 'PT9H'.
 prod-CastExpr.derived/cbcl-cast-nmtoken-001b                           # Expected true but got error: FORG0001.
 prod-CastExpr.derived/cbcl-cast-normalizedString-001b                  # Expected true but got error: FORG0001.
 prod-CastExpr.derived/cbcl-cast-token-001b                             # Expected true but got error: FORG0001.

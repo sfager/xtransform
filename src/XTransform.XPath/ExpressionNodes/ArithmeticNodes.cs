@@ -58,7 +58,7 @@ internal sealed class ArithmeticNode : ExpressionNode
         XdmAtomicValue result = Op switch
         {
             ArithmeticOp.Add          => ArithmeticOperators.Add(left, right, Location),
-            ArithmeticOp.Subtract     => ArithmeticOperators.Subtract(left, right, Location),
+            ArithmeticOp.Subtract     => ArithmeticOperators.Subtract(left, right, Location, context.Run.ImplicitTimezoneMinutes),
             ArithmeticOp.Multiply     => ArithmeticOperators.Multiply(left, right, Location),
             ArithmeticOp.Divide       => ArithmeticOperators.Divide(left, right, Location),
             ArithmeticOp.IntegerDivide => ArithmeticOperators.IntegerDivide(left, right, Location),
@@ -84,7 +84,7 @@ internal sealed class ArithmeticNode : ExpressionNode
         return Op switch
         {
             ArithmeticOp.Add          => ArithmeticOperators.Add(left, right, Location),
-            ArithmeticOp.Subtract     => ArithmeticOperators.Subtract(left, right, Location),
+            ArithmeticOp.Subtract     => ArithmeticOperators.Subtract(left, right, Location, context.Run.ImplicitTimezoneMinutes),
             ArithmeticOp.Multiply     => ArithmeticOperators.Multiply(left, right, Location),
             ArithmeticOp.Divide       => ArithmeticOperators.Divide(left, right, Location),
             ArithmeticOp.IntegerDivide => ArithmeticOperators.IntegerDivide(left, right, Location),

@@ -61,8 +61,14 @@ public static class XPathErrors
     /// <summary>Numeric operation overflow (F&amp;O §6.2). Not part of the public contract.</summary>
     internal static readonly QName FOAR0002 = new QName("err", Namespace, "FOAR0002");
 
+    /// <summary>Overflow in date/time arithmetic (F&amp;O §10.7). Not part of the public contract.</summary>
+    internal static readonly QName FODT0001 = new QName("err", Namespace, "FODT0001");
+
     /// <summary>Duration value out of range (F&amp;O §10.5). Not part of the public contract.</summary>
     internal static readonly QName FODT0002 = new QName("err", Namespace, "FODT0002");
+
+    /// <summary>NaN supplied as a float or double value (F&amp;O §10.5). Not part of the public contract.</summary>
+    internal static readonly QName FOCA0005 = new QName("err", Namespace, "FOCA0005");
 
     /// <summary>Invalid lexical value for the target type.</summary>
     public static readonly QName FOCA0002 = new QName("err", Namespace, "FOCA0002");
