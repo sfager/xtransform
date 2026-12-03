@@ -156,13 +156,6 @@ fn-in-scope-prefixes/fn-in-scope-prefixes-27                           # Expecte
 fn-in-scope-prefixes/fn-in-scope-prefixes-28                           # Expected a value but got error: XPDY0002.
 fn-in-scope-prefixes/fn-in-scope-prefixes-29                           # Expected a value but got error: XPDY0002.
 fn-in-scope-prefixes/fn-in-scope-prefixes-30                           # Expected a value but got error: XPDY0002.
-fn-index-of/K-SeqIndexOfFunc-10                                        # Expected True but got False.
-fn-index-of/K-SeqIndexOfFunc-7                                         # Expected True but got False.
-fn-index-of/K-SeqIndexOfFunc-8                                         # Expected True but got False.
-fn-index-of/K-SeqIndexOfFunc-9                                         # Expected True but got False.
-fn-index-of/cbcl-fn-indexof-006                                        # Expected error but evaluation succeeded.
-fn-index-of/fn-indexof-mix-args-008                                    # String value mismatch: expected '', got '1'.
-fn-index-of/fn-indexof-mix-args-009                                    # String value mismatch: expected '', got '1'.
 fn-insert-before/fn-insert-before-mix-args-009                         # assert-deep-eq failed: actual count=4, expected count=4.
 fn-insert-before/fn-insert-before-mix-args-012                         # assert-deep-eq failed: actual count=4, expected count=4.
 fn-local-name-from-QName/LocalNameFromQNameFunc005                     # Expected true but got error: FORG0005.
@@ -175,17 +168,6 @@ fn-matches/K2-MatchesFunc-1                                            # Expecte
 fn-matches/K2-MatchesFunc-16a                                          # Expected error but evaluation succeeded.
 fn-matches/caselessmatch14                                             # Expected False but got True.
 fn-matches/fn-matches-26                                               # Expected False but got True.
-fn-max/K-SeqMAXFunc-16                                                 # Expected True but got False.
-fn-max/K-SeqMAXFunc-17                                                 # Expected True but got False.
-fn-max/K-SeqMAXFunc-27                                                 # Expected True but got False.
-fn-max/K-SeqMAXFunc-28                                                 # Expected True but got False.
-fn-max/K-SeqMAXFunc-31                                                 # Expected True but got False.
-fn-max/fn-max-14                                                       # Value does not match type 'xs:nonNegativeInteger'.
-fn-max/fn-max-16                                                       # Expected a value but got error: XPTY0004.
-fn-max/fn-max-18                                                       # Expected a value but got error: XPTY0004.
-fn-min/fn-min-14                                                       # Value does not match type 'xs:nonNegativeInteger'.
-fn-min/fn-min-16                                                       # Expected a value but got error: XPTY0004.
-fn-min/fn-min-18                                                       # Expected a value but got error: XPTY0004.
 fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc015               # Evaluation exceeded 5s watchdog timeout.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-001a                    # Expected error but evaluation succeeded.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-006                     # String value mismatch: expected ' া', got 'া'.

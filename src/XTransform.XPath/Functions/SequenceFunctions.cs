@@ -200,7 +200,8 @@ internal static class SequenceFunctions
         for (int i = 0; i < seqCount; i++)
         {
             XdmAtomicValue item = UntypedAsString((XdmAtomicValue)seq[i]);
-            bool equal = BothNaN(item, target) || Operators.ComparisonOperators.ValueEqual(item, target, coll) == true;
+            // F&O 15.1.4: the comparison is eq, so NaN is never equal to anything, itself included
+            bool equal = Operators.ComparisonOperators.ValueEqual(item, target, coll) == true;
             if (equal)
             {
                 matches.Add(XdmAtomicValue.Integer((long)(i + 1)));

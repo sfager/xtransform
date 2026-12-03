@@ -247,6 +247,8 @@ internal sealed class BuiltInFunctionLibrary : FunctionLibrary
         new SequenceType(ItemType.Atomic(XdmTypeCode.Double), Occurrence.ExactlyOne);
     private static SequenceType ST_AnyAtomicType_ZeroOrOne =>
         new SequenceType(ItemType.Atomic(XdmTypeCode.AnyAtomicType), Occurrence.ZeroOrOne);
+    private static SequenceType ST_AnyAtomicType_ExactlyOne =>
+        new SequenceType(ItemType.Atomic(XdmTypeCode.AnyAtomicType), Occurrence.ExactlyOne);
 
     private void RegisterErrors()
     {
@@ -708,10 +710,10 @@ internal sealed class BuiltInFunctionLibrary : FunctionLibrary
 
         // F&O §15.1.4 fn:index-of
         Register("index-of", 2, ST_Integer_Star,
-            new[] { ST_AnyAtomicType_Star, ST_AnyAtomicType_ZeroOrOne },
+            new[] { ST_AnyAtomicType_Star, ST_AnyAtomicType_ExactlyOne },
             SequenceFunctions.FnIndexOf2);
         Register("index-of", 3, ST_Integer_Star,
-            new[] { ST_AnyAtomicType_Star, ST_AnyAtomicType_ZeroOrOne, ST_String_ExactlyOne },
+            new[] { ST_AnyAtomicType_Star, ST_AnyAtomicType_ExactlyOne, ST_String_ExactlyOne },
             SequenceFunctions.FnIndexOf3);
 
         // F&O §15.1.5 fn:insert-before($target, $position, $inserts)
