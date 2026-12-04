@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pidx:Invoice xmlns:pidx="http://www.api.org/pidXML" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="                 http://www.api.org/pidXML Invoice.xsd" pidx:transactionPurposeIndicator="Add" pidx:version="1.0">
+  <pidx:InvoiceProperties>
+    <pidx:InvoiceNumber>INV-PO-2026-00125</pidx:InvoiceNumber>
+    <pidx:InvoiceDate>2026-12-01</pidx:InvoiceDate>
+    <pidx:PartnerInformation partnerRoleIndicator="SoldTo">
+      <pidx:PartnerIdentifier partnerIdentifierIndicator="AssignedByBuyer">CUST-1001</pidx:PartnerIdentifier>
+      <pidx:PartnerName>Acme Manufacturing Inc.</pidx:PartnerName>
+      <pidx:AddressInformation>
+        <pidx:AddressLine>100 Industrial Drive</pidx:AddressLine>
+        <pidx:CityName>Greenville</pidx:CityName>
+        <pidx:StateProvince>SC</pidx:StateProvince>
+        <pidx:PostalCode>29601</pidx:PostalCode>
+        <pidx:PostalCountry>USA</pidx:PostalCountry>
+      </pidx:AddressInformation>
+    </pidx:PartnerInformation>
+    <pidx:PartnerInformation partnerRoleIndicator="Seller">
+      <pidx:PartnerIdentifier partnerIdentifierIndicator="AssignedBySeller">SELLER-1001</pidx:PartnerIdentifier>
+      <pidx:PartnerName>Industrial Supply Company</pidx:PartnerName>
+      <pidx:AddressInformation>
+        <pidx:AddressLine>500 Industrial Parkway</pidx:AddressLine>
+        <pidx:CityName>Greenville</pidx:CityName>
+        <pidx:StateProvince>SC</pidx:StateProvince>
+        <pidx:PostalCode>29601</pidx:PostalCode>
+        <pidx:PostalCountry>USA</pidx:PostalCountry>
+      </pidx:AddressInformation>
+    </pidx:PartnerInformation>
+    <pidx:InvoiceTypeCode>
+                    ProductOrService
+                </pidx:InvoiceTypeCode>
+    <pidx:PurchaseOrderInformation>
+      <pidx:PurchaseOrderNumber>PO-2026-00125</pidx:PurchaseOrderNumber>
+      <pidx:PurchaseOrderIssuedDate>2026-12-01</pidx:PurchaseOrderIssuedDate>
+    </pidx:PurchaseOrderInformation>
+    <pidx:PrimaryCurrency>
+      <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+    </pidx:PrimaryCurrency>
+    <pidx:PaymentTerms>
+      <pidx:PaymentTermsOfSale>Net 30</pidx:PaymentTermsOfSale>
+    </pidx:PaymentTerms>
+  </pidx:InvoiceProperties>
+  <pidx:InvoiceDetails>
+    <pidx:InvoiceLineItem>
+      <pidx:LineItemNumber>1</pidx:LineItemNumber>
+      <pidx:InvoiceQuantity>
+        <pidx:Quantity>2</pidx:Quantity>
+        <pidx:UnitOfMeasureCode>
+                                EA
+                            </pidx:UnitOfMeasureCode>
+      </pidx:InvoiceQuantity>
+      <pidx:LineItemInformation>
+        <pidx:LineItemIdentifier identifierIndicator="AssignedBySeller">PROD-100</pidx:LineItemIdentifier>
+        <pidx:LineItemName>Industrial Control Panel</pidx:LineItemName>
+      </pidx:LineItemInformation>
+      <pidx:PurchaseOrderLineItemNumber>1</pidx:PurchaseOrderLineItemNumber>
+      <pidx:Pricing>
+        <pidx:UnitPrice>
+          <pidx:MonetaryAmount>1250</pidx:MonetaryAmount>
+          <pidx:UnitOfMeasureCode>
+                                    EA
+                                </pidx:UnitOfMeasureCode>
+          <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+        </pidx:UnitPrice>
+      </pidx:Pricing>
+      <pidx:LineItemTotal>
+        <pidx:MonetaryAmount>2500</pidx:MonetaryAmount>
+        <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+      </pidx:LineItemTotal>
+    </pidx:InvoiceLineItem>
+    <pidx:InvoiceLineItem>
+      <pidx:LineItemNumber>2</pidx:LineItemNumber>
+      <pidx:InvoiceQuantity>
+        <pidx:Quantity>5</pidx:Quantity>
+        <pidx:UnitOfMeasureCode>
+                                EA
+                            </pidx:UnitOfMeasureCode>
+      </pidx:InvoiceQuantity>
+      <pidx:LineItemInformation>
+        <pidx:LineItemIdentifier identifierIndicator="AssignedBySeller">PROD-200</pidx:LineItemIdentifier>
+        <pidx:LineItemName>Electrical Wiring Kit</pidx:LineItemName>
+      </pidx:LineItemInformation>
+      <pidx:PurchaseOrderLineItemNumber>2</pidx:PurchaseOrderLineItemNumber>
+      <pidx:Pricing>
+        <pidx:UnitPrice>
+          <pidx:MonetaryAmount>85.5</pidx:MonetaryAmount>
+          <pidx:UnitOfMeasureCode>
+                                    EA
+                                </pidx:UnitOfMeasureCode>
+          <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+        </pidx:UnitPrice>
+      </pidx:Pricing>
+      <pidx:LineItemTotal>
+        <pidx:MonetaryAmount>427.5</pidx:MonetaryAmount>
+        <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+      </pidx:LineItemTotal>
+    </pidx:InvoiceLineItem>
+    <pidx:InvoiceLineItem>
+      <pidx:LineItemNumber>3</pidx:LineItemNumber>
+      <pidx:InvoiceQuantity>
+        <pidx:Quantity>3</pidx:Quantity>
+        <pidx:UnitOfMeasureCode>
+                                EA
+                            </pidx:UnitOfMeasureCode>
+      </pidx:InvoiceQuantity>
+      <pidx:LineItemInformation>
+        <pidx:LineItemIdentifier identifierIndicator="AssignedBySeller">PROD-300</pidx:LineItemIdentifier>
+        <pidx:LineItemName>Safety Disconnect Switch</pidx:LineItemName>
+      </pidx:LineItemInformation>
+      <pidx:PurchaseOrderLineItemNumber>3</pidx:PurchaseOrderLineItemNumber>
+      <pidx:Pricing>
+        <pidx:UnitPrice>
+          <pidx:MonetaryAmount>145.75</pidx:MonetaryAmount>
+          <pidx:UnitOfMeasureCode>
+                                    EA
+                                </pidx:UnitOfMeasureCode>
+          <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+        </pidx:UnitPrice>
+      </pidx:Pricing>
+      <pidx:LineItemTotal>
+        <pidx:MonetaryAmount>437.25</pidx:MonetaryAmount>
+        <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+      </pidx:LineItemTotal>
+    </pidx:InvoiceLineItem>
+  </pidx:InvoiceDetails>
+  <pidx:InvoiceSummary>
+    <pidx:TotalLineItems>3</pidx:TotalLineItems>
+    <pidx:InvoiceTotal>
+      <pidx:MonetaryAmount>3675.28</pidx:MonetaryAmount>
+      <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+    </pidx:InvoiceTotal>
+    <pidx:ShippingAmount>
+      <pidx:MonetaryAmount>75</pidx:MonetaryAmount>
+      <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+    </pidx:ShippingAmount>
+    <pidx:SubTotalAmount>
+      <pidx:MonetaryAmount>3364.75</pidx:MonetaryAmount>
+      <pidx:CurrencyCode>USD</pidx:CurrencyCode>
+    </pidx:SubTotalAmount>
+  </pidx:InvoiceSummary>
+</pidx:Invoice>

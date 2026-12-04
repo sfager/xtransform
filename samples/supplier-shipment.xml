@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SupplierShipment>
+    <ShipmentNumber>SHIP-2026-1001</ShipmentNumber>
+    <ShipmentDate>2026-12-04</ShipmentDate>
+
+    <Supplier>
+        <SupplierID>SUP-100</SupplierID>
+        <CompanyName>Global Industrial Supply</CompanyName>
+    </Supplier>
+
+    <PurchaseOrders>
+        <PurchaseOrder>
+            <OrderNumber>PO-10001</OrderNumber>
+            <Department>MAINTENANCE</Department>
+        </PurchaseOrder>
+        <PurchaseOrder>
+            <OrderNumber>PO-10002</OrderNumber>
+            <Department>OPERATIONS</Department>
+        </PurchaseOrder>
+    </PurchaseOrders>
+
+    <Items>
+
+        <Item>
+            <LineNumber>1</LineNumber>
+            <PurchaseOrderNumber>PO-10001</PurchaseOrderNumber>
+            <ProductID>PROD-100</ProductID>
+            <Description>Industrial Control Panel</Description>
+            <Category>Electrical</Category>
+            <Quantity>2</Quantity>
+            <UnitOfMeasure>EA</UnitOfMeasure>
+            <Tags>electrical;industrial;control</Tags>
+            <Attributes>COLOR=GRAY|VOLTAGE=480V|PHASE=3</Attributes>
+        </Item>
+
+        <Item>
+            <LineNumber>2</LineNumber>
+            <PurchaseOrderNumber>PO-10001</PurchaseOrderNumber>
+            <ProductID>PROD-200</ProductID>
+            <Description>Electrical Wiring Kit</Description>
+            <Category>Electrical</Category>
+            <Quantity>5</Quantity>
+            <UnitOfMeasure>EA</UnitOfMeasure>
+            <Tags>wiring;electrical;installation</Tags>
+            <Attributes>COLOR=BLACK|GAUGE=12AWG</Attributes>
+        </Item>
+
+        <Item>
+            <LineNumber>3</LineNumber>
+            <PurchaseOrderNumber>PO-10002</PurchaseOrderNumber>
+            <ProductID>PROD-300</ProductID>
+            <Description>Safety Disconnect Switch</Description>
+            <Category>Safety</Category>
+            <Quantity>3</Quantity>
+            <UnitOfMeasure>EA</UnitOfMeasure>
+            <Tags>safety;electrical;disconnect</Tags>
+            <Attributes>COLOR=RED|AMPERAGE=60A</Attributes>
+        </Item>
+
+        <Item>
+            <LineNumber>4</LineNumber>
+            <PurchaseOrderNumber>PO-10002</PurchaseOrderNumber>
+            <ProductID>PROD-400</ProductID>
+            <Description>Protective Safety Enclosure</Description>
+            <Category>Safety</Category>
+            <Quantity>4</Quantity>
+            <UnitOfMeasure>EA</UnitOfMeasure>
+            <Tags>safety;enclosure;protection</Tags>
+            <Attributes>COLOR=YELLOW|MATERIAL=STEEL</Attributes>
+        </Item>
+
+    </Items>
+</SupplierShipment>
