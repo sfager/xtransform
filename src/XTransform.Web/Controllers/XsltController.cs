@@ -4,6 +4,7 @@ using System.Xml;
 using System.Xml.Xsl;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using XTransform.Service;
 using XTransform.Web.Models;
 
@@ -14,17 +15,20 @@ namespace XTransform.Web.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/xslt")]
-public sealed class XsltController : ControllerBase
+public sealed partial class XsltController : ControllerBase
 {
     private readonly IXsltService _xsltService;
+    private readonly ILogger<XsltController> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="XsltController"/> class.
     /// </summary>
     /// <param name="xsltService">The XSLT transformation service.</param>
-    public XsltController(IXsltService xsltService)
+    /// <param name="logger">The logger for controller operations and failures.</param>
+    public XsltController(IXsltService xsltService, ILogger<XsltController> logger)
     {
         _xsltService = xsltService ?? throw new ArgumentNullException(nameof(xsltService));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     /// <summary>
@@ -56,11 +60,19 @@ public sealed class XsltController : ControllerBase
         }
         catch (XmlException exception)
         {
+            LogXmlTransformationFailed(_logger, exception);
             return BadRequest(exception.Message);
         }
         catch (XsltException exception)
         {
+            LogXsltTransformationFailed(_logger, exception);
             return BadRequest(exception.Message);
         }
     }
+
+    [LoggerMessage(EventId = 1001, Level = LogLevel.Error, Message = "XML transformation failed.")]
+    private static partial void LogXmlTransformationFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 1002, Level = LogLevel.Error, Message = "XSLT transformation failed.")]
+    private static partial void LogXsltTransformationFailed(ILogger logger, Exception exception);
 }

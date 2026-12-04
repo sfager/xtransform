@@ -18,3 +18,5 @@ dotnet publish .\src\XTransform.Web\XTransform.Web.csproj --configuration Releas
 Compress-Archive -Path .\artifacts\webapp-publish\* -DestinationPath .\artifacts\webapp.zip -Force
 az webapp deploy --name fsaz-xslt-transformer --src-path .\artifacts\webapp.zip --type zip
 
+# Delete Resource Group and all associated resources
+az group delete --name fsaz-xslt-transformer --yes --no-wait

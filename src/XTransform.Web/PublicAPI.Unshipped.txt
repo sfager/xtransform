@@ -1,7 +1,7 @@
 #nullable enable
 XTransform.Web.Controllers.XsltController
 XTransform.Web.Controllers.XsltController.Transform(XTransform.Web.Models.XsltTransformRequest! request) -> Microsoft.AspNetCore.Mvc.ActionResult<XTransform.Web.Models.XsltTransformResponse!>!
-XTransform.Web.Controllers.XsltController.XsltController(XTransform.Service.IXsltService! xsltService) -> void
+XTransform.Web.Controllers.XsltController.XsltController(XTransform.Service.IXsltService! xsltService, Microsoft.Extensions.Logging.ILogger<XTransform.Web.Controllers.XsltController!>! logger) -> void
 XTransform.Web.Models.XsltTransformRequest
 XTransform.Web.Models.XsltTransformRequest.XsltTransformRequest() -> void
 XTransform.Web.Models.XsltTransformRequest.Xml.get -> string!

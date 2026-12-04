@@ -30,7 +30,7 @@
     </div>
 
     <div class="actions">
-        <button id="submit-button" type="submit">Transform XML</button>
+        <button id="submit-button" type="button">Transform XML</button>
     </div>
 </form>
 
@@ -114,7 +114,7 @@
         rawTab.addEventListener("click", () => selectTab(false));
         previewTab.addEventListener("click", () => selectTab(true));
 
-        form.addEventListener("submit", async event => {
+        document.getElementById('submit-button').addEventListener("click", async event => {
             event.preventDefault();
             submitButton.disabled = true;
             resultSection.hidden = false;
@@ -166,6 +166,10 @@
 
                 resultControls.hidden = false;
                 selectTab(false);
+
+                document.getElementById('result-controls').scrollIntoView({ behavior: "smooth" });
+
+
             } catch (error) {
                 errorOutput.textContent = error instanceof Error ? error.message : "The transformation request failed.";
                 errorOutput.hidden = false;
