@@ -7,6 +7,8 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<IXsltService, XTXsltService>();
 
+builder.Services.AddApplicationInsightsTelemetry();
+
 WebApplication app = builder.Build();
 
 app.MapControllers();
