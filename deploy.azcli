@@ -1,0 +1,20 @@
+# Create Resource Group and set as default
+az group create --name fsaz-xslt-transformer --location eastus
+az configure --defaults group=fsaz-xslt-transformer
+
+# Create the web app in the existing App Service plan
+az webapp create --name fsaz-xslt-transformer --plan fsaz-app-service-plan-free-eastus --runtime "dotnet:10"
+
+# Create Application Insights and connect it to the web app
+az monitor app-insights component create --app fsaz-xslt-transformer-ai --location eastus --kind web --application-type web
+$appInsightsConnectionString = az monitor app-insights component show --app fsaz-xslt-transformer-ai --query connectionString --output tsv
+az webapp config appsettings set --name fsaz-xslt-transformer --settings APPLICATIONINSIGHTS_CONNECTION_STRING=$appInsightsConnectionString
+
+# Enable App Service logging
+az webapp log config --name fsaz-xslt-transformer --application-logging filesystem --detailed-error-messages true --failed-request-tracing true --web-server-logging filesystem
+
+# Publish and deploy src\XTransform.Web
+dotnet publish .\src\XTransform.Web\XTransform.Web.csproj --configuration Release --output .\artifacts\webapp-publish
+Compress-Archive -Path .\artifacts\webapp-publish\* -DestinationPath .\artifacts\webapp.zip -Force
+az webapp deploy --name fsaz-xslt-transformer --src-path .\artifacts\webapp.zip --type zip
+
