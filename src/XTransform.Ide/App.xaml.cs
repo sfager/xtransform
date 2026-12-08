@@ -1,4 +1,5 @@
 using System.Windows;
+using XTransform.Ide.Services;
 using XTransform.Ide.ViewModels;
 
 namespace XTransform.Ide;
@@ -11,7 +12,7 @@ internal sealed partial class App : Application
     {
         base.OnStartup(e);
 
-        MainViewModel viewModel = new MainViewModel();
+        MainViewModel viewModel = new MainViewModel(new FileService(), new WpfFileDialogService(), new WpfMessageService());
         Views.MainWindow window = new Views.MainWindow { DataContext = viewModel };
         window.Show();
     }
