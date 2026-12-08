@@ -29,12 +29,14 @@ internal sealed partial class MainViewModel : ObservableObject
     private readonly IFileService _files;
     private readonly IFileDialogService _dialogs;
     private readonly IMessageService _messages;
+    private readonly DocumentServices _services;
     private int _untitledCount;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand))]
+    [NotifyCanExecuteChangedFor(nameof(PrettyPrintCommand))]
     [NotifyPropertyChangedFor(nameof(Title))]
     private DocumentViewModel? _activeDocument;
 
@@ -45,11 +47,13 @@ internal sealed partial class MainViewModel : ObservableObject
     /// <param name="files">Reads and writes files.</param>
     /// <param name="dialogs">Asks the user for file names.</param>
     /// <param name="messages">Asks and tells the user things.</param>
-    public MainViewModel(IFileService files, IFileDialogService dialogs, IMessageService messages)
+    /// <param name="services">The services each document uses.</param>
+    public MainViewModel(IFileService files, IFileDialogService dialogs, IMessageService messages, DocumentServices services)
     {
         _files = files;
         _dialogs = dialogs;
         _messages = messages;
+        _services = services;
     }
 
     /// <summary>Raised when the user asks to exit and every document has been dealt with.</summary>
@@ -102,6 +106,7 @@ internal sealed partial class MainViewModel : ObservableObject
 
         int index = Documents.IndexOf(document);
         Documents.Remove(document);
+        document.Dispose();
         if (ReferenceEquals(ActiveDocument, document))
         {
             ActiveDocument = Documents.Count == 0 ? null : Documents[Math.Min(index, Documents.Count - 1)];
@@ -111,10 +116,10 @@ internal sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void NewXml() => AddUntitled(untitled => new XmlDocumentViewModel(untitled, null, XmlTemplate, new UTF8Encoding(false)));
+    private void NewXml() => AddUntitled(untitled => new XmlDocumentViewModel(untitled, null, XmlTemplate, new UTF8Encoding(false), _services));
 
     [RelayCommand]
-    private void NewXslt() => AddUntitled(untitled => new XsltDocumentViewModel(untitled, null, XsltTemplate, new UTF8Encoding(false)));
+    private void NewXslt() => AddUntitled(untitled => new XsltDocumentViewModel(untitled, null, XsltTemplate, new UTF8Encoding(false), _services));
 
     [RelayCommand]
     private void Open()
@@ -173,6 +178,39 @@ internal sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    [ObservableProperty]
+    private bool _wordWrap;
+
+    // Pretty-printing replaces the whole text; the editor applies the replacement as one undoable change.
+    [RelayCommand(CanExecute = nameof(HasActiveDocument))]
+    private void PrettyPrint()
+    {
+        if (ActiveDocument is null)
+        {
+            return;
+        }
+
+        try
+        {
+            ActiveDocument.Text = XmlFormatter.Format(ActiveDocument.Text);
+            Status = "Formatted " + ActiveDocument.Name;
+        }
+        catch (System.Xml.XmlException ex)
+        {
+            _messages.ShowError("Cannot format", "The document is not well-formed XML." + Environment.NewLine + Environment.NewLine + ex.Message);
+        }
+    }
+
+    // The error list passes the diagnostic the user chose; the editor of the active document scrolls to it.
+    [RelayCommand]
+    private void GoToDiagnostic(DocumentDiagnostic? diagnostic)
+    {
+        if (diagnostic is not null && ActiveDocument is not null && diagnostic.Line > 0)
+        {
+            ActiveDocument.RequestNavigation(diagnostic.Line, Math.Max(diagnostic.Column, 1));
+        }
+    }
+
     private bool HasActiveDocument() => ActiveDocument is not null;
 
     private void AddUntitled(Func<string, DocumentViewModel> create)
@@ -205,7 +243,7 @@ internal sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        DocumentViewModel document = DocumentViewModel.ForFile(fullPath, content.Text, content.Encoding);
+        DocumentViewModel document = DocumentViewModel.ForFile(fullPath, content.Text, content.Encoding, _services);
         Documents.Add(document);
         ActiveDocument = document;
         RememberRecent(fullPath);

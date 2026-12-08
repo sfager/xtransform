@@ -1,4 +1,5 @@
 using System.Text;
+using XTransform.Ide.Services;
 
 namespace XTransform.Ide.ViewModels;
 
@@ -10,8 +11,9 @@ internal sealed class XsltDocumentViewModel : DocumentViewModel
     /// <param name="filePath">The file the text came from, or <see langword="null"/>.</param>
     /// <param name="text">The initial text.</param>
     /// <param name="encoding">The encoding to save with.</param>
-    public XsltDocumentViewModel(string untitledName, string? filePath, string text, Encoding encoding)
-        : base(untitledName, filePath, text, encoding)
+    /// <param name="services">The services the document uses.</param>
+    public XsltDocumentViewModel(string untitledName, string? filePath, string text, Encoding encoding, DocumentServices services)
+        : base(untitledName, filePath, text, encoding, services)
     {
     }
 

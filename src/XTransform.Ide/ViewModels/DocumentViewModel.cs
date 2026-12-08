@@ -1,14 +1,25 @@
 using System;
+using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
+using XTransform.Ide.Services;
 
 namespace XTransform.Ide.ViewModels;
 
-/// <summary>An open document: its text, where it lives on disk and whether it has unsaved changes.</summary>
-internal abstract partial class DocumentViewModel : ObservableObject
+/// <summary>An open document: its text, where it lives on disk, whether it has unsaved changes and what is wrong with it.</summary>
+internal abstract partial class DocumentViewModel : ObservableObject, IDisposable
 {
+    /// <summary>A document longer than this many characters is not checked live or folded, to keep typing responsive.</summary>
+    internal const int LargeDocumentCharacters = 20_000_000;
+
+    /// <summary>How long typing must pause before the text is checked.</summary>
+    internal static readonly TimeSpan ValidationDelay = TimeSpan.FromMilliseconds(400);
+
     private readonly string _untitledName;
+    private readonly DocumentServices _services;
+    private IDisposable? _pendingCheck;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Title))]
@@ -22,24 +33,39 @@ internal abstract partial class DocumentViewModel : ObservableObject
     [ObservableProperty]
     private string _text;
 
+    [ObservableProperty]
+    private string _validationSummary = string.Empty;
+
     /// <summary>Creates a document. It starts clean: the initial text is not an edit.</summary>
     /// <param name="untitledName">The name shown while the document has no file.</param>
     /// <param name="filePath">The file the text came from, or <see langword="null"/> for a new document.</param>
     /// <param name="text">The initial text.</param>
     /// <param name="encoding">The encoding to save with.</param>
-    protected DocumentViewModel(string untitledName, string? filePath, string text, Encoding encoding)
+    /// <param name="services">The services the document uses.</param>
+    protected DocumentViewModel(string untitledName, string? filePath, string text, Encoding encoding, DocumentServices services)
     {
         _untitledName = untitledName;
         _filePath = filePath;
         _text = text;
+        _services = services;
         Encoding = encoding;
+        ScheduleCheck(TimeSpan.Zero);
     }
+
+    /// <summary>Raised when something outside the editor (the error list) asks to show a position.</summary>
+    public event EventHandler<NavigationRequestedEventArgs>? NavigationRequested;
 
     /// <summary>The encoding the document is saved with; kept from the file it was opened from.</summary>
     public Encoding Encoding { get; }
 
     /// <summary>What kind of document this is.</summary>
     public abstract DocumentKind Kind { get; }
+
+    /// <summary>The problems found by the last check: at most one for well-formedness, since a parser stops at the first.</summary>
+    public ObservableCollection<DocumentDiagnostic> Diagnostics { get; } = new ObservableCollection<DocumentDiagnostic>();
+
+    /// <summary>True for a document too long to check and fold live (see <see cref="LargeDocumentCharacters"/>).</summary>
+    public bool IsLarge => Text.Length > LargeDocumentCharacters;
 
     /// <summary>The file name, or the untitled name while there is no file.</summary>
     public string Name => FilePath is null ? _untitledName : Path.GetFileName(FilePath);
@@ -55,20 +81,92 @@ internal abstract partial class DocumentViewModel : ObservableObject
         IsDirty = false;
     }
 
-    partial void OnTextChanged(string value) => IsDirty = true;
+    /// <summary>Asks the editor to show a position (1-based line and column).</summary>
+    /// <param name="line">The line.</param>
+    /// <param name="column">The column.</param>
+    public void RequestNavigation(int line, int column) =>
+        NavigationRequested?.Invoke(this, new NavigationRequestedEventArgs(line, column));
+
+    /// <summary>Stops any check still waiting to run.</summary>
+    public void Dispose()
+    {
+        _pendingCheck?.Dispose();
+        _pendingCheck = null;
+    }
+
+    partial void OnTextChanged(string value)
+    {
+        IsDirty = true;
+        OnPropertyChanged(nameof(IsLarge));
+        ScheduleCheck(ValidationDelay);
+    }
+
+    // Each edit replaces the check that was waiting, so only a pause in typing causes a parse.
+    private void ScheduleCheck(TimeSpan delay)
+    {
+        _pendingCheck?.Dispose();
+        _pendingCheck = null;
+
+        if (IsLarge)
+        {
+            Diagnostics.Clear();
+            ValidationSummary = "Large file: live checking is off";
+            return;
+        }
+
+        string snapshot = Text;
+        ValidationSummary = "Checking...";
+        _pendingCheck = _services.Scheduler.Schedule(
+            delay,
+            token => _services.Checker.Check(snapshot, token),
+            result => ApplyDiagnostics(result));
+    }
+
+    private void ApplyDiagnostics(System.Collections.Generic.IReadOnlyList<DocumentDiagnostic> result)
+    {
+        Diagnostics.Clear();
+        foreach (DocumentDiagnostic diagnostic in result)
+        {
+            Diagnostics.Add(diagnostic);
+        }
+
+        ValidationSummary = result.Count == 0
+            ? "Well-formed"
+            : result.Count.ToString(CultureInfo.InvariantCulture) + (result.Count == 1 ? " error" : " errors");
+    }
 
     /// <summary>Creates the document type that suits a file name: XSLT for <c>.xsl</c> and <c>.xslt</c>, XML otherwise.</summary>
     /// <param name="path">The file the text came from.</param>
     /// <param name="text">The text.</param>
     /// <param name="encoding">The file's encoding.</param>
+    /// <param name="services">The services the document uses.</param>
     /// <returns>The new document.</returns>
-    public static DocumentViewModel ForFile(string path, string text, Encoding encoding)
+    public static DocumentViewModel ForFile(string path, string text, Encoding encoding, DocumentServices services)
     {
         string extension = Path.GetExtension(path);
         bool xslt = extension.Equals(".xsl", StringComparison.OrdinalIgnoreCase)
             || extension.Equals(".xslt", StringComparison.OrdinalIgnoreCase);
         return xslt
-            ? new XsltDocumentViewModel(string.Empty, path, text, encoding)
-            : new XmlDocumentViewModel(string.Empty, path, text, encoding);
+            ? new XsltDocumentViewModel(string.Empty, path, text, encoding, services)
+            : new XmlDocumentViewModel(string.Empty, path, text, encoding, services);
     }
+}
+
+/// <summary>A request to show a position in the editor.</summary>
+internal sealed class NavigationRequestedEventArgs : EventArgs
+{
+    /// <summary>Creates the event data.</summary>
+    /// <param name="line">The 1-based line.</param>
+    /// <param name="column">The 1-based column.</param>
+    public NavigationRequestedEventArgs(int line, int column)
+    {
+        Line = line;
+        Column = column;
+    }
+
+    /// <summary>The 1-based line.</summary>
+    public int Line { get; }
+
+    /// <summary>The 1-based column.</summary>
+    public int Column { get; }
 }

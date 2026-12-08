@@ -35,6 +35,15 @@ internal sealed partial class MainWindow : Window
         Close();
     }
 
+    // A double-click is a view event, but what it means (go to the diagnostic) is the view model's command.
+    private void OnDiagnosticDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && DiagnosticsList.SelectedItem is Services.DocumentDiagnostic diagnostic)
+        {
+            viewModel.GoToDiagnosticCommand.Execute(diagnostic);
+        }
+    }
+
     private void OnClosing(object? sender, CancelEventArgs e)
     {
         if (DataContext is MainViewModel viewModel && !viewModel.TryCloseAll())
