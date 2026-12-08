@@ -17,6 +17,11 @@ internal interface IFileService
     /// <param name="encoding">The encoding to store it in.</param>
     /// <exception cref="System.IO.IOException">The file cannot be written.</exception>
     public void Write(string path, string text, Encoding encoding);
+
+    /// <summary>When the file was last written, or <see langword="null"/> when it does not exist.</summary>
+    /// <param name="path">The file.</param>
+    /// <returns>The time in UTC.</returns>
+    public System.DateTime? GetLastWriteTimeUtc(string path);
 }
 
 /// <summary>The text of a file and the encoding it was read with.</summary>

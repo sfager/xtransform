@@ -32,6 +32,9 @@ executable.CreateTransformer().Transform(input, output);
 
 From a shell, the same run is `xtransform -xsl:style.xsl -s:in.xml -o:out.xml`.
 
+On Windows, `src/XTransform.Ide` is an editor for XML and XSLT with a transformation view, an XPath pane and an XML tree
+(`dotnet run --project src/XTransform.Ide [file ...]`); see [docs/ide-design.md](docs/ide-design.md).
+
 ## Documentation
 
 - [User guide](docs/user-guide.md) — compile, transform, parameters, extension functions, output, errors
@@ -42,6 +45,7 @@ From a shell, the same run is `xtransform -xsl:style.xsl -s:in.xml -o:out.xml`.
 - [Decisions](docs/decisions.md) — phase gates, test suites, error model, versioning
 - [Core interfaces](docs/interfaces.md)
 - [Benchmarks](docs/benchmarks.md)
+- [IDE design](docs/ide-design.md) and [backlog](docs/ide-tasks.md) — the Windows XML / XSLT / XPath editor
 ## Building
 
 Requires the .NET 8 SDK or later.

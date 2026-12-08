@@ -70,3 +70,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** Built from `XDocument` with line info, using the editor checker's reader settings. A node's XPath needs no namespace bindings: a namespaced element is `*:name`, an index `[n]` appears only when there are same-named siblings, and a test runs every node's path through the real XPath engine to confirm it selects exactly that node. No tree for documents over 5,000,000 characters (the status says so). Namespace declarations are not shown as attributes. Per-document tree state is not kept across tab switches.
 
 **Acceptance.** Zero warnings; 192 IDE tests pass (parser and path tests including the engine round trip; view-model tests with a fake scheduler for build, lazy children, rebuild, broken text, large documents, tree-to-editor and editor-to-tree sync, send to XPath; STA tests for caret reporting and focus-free navigation). A rendered window showed the tree open to the node under the caret.
+
+## IDE-H Cross-cutting polish and docs
+
+- [x] Done
+
+**Scope.** Settings in `%AppData%\XTransform.Ide\settings.json` (recent files, word wrap, XPath history, window place), tolerant of a missing or damaged file and written atomically. Reload prompt for open files changed elsewhere (checked when the window is activated), a deleted file marked modified. Files open from the command line and by drag-and-drop. Ctrl+Tab and Ctrl+Shift+Tab between documents. Unexpected UI-thread exceptions are logged to `error.log` and reported without closing the IDE; background and unobserved-task exceptions are logged. Accessibility names on the controls that have no text of their own. `docs/ide-design.md`, a README paragraph and the CHANGELOG.
+
+**Decisions.** Changes on disk are noticed on window activation, not with a `FileSystemWatcher` (see `ide-design.md`). Dirty-document prompts on close already existed from IDE-C and are unchanged. JSON through `System.Text.Json` (part of the net8.0 framework: no new package). A window place that is not on any screen is ignored.
+
+**Acceptance.** Zero warnings; 223 IDE tests pass (settings round trip, damaged and hand-edited files, unwritable location, error log, restore and caps, command-line and drop opening, every branch of the external-change check, document cycling, window placement on and off screen).

@@ -17,6 +17,8 @@ internal sealed class FileService : IFileService
     }
 
     /// <inheritdoc />
+    public System.DateTime? GetLastWriteTimeUtc(string path) => File.Exists(path) ? File.GetLastWriteTimeUtc(path) : null;
+
     public void Write(string path, string text, Encoding encoding)
     {
         // File.WriteAllText writes the encoding's preamble, so a file that had a byte-order-mark keeps it.

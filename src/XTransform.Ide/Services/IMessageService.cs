@@ -25,4 +25,10 @@ internal interface IMessageService
     /// <param name="title">The title.</param>
     /// <param name="message">The message.</param>
     public void ShowError(string title, string message);
+
+    /// <summary>Asks a yes/no question.</summary>
+    /// <param name="title">The dialog title.</param>
+    /// <param name="message">The question.</param>
+    /// <returns><see langword="true"/> for yes.</returns>
+    public bool Confirm(string title, string message);
 }

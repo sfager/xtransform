@@ -98,6 +98,66 @@ internal sealed partial class MainWindow : Window
         }
     }
 
+    // Dropping files on the window opens them.
+    private void OnDrop(object sender, DragEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && e.Data.GetData(DataFormats.FileDrop) is string[] paths)
+        {
+            viewModel.OpenFiles(paths);
+            e.Handled = true;
+        }
+    }
+
+    // Coming back to the IDE is when a file changed elsewhere is noticed.
+    private void OnActivated(object? sender, EventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel)
+        {
+            viewModel.CheckExternalChanges();
+        }
+    }
+
+    /// <summary>Puts the window where it was, unless that place is no longer on any screen.</summary>
+    /// <param name="saved">The remembered place, or <see langword="null"/>.</param>
+    public void ApplyPlacement(Services.WindowSettings? saved)
+    {
+        if (saved is null || saved.Width < 200 || saved.Height < 150)
+        {
+            return;
+        }
+
+        // A monitor may have been unplugged since: require the title bar to be on the virtual screen, else keep the default place.
+        Rect screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+        if (screen.Contains(new Point(saved.Left + (saved.Width / 2), saved.Top + 10)))
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = saved.Left;
+            Top = saved.Top;
+            Width = saved.Width;
+            Height = saved.Height;
+        }
+
+        if (saved.Maximized)
+        {
+            WindowState = WindowState.Maximized;
+        }
+    }
+
+    /// <summary>Where the window is now (its restored bounds when maximized or minimized).</summary>
+    /// <returns>The place to remember.</returns>
+    public Services.WindowSettings CapturePlacement()
+    {
+        Rect bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+        return new Services.WindowSettings
+        {
+            Left = bounds.Left,
+            Top = bounds.Top,
+            Width = bounds.Width,
+            Height = bounds.Height,
+            Maximized = WindowState == WindowState.Maximized,
+        };
+    }
+
     private void OnClosing(object? sender, CancelEventArgs e)
     {
         if (DataContext is MainViewModel viewModel && !viewModel.TryCloseAll())

@@ -4,6 +4,7 @@
         xmlns:vm="clr-namespace:XTransform.Ide.ViewModels"
         xmlns:views="clr-namespace:XTransform.Ide.Views"
         Title="{Binding Title}" Width="1200" Height="800"
+        AllowDrop="True" Drop="OnDrop" Activated="OnActivated"
         Closing="OnClosing">
     <Window.InputBindings>
         <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewXmlCommand}" />
@@ -14,6 +15,8 @@
         <KeyBinding Key="W" Modifiers="Ctrl" Command="{Binding CloseCommand}" />
         <KeyBinding Key="F" Modifiers="Ctrl+Shift" Command="{Binding PrettyPrintCommand}" />
         <KeyBinding Key="F5" Command="{Binding Transform.RunCommand}" />
+        <KeyBinding Key="Tab" Modifiers="Ctrl" Command="{Binding NextDocumentCommand}" />
+        <KeyBinding Key="Tab" Modifiers="Ctrl+Shift" Command="{Binding PreviousDocumentCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -70,7 +73,7 @@
             <GroupBox Grid.Column="0" Header="Tree" Margin="2">
                 <DockPanel DataContext="{Binding Tree}">
                     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Foreground="Gray" Margin="4" TextWrapping="Wrap" />
-                    <TreeView x:Name="XmlTree" ItemsSource="{Binding Roots}" BorderThickness="0"
+                    <TreeView x:Name="XmlTree" AutomationProperties.Name="XML tree" ItemsSource="{Binding Roots}" BorderThickness="0"
                               VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
                         <TreeView.ContextMenu>
                             <ContextMenu>
@@ -134,7 +137,7 @@
             <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch" />
 
             <!-- Centre: the open documents. -->
-            <TabControl Grid.Column="2" ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}" Margin="2">
+            <TabControl Grid.Column="2" AutomationProperties.Name="Open documents" ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}" Margin="2">
                 <TabControl.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal">
@@ -166,10 +169,10 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Source" Margin="4" VerticalAlignment="Center" />
-                        <ComboBox Grid.Row="0" Grid.Column="1" Margin="4" ItemsSource="{Binding Sources}"
+                        <ComboBox AutomationProperties.Name="Transformation source" Grid.Row="0" Grid.Column="1" Margin="4" ItemsSource="{Binding Sources}"
                                   SelectedItem="{Binding SourceDocument}" DisplayMemberPath="Title" />
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Stylesheet" Margin="4" VerticalAlignment="Center" />
-                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="4" ItemsSource="{Binding Stylesheets}"
+                        <ComboBox AutomationProperties.Name="Stylesheet" Grid.Row="1" Grid.Column="1" Margin="4" ItemsSource="{Binding Stylesheets}"
                                   SelectedItem="{Binding StylesheetDocument}" DisplayMemberPath="Title" />
 
                         <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="2">
@@ -219,11 +222,11 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Grid.Row="0" Text="Source" Margin="4" VerticalAlignment="Center" />
-                        <ComboBox Grid.Row="0" Grid.Column="1" Margin="4" ItemsSource="{Binding Sources}"
+                        <ComboBox AutomationProperties.Name="XPath source" Grid.Row="0" Grid.Column="1" Margin="4" ItemsSource="{Binding Sources}"
                                   SelectedItem="{Binding SourceDocument}" DisplayMemberPath="Title" />
 
                         <TextBlock Grid.Row="1" Text="Expression" Margin="4" VerticalAlignment="Top" />
-                        <TextBox x:Name="ExpressionBox" Grid.Row="1" Grid.Column="1" Margin="4" MinHeight="40" MaxHeight="120"
+                        <TextBox x:Name="ExpressionBox" AutomationProperties.Name="XPath expression" Grid.Row="1" Grid.Column="1" Margin="4" MinHeight="40" MaxHeight="120"
                                  FontFamily="Consolas" FontSize="13" AcceptsReturn="True" TextWrapping="Wrap"
                                  VerticalScrollBarVisibility="Auto" Text="{Binding Expression, UpdateSourceTrigger=PropertyChanged}">
                             <TextBox.InputBindings>
@@ -236,7 +239,7 @@
                             <Button Content="Cancel" Margin="2" Padding="8,2" Command="{Binding RunCancelCommand}" />
                             <CheckBox Content="Live" Margin="8,4,2,2" IsChecked="{Binding LiveEvaluate}" />
                             <ComboBox Margin="8,2,2,2" MinWidth="140" ItemsSource="{Binding History}" IsEditable="False"
-                                      ToolTip="Recent expressions" SelectionChanged="OnHistorySelected" />
+                                      ToolTip="Recent expressions" AutomationProperties.Name="Recent expressions" SelectionChanged="OnHistorySelected" />
                         </WrapPanel>
 
                         <Expander Grid.Row="3" Grid.ColumnSpan="2" Header="Namespaces" Margin="2">
@@ -254,7 +257,7 @@
                         </Expander>
 
                         <!-- Double-click a node to show it in the source. -->
-                        <ListView x:Name="ResultList" Grid.Row="4" Grid.ColumnSpan="2" Margin="2" ItemsSource="{Binding Results}"
+                        <ListView x:Name="ResultList" AutomationProperties.Name="XPath results" Grid.Row="4" Grid.ColumnSpan="2" Margin="2" ItemsSource="{Binding Results}"
                                   SelectedItem="{Binding SelectedResult}" MouseDoubleClick="OnResultDoubleClick">
                             <ListView.View>
                                 <GridView>
@@ -292,7 +295,7 @@
 
                         <!-- The active document's problems; double-click one to jump to it in the editor. -->
                         <GroupBox Header="Problems in this document" Grid.Row="0" Margin="2">
-                            <ListView x:Name="DiagnosticsList" ItemsSource="{Binding ActiveDocument.Diagnostics}" BorderThickness="0"
+                            <ListView x:Name="DiagnosticsList" AutomationProperties.Name="Problems in this document" ItemsSource="{Binding ActiveDocument.Diagnostics}" BorderThickness="0"
                                       MouseDoubleClick="OnDiagnosticDoubleClick">
                                 <ListView.View>
                                     <GridView>
@@ -307,7 +310,7 @@
 
                         <!-- Compile warnings, xsl:message output and errors from the last run; double-click to jump. -->
                         <GroupBox Header="Transformation" Grid.Row="2" Margin="2">
-                            <ListView x:Name="TransformList" ItemsSource="{Binding Transform.Diagnostics}" BorderThickness="0"
+                            <ListView x:Name="TransformList" AutomationProperties.Name="Transformation messages" ItemsSource="{Binding Transform.Diagnostics}" BorderThickness="0"
                                       MouseDoubleClick="OnTransformDiagnosticDoubleClick">
                                 <ListView.View>
                                     <GridView>

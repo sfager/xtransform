@@ -1,0 +1,170 @@
+using System.IO;
+using NUnit.Framework;
+using XTransform.Ide.Services;
+
+namespace XTransform.Ide.Tests.Services;
+
+[TestFixture]
+internal sealed class JsonSettingsServiceTests
+{
+    private static readonly string[] s_onlyA = { "//a" };
+
+    private string _directory = null!;
+    private string _path = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _directory = Path.Combine(Path.GetTempPath(), "xtide-settings-" + Path.GetRandomFileName());
+        _path = Path.Combine(_directory, "sub", "settings.json");
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+    }
+
+    [Test]
+    public void Load_NoFile_ReturnsDefaults()
+    {
+        // Arrange / Act
+        AppSettings settings = new JsonSettingsService(_path).Load();
+
+        // Assert
+        Assert.That(settings.RecentFiles, Is.Empty);
+        Assert.That(settings.WordWrap, Is.False);
+        Assert.That(settings.Window, Is.Null);
+    }
+
+    [Test]
+    public void SaveThenLoad_RoundTripsEverythingAndCreatesTheFolder()
+    {
+        // Arrange
+        JsonSettingsService service = new JsonSettingsService(_path);
+        AppSettings settings = new AppSettings
+        {
+            WordWrap = true,
+            Window = new WindowSettings { Left = 10, Top = 20, Width = 900, Height = 600, Maximized = true },
+        };
+        settings.RecentFiles.Add("C:\a.xml");
+        settings.XPathHistory.Add("//item");
+
+        // Act
+        service.Save(settings);
+        AppSettings loaded = service.Load();
+
+        // Assert
+        Assert.That(loaded.WordWrap, Is.True);
+        Assert.That(loaded.RecentFiles, Is.EqualTo(settings.RecentFiles));
+        Assert.That(loaded.XPathHistory, Is.EqualTo(settings.XPathHistory));
+        Assert.That((loaded.Window!.Left, loaded.Window.Top, loaded.Window.Width, loaded.Window.Height, loaded.Window.Maximized), Is.EqualTo((10d, 20d, 900d, 600d, true)));
+    }
+
+    [Test]
+    public void Save_ExistingFile_ReplacesItAndLeavesNoTempFile()
+    {
+        // Arrange
+        JsonSettingsService service = new JsonSettingsService(_path);
+        service.Save(new AppSettings { WordWrap = true });
+
+        // Act
+        service.Save(new AppSettings { WordWrap = false });
+
+        // Assert
+        Assert.That(service.Load().WordWrap, Is.False);
+        Assert.That(File.Exists(_path + ".tmp"), Is.False);
+    }
+
+    [TestCase("not json at all")]
+    [TestCase("")]
+    [TestCase("[1,2,3]")]
+    [TestCase("{\"WordWrap\": \"yes\"}")]
+    public void Load_DamagedFile_ReturnsDefaultsInsteadOfThrowing(string content)
+    {
+        // Arrange
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        File.WriteAllText(_path, content);
+
+        // Act
+        AppSettings settings = new JsonSettingsService(_path).Load();
+
+        // Assert
+        Assert.That(settings.RecentFiles, Is.Empty);
+    }
+
+    [Test]
+    public void Load_NullsAndBlanksInTheFile_AreRepaired()
+    {
+        // Arrange
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        File.WriteAllText(_path, "{\"RecentFiles\": null, \"XPathHistory\": [\"//a\", \"\", \"  \"]}");
+
+        // Act
+        AppSettings settings = new JsonSettingsService(_path).Load();
+
+        // Assert
+        Assert.That(settings.RecentFiles, Is.Empty);
+        Assert.That(settings.XPathHistory, Is.EqualTo(s_onlyA));
+    }
+
+    [Test]
+    public void Save_UnwritableLocation_DoesNotThrow()
+    {
+        // Arrange: a file where the folder should be
+        Directory.CreateDirectory(_directory);
+        string blocker = Path.Combine(_directory, "blocker");
+        File.WriteAllText(blocker, "x");
+
+        // Act / Assert
+        Assert.DoesNotThrow(() => new JsonSettingsService(Path.Combine(blocker, "settings.json")).Save(new AppSettings()));
+    }
+}
+
+[TestFixture]
+internal sealed class ErrorLogTests
+{
+    [Test]
+    public void Write_Exception_AppendsItsSourceAndStackAndKeepsEarlierEntries()
+    {
+        // Arrange
+        string path = Path.Combine(Path.GetTempPath(), "xtide-log-" + Path.GetRandomFileName(), "error.log");
+        ErrorLog log = new ErrorLog(path);
+
+        try
+        {
+            // Act
+            bool first = log.Write("UI", new System.InvalidOperationException("first problem"));
+            bool second = log.Write("Task", new System.InvalidOperationException("second problem"));
+
+            // Assert
+            string text = File.ReadAllText(path);
+            Assert.That(first && second, Is.True);
+            Assert.That(text, Does.Contain("[UI]").And.Contain("first problem").And.Contain("[Task]").And.Contain("second problem"));
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+    }
+
+    [Test]
+    public void Write_UnwritableLocation_ReturnsFalseInsteadOfThrowing()
+    {
+        // Arrange: a path whose folder is a file
+        string file = Path.GetTempFileName();
+
+        try
+        {
+            // Act / Assert
+            Assert.That(new ErrorLog(Path.Combine(file, "error.log")).Write("UI", new System.InvalidOperationException("x")), Is.False);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+}

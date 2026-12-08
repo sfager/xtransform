@@ -12,6 +12,7 @@ Owner: Stephen Fager. Repository: https://github.com/sfager/xtransform.
 | [docs/interfaces.md](docs/interfaces.md) | Signatures of the core types — implement these exactly |
 | [docs/phase-1-tasks.md](docs/phase-1-tasks.md) | The current backlog, in order, with acceptance criteria |
 | [docs/ide-tasks.md](docs/ide-tasks.md) | The IDE backlog (WPF XML / XSLT / XPath editor) |
+| [docs/ide-design.md](docs/ide-design.md) | How the IDE is put together: layers, engine use, threading, persistence |
 
 When these documents and this file disagree, decisions.md wins, then interfaces.md, then
 design.md. If you find a real conflict or a gap, stop and ask rather than guessing; if the

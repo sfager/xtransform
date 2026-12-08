@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -331,6 +332,139 @@ internal sealed partial class MainViewModel : ObservableObject
             && string.Equals(Path.GetFullPath(d.FilePath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
     }
 
+    // ── Settings, command-line and drag-and-drop ──────────────────────────────
+
+    /// <summary>Restores what was remembered: recent files (those that still exist), word wrap and the XPath history.</summary>
+    /// <param name="settings">The settings.</param>
+    public void ApplySettings(AppSettings settings)
+    {
+        WordWrap = settings.WordWrap;
+        RecentFiles.Clear();
+        foreach (string path in settings.RecentFiles.Where(p => _files.GetLastWriteTimeUtc(p) is not null).Take(MaxRecentFiles))
+        {
+            RecentFiles.Add(path);
+        }
+
+        XPath.History.Clear();
+        foreach (string expression in settings.XPathHistory.Take(XPathViewModel.MaxHistory))
+        {
+            XPath.History.Add(expression);
+        }
+    }
+
+    /// <summary>Collects what is worth remembering. The window's place is added by the view.</summary>
+    /// <returns>The settings.</returns>
+    public AppSettings CaptureSettings() => new AppSettings
+    {
+        WordWrap = WordWrap,
+        RecentFiles = RecentFiles.ToList(),
+        XPathHistory = XPath.History.ToList(),
+    };
+
+    /// <summary>Opens each path (command-line arguments, files dropped on the window). Paths that are not files are reported.</summary>
+    /// <param name="paths">The paths.</param>
+    public void OpenFiles(IEnumerable<string> paths)
+    {
+        foreach (string path in paths)
+        {
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                OpenFile(path);
+            }
+        }
+    }
+
+    // ── Changes made outside the IDE ──────────────────────────────────────────
+
+    private bool _checkingDisk;
+
+    /// <summary>
+    /// Looks for open files that changed or vanished on disk since the IDE last read or wrote them, and asks what to do. Called when the window is
+    /// activated. Each change is asked about once. A file the user keeps as is, or that was deleted, is marked as having unsaved changes.
+    /// </summary>
+    public void CheckExternalChanges()
+    {
+        if (_checkingDisk)
+        {
+            return;
+        }
+
+        // Showing a prompt deactivates and then reactivates the window; without this the check would re-enter itself.
+        _checkingDisk = true;
+        try
+        {
+            foreach (DocumentViewModel document in Documents.ToList())
+            {
+                if (document.FilePath is null)
+                {
+                    continue;
+                }
+
+                DateTime? now = _files.GetLastWriteTimeUtc(document.FilePath);
+                if (now == document.DiskTimestampUtc)
+                {
+                    continue;
+                }
+
+                document.DiskTimestampUtc = now;
+                if (now is null)
+                {
+                    document.IsDirty = true;
+                    Status = document.FilePath + " no longer exists on disk";
+                    continue;
+                }
+
+                ReloadOrKeep(document);
+            }
+        }
+        finally
+        {
+            _checkingDisk = false;
+        }
+    }
+
+    private void ReloadOrKeep(DocumentViewModel document)
+    {
+        string path = document.FilePath!;
+        string question = path + Environment.NewLine + Environment.NewLine + "This file was changed outside the IDE. Reload it?"
+            + (document.IsDirty ? Environment.NewLine + "Your unsaved changes in the editor will be lost." : string.Empty);
+        if (!_messages.Confirm("File changed", question))
+        {
+            // Keeping the editor's text means it now differs from the disk; saving will overwrite the disk.
+            document.IsDirty = true;
+            return;
+        }
+
+        try
+        {
+            document.Reload(_files.Read(path).Text);
+            Status = "Reloaded " + path;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _messages.ShowError("Cannot reload file", path + Environment.NewLine + Environment.NewLine + ex.Message);
+        }
+    }
+
+    // ── Moving between documents ──────────────────────────────────────────────
+
+    [RelayCommand]
+    private void NextDocument() => Step(1);
+
+    [RelayCommand]
+    private void PreviousDocument() => Step(-1);
+
+    private void Step(int direction)
+    {
+        if (Documents.Count < 2 || ActiveDocument is null)
+        {
+            return;
+        }
+
+        int index = (Documents.IndexOf(ActiveDocument) + direction + Documents.Count) % Documents.Count;
+        ActiveDocument = Documents[index];
+    }
+
     private bool HasActiveDocument() => ActiveDocument is not null;
 
     private void AddUntitled(Func<string, DocumentViewModel> create)
@@ -364,6 +498,7 @@ internal sealed partial class MainViewModel : ObservableObject
         }
 
         DocumentViewModel document = DocumentViewModel.ForFile(fullPath, content.Text, content.Encoding, _services);
+        document.DiskTimestampUtc = _files.GetLastWriteTimeUtc(fullPath);
         Documents.Add(document);
         ActiveDocument = document;
         RememberRecent(fullPath);
@@ -392,6 +527,7 @@ internal sealed partial class MainViewModel : ObservableObject
         }
 
         document.MarkSaved(path);
+        document.DiskTimestampUtc = _files.GetLastWriteTimeUtc(path);
         OnPropertyChanged(nameof(Title));
         RememberRecent(path);
         Status = "Saved " + path;

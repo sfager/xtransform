@@ -21,7 +21,7 @@ internal sealed partial class XPathViewModel : ObservableObject
     /// <summary>How long editing must pause before a live evaluation.</summary>
     internal static readonly TimeSpan LiveDelay = TimeSpan.FromMilliseconds(400);
 
-    private const int MaxHistory = 20;
+    internal const int MaxHistory = 20;
 
     private readonly ObservableCollection<DocumentViewModel> _documents;
     private readonly IXPathService _service;
