@@ -31,7 +31,7 @@ internal sealed class MainViewModelTests
         _scheduler = new FakeWorkScheduler();
         _services = new DocumentServices(new XmlChecker(), _scheduler);
         _transform = new FakeTransformService();
-        _viewModel = new MainViewModel(_files, _dialogs, _messages, _services, _transform);
+        _viewModel = new MainViewModel(_files, _dialogs, _messages, _services, _transform, new FakeXPathService());
         _files.Files[s_a] = new FileContent("<a/>", new UTF8Encoding(true));
         _files.Files[s_b] = new FileContent("<xsl:stylesheet/>", new UTF8Encoding(false));
     }

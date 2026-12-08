@@ -141,7 +141,85 @@
                     </Grid>
                 </TabItem>
                 <TabItem Header="XPath">
-                    <TextBlock Text="XPath queries and their results appear here." Foreground="Gray" Margin="6" TextWrapping="Wrap" />
+                    <Grid DataContext="{Binding XPath}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Source" Margin="4" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="0" Grid.Column="1" Margin="4" ItemsSource="{Binding Sources}"
+                                  SelectedItem="{Binding SourceDocument}" DisplayMemberPath="Title" />
+
+                        <TextBlock Grid.Row="1" Text="Expression" Margin="4" VerticalAlignment="Top" />
+                        <TextBox x:Name="ExpressionBox" Grid.Row="1" Grid.Column="1" Margin="4" MinHeight="40" MaxHeight="120"
+                                 FontFamily="Consolas" FontSize="13" AcceptsReturn="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto" Text="{Binding Expression, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Modifiers="Ctrl" Command="{Binding RunCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="2">
+                            <Button Content="&#x25B6; Run (Ctrl+Enter)" Margin="2" Padding="8,2" Command="{Binding RunCommand}" />
+                            <Button Content="Cancel" Margin="2" Padding="8,2" Command="{Binding RunCancelCommand}" />
+                            <CheckBox Content="Live" Margin="8,4,2,2" IsChecked="{Binding LiveEvaluate}" />
+                            <ComboBox Margin="8,2,2,2" MinWidth="140" ItemsSource="{Binding History}" IsEditable="False"
+                                      ToolTip="Recent expressions" SelectionChanged="OnHistorySelected" />
+                        </WrapPanel>
+
+                        <Expander Grid.Row="3" Grid.ColumnSpan="2" Header="Namespaces" Margin="2">
+                            <StackPanel>
+                                <DataGrid ItemsSource="{Binding Namespaces}" AutoGenerateColumns="False" CanUserAddRows="True"
+                                          MaxHeight="110" HeadersVisibility="Column">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Prefix (empty = default)" Binding="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}" Width="150" />
+                                        <DataGridTextColumn Header="URI" Binding="{Binding Uri, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <Button Content="Refresh from source" HorizontalAlignment="Left" Margin="2" Padding="8,2"
+                                        Command="{Binding RefreshNamespacesCommand}" />
+                            </StackPanel>
+                        </Expander>
+
+                        <!-- Double-click a node to show it in the source. -->
+                        <ListView x:Name="ResultList" Grid.Row="4" Grid.ColumnSpan="2" Margin="2" ItemsSource="{Binding Results}"
+                                  SelectedItem="{Binding SelectedResult}" MouseDoubleClick="OnResultDoubleClick">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="#" DisplayMemberBinding="{Binding Index}" Width="35" />
+                                    <GridViewColumn Header="Kind" DisplayMemberBinding="{Binding Kind}" Width="90" />
+                                    <GridViewColumn Header="Value" DisplayMemberBinding="{Binding Value}" Width="200" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+
+                        <GridSplitter Grid.Row="5" Grid.ColumnSpan="2" Height="4" HorizontalAlignment="Stretch" />
+                        <TextBox Grid.Row="6" Grid.ColumnSpan="2" Margin="2" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
+                                 HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Text="{Binding SelectedDetail, Mode=OneWay}" />
+
+                        <TextBlock Grid.Row="7" Grid.ColumnSpan="2" Margin="4" Text="{Binding Status}" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Error, Converter={x:Static views:NullToBooleanConverter.Instance}}" Value="False">
+                                            <Setter Property="Foreground" Value="Firebrick" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
                 </TabItem>
                 <TabItem Header="Messages">
                     <Grid>

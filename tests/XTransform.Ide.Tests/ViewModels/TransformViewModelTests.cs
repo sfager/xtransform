@@ -19,6 +19,7 @@ internal sealed class TransformViewModelTests
     private FakeMessageService _messages = null!;
     private FakeWorkScheduler _scheduler = null!;
     private FakeTransformService _service = null!;
+    private FakeXPathService _xpath = null!;
     private MainViewModel _main = null!;
     private TransformViewModel _transform = null!;
 
@@ -28,8 +29,9 @@ internal sealed class TransformViewModelTests
         _files = new FakeFileService();
         _scheduler = new FakeWorkScheduler();
         _service = new FakeTransformService();
+        _xpath = new FakeXPathService();
         _messages = new FakeMessageService();
-        _main = new MainViewModel(_files, new FakeFileDialogService(), _messages, new DocumentServices(new XmlChecker(), _scheduler), _service);
+        _main = new MainViewModel(_files, new FakeFileDialogService(), _messages, new DocumentServices(new XmlChecker(), _scheduler), _service, _xpath);
         _transform = _main.Transform;
     }
 
@@ -280,7 +282,7 @@ internal sealed class TransformViewModelTests
         // Arrange
         OpenPair();
         FakeFileDialogService dialogs = new FakeFileDialogService();
-        MainViewModel main = new MainViewModel(_files, dialogs, new FakeMessageService(), new DocumentServices(new XmlChecker(), _scheduler), _service);
+        MainViewModel main = new MainViewModel(_files, dialogs, new FakeMessageService(), new DocumentServices(new XmlChecker(), _scheduler), _service, _xpath);
         main.NewXmlCommand.Execute(null);
         string target = System.IO.Path.GetFullPath("out.html");
         dialogs.SaveAnswers.Enqueue(target);

@@ -13,7 +13,7 @@ internal sealed partial class App : Application
         base.OnStartup(e);
 
         DocumentServices documentServices = new DocumentServices(new XmlChecker(), new BackgroundWorkScheduler());
-        MainViewModel viewModel = new MainViewModel(new FileService(), new WpfFileDialogService(), new WpfMessageService(), documentServices, new TransformService());
+        MainViewModel viewModel = new MainViewModel(new FileService(), new WpfFileDialogService(), new WpfMessageService(), documentServices, new TransformService(), new XPathService());
         Views.MainWindow window = new Views.MainWindow { DataContext = viewModel };
         window.Show();
     }

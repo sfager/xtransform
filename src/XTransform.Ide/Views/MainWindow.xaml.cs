@@ -44,6 +44,23 @@ internal sealed partial class MainWindow : Window
         }
     }
 
+    private void OnResultDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && ResultList.SelectedItem is Services.XPathItem item)
+        {
+            viewModel.GoToXPathResultCommand.Execute(item);
+        }
+    }
+
+    private void OnHistorySelected(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && sender is System.Windows.Controls.ComboBox { SelectedItem: string entry } combo)
+        {
+            viewModel.XPath.UseHistoryCommand.Execute(entry);
+            combo.SelectedItem = null;
+        }
+    }
+
     private void OnTransformDiagnosticDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (DataContext is MainViewModel viewModel && TransformList.SelectedItem is Services.TransformDiagnostic diagnostic)
