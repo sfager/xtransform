@@ -60,3 +60,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** Built on the public `XPathExpression` API from IDE-A, with `RecordSourcePositions` on; no engine change. The source is the editor's current text, parsed with the same reader settings as the transformation. Switching the source refills the bindings, discarding edits. History is in memory; persistence is IDE-H. Highlighting the node in the XML tree arrives with IDE-E.
 
 **Acceptance.** Zero warnings; 165 IDE tests pass (the real engine for the service: nodes with positions, attributes, atomic types, default and prefixed namespaces, XPST0081, XPST0003, FOAR0001, source not well-formed, cancellation, root namespace reading; view-model tests with fakes for source following, bindings, run, errors, history, live evaluation, navigation). A rendered window showed a query, its result and the detail box.
+
+## IDE-E XML tree view
+
+- [x] Done
+
+**Scope.** The left pane shows the tree of the active document: elements, attributes (first), text, comments and processing instructions, coloured by kind. An element holding only text shows it inline. Children are created when a node is first expanded, so a large document costs only what is opened. The tree is rebuilt on a background thread 500 ms after typing stops and keeps the last well-formed tree (with a note) while the text is broken, restoring what was expanded and selected. Selecting a node moves the editor's caret to it without taking keyboard focus from the tree; moving the caret (150 ms pause) selects and reveals the node under it, without moving the caret again. The context menu has "Copy XPath" and "Evaluate in XPath pane" (puts the path in the XPath tab and runs it).
+
+**Decisions.** Built from `XDocument` with line info, using the editor checker's reader settings. A node's XPath needs no namespace bindings: a namespaced element is `*:name`, an index `[n]` appears only when there are same-named siblings, and a test runs every node's path through the real XPath engine to confirm it selects exactly that node. No tree for documents over 5,000,000 characters (the status says so). Namespace declarations are not shown as attributes. Per-document tree state is not kept across tab switches.
+
+**Acceptance.** Zero warnings; 192 IDE tests pass (parser and path tests including the engine round trip; view-model tests with a fake scheduler for build, lazy children, rebuild, broken text, large documents, tree-to-editor and editor-to-tree sync, send to XPath; STA tests for caret reporting and focus-free navigation). A rendered window showed the tree open to the node under the caret.

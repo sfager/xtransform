@@ -60,6 +60,7 @@ internal sealed partial class MainViewModel : ObservableObject
         _transformService = transformService;
         Transform = new TransformViewModel(Documents, transformService, services.Scheduler);
         XPath = new XPathViewModel(Documents, xpathService, services.Scheduler);
+        Tree = new XmlTreeViewModel(services.Scheduler);
     }
 
     /// <summary>Raised when the user asks to exit and every document has been dealt with.</summary>
@@ -70,6 +71,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The XPath query pane.</summary>
     public XPathViewModel XPath { get; }
+
+    /// <summary>The XML tree of the active document.</summary>
+    public XmlTreeViewModel Tree { get; }
 
     /// <summary>The open documents, in tab order.</summary>
     public ObservableCollection<DocumentViewModel> Documents { get; } = new ObservableCollection<DocumentViewModel>();
@@ -227,6 +231,28 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Transform.FollowActiveDocument(value);
         XPath.FollowActiveDocument(value);
+        Tree.SetDocument(value);
+    }
+
+    // Puts the node's path in the XPath pane and runs it there.
+    [RelayCommand]
+    private void SendToXPath(XmlNodeViewModel? node)
+    {
+        if (node is null || node.Node is null)
+        {
+            return;
+        }
+
+        if (ActiveDocument is { Kind: DocumentKind.Xml } source)
+        {
+            XPath.SourceDocument = source;
+        }
+
+        XPath.Expression = node.XPath;
+        if (XPath.RunCommand.CanExecute(null))
+        {
+            XPath.RunCommand.Execute(null);
+        }
     }
 
     // Shows a result node in the source: activates the source tab and puts the caret at the node.

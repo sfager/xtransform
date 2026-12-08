@@ -44,6 +44,35 @@ internal sealed partial class MainWindow : Window
         }
     }
 
+    // Right-click selects the item first, so the menu acts on what is under the pointer.
+    private void OnTreeItemRightClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is System.Windows.Controls.TreeViewItem item)
+        {
+            item.IsSelected = true;
+            e.Handled = true;
+        }
+    }
+
+    private ViewModels.XmlNodeViewModel? NodeOf(object sender) =>
+        XmlTree.SelectedItem as ViewModels.XmlNodeViewModel;
+
+    private void OnCopyXPath(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (NodeOf(sender) is { Node: not null } node)
+        {
+            System.Windows.Clipboard.SetText(node.XPath);
+        }
+    }
+
+    private void OnSendToXPath(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && NodeOf(sender) is { } node)
+        {
+            viewModel.SendToXPathCommand.Execute(node);
+        }
+    }
+
     private void OnResultDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (DataContext is MainViewModel viewModel && ResultList.SelectedItem is Services.XPathItem item)
