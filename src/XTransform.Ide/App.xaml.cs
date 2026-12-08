@@ -1,0 +1,18 @@
+using System.Windows;
+using XTransform.Ide.ViewModels;
+
+namespace XTransform.Ide;
+
+/// <summary>The application. Composes the object graph by hand: services, then view models, then the main window.</summary>
+internal sealed partial class App : Application
+{
+    /// <inheritdoc />
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        MainViewModel viewModel = new MainViewModel();
+        Views.MainWindow window = new Views.MainWindow { DataContext = viewModel };
+        window.Show();
+    }
+}

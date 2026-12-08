@@ -1,0 +1,12 @@
+<Window x:Class="XTransform.Ide.Views.MainWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Title}" Width="1200" Height="800">
+    <DockPanel>
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem Content="{Binding Status}" />
+        </StatusBar>
+        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18"
+                   Text="XTransform IDE" />
+    </DockPanel>
+</Window>

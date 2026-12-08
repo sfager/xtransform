@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The XTransform IDE: a Windows-only WPF app (docs/decisions.md D5). On other operating systems the project builds an empty
+    library, so `dotnet build` of the whole solution stays green on Linux CI.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <TargetFrameworks></TargetFrameworks>
+    <OutputType>Library</OutputType>
+    <RootNamespace>XTransform.Ide</RootNamespace>
+    <AssemblyName>XTransform.Ide</AssemblyName>
+    <Description>Windows desktop IDE for editing XML and XSLT and testing XPath, built on XTransform.</Description>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+    <Compile Remove="**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XTransform\XTransform.csproj" />
+    <PackageReference Include="AvalonEdit" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="XTransform.Ide.Tests" />
+  </ItemGroup>
+
+</Project>
