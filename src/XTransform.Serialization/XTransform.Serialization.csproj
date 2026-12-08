@@ -11,6 +11,8 @@
   <ItemGroup>
     <!-- XTransform.Xslt uses SequenceNormalizer, XmlWriterReceiver, etc. -->
     <InternalsVisibleTo Include="XTransform.Xslt" />
+    <!-- The public XPathExpression API (XTransform) compiles, evaluates and serializes. -->
+    <InternalsVisibleTo Include="XTransform" />
   </ItemGroup>
 
 </Project>

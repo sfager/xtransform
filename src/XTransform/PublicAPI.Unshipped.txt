@@ -1,1 +1,44 @@
 #nullable enable
+XTransform.XPathEvaluatorOptions
+XTransform.XPathEvaluatorOptions.BaseUri.get -> System.Uri?
+XTransform.XPathEvaluatorOptions.BaseUri.init -> void
+XTransform.XPathEvaluatorOptions.DefaultElementNamespace.get -> string?
+XTransform.XPathEvaluatorOptions.DefaultElementNamespace.init -> void
+XTransform.XPathEvaluatorOptions.Namespaces.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+XTransform.XPathEvaluatorOptions.Namespaces.init -> void
+XTransform.XPathEvaluatorOptions.RecordSourcePositions.get -> bool
+XTransform.XPathEvaluatorOptions.RecordSourcePositions.init -> void
+XTransform.XPathEvaluatorOptions.ResourceResolver.get -> XTransform.IResourceResolver?
+XTransform.XPathEvaluatorOptions.ResourceResolver.init -> void
+XTransform.XPathEvaluatorOptions.XPathEvaluatorOptions() -> void
+XTransform.XPathExpression
+XTransform.XPathExpression.Evaluate(System.Xml.XmlReader! source) -> XTransform.XPathResult!
+XTransform.XPathExpression.Evaluate(System.Xml.XmlReader! source, System.Threading.CancellationToken cancellationToken) -> XTransform.XPathResult!
+XTransform.XPathExpression.Evaluate(XTransform.Xdm.XdmNode! contextNode) -> XTransform.XPathResult!
+XTransform.XPathExpression.Evaluate(XTransform.Xdm.XdmNode! contextNode, System.Threading.CancellationToken cancellationToken) -> XTransform.XPathResult!
+XTransform.XPathExpression.Text.get -> string!
+XTransform.XPathItemKind
+XTransform.XPathItemKind.Atomic = 7 -> XTransform.XPathItemKind
+XTransform.XPathItemKind.Attribute = 2 -> XTransform.XPathItemKind
+XTransform.XPathItemKind.Comment = 4 -> XTransform.XPathItemKind
+XTransform.XPathItemKind.Document = 0 -> XTransform.XPathItemKind
+XTransform.XPathItemKind.Element = 1 -> XTransform.XPathItemKind
+XTransform.XPathItemKind.Namespace = 6 -> XTransform.XPathItemKind
+XTransform.XPathItemKind.ProcessingInstruction = 5 -> XTransform.XPathItemKind
+XTransform.XPathItemKind.Text = 3 -> XTransform.XPathItemKind
+XTransform.XPathResult
+XTransform.XPathResult.Count.get -> int
+XTransform.XPathResult.Elapsed.get -> System.TimeSpan
+XTransform.XPathResult.GetEnumerator() -> System.Collections.Generic.IEnumerator<XTransform.XPathResultItem!>!
+XTransform.XPathResult.this[int index].get -> XTransform.XPathResultItem!
+XTransform.XPathResultItem
+XTransform.XPathResultItem.Column.get -> int?
+XTransform.XPathResultItem.Kind.get -> XTransform.XPathItemKind
+XTransform.XPathResultItem.Line.get -> int?
+XTransform.XPathResultItem.Node.get -> XTransform.Xdm.XdmNode?
+XTransform.XPathResultItem.StringValue.get -> string!
+XTransform.XPathResultItem.TypeName.get -> string!
+XTransform.XPathResultItem.Xml.get -> string?
+static XTransform.XPathExpression.Compile(string! expression, XTransform.XPathEvaluatorOptions? options = null) -> XTransform.XPathExpression!
+static XTransform.XPathExpression.LoadDocument(System.Xml.XmlReader! source, XTransform.XPathEvaluatorOptions? options = null) -> XTransform.Xdm.XdmNode!
+override XTransform.XPathResultItem.ToString() -> string!
