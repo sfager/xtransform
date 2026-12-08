@@ -50,7 +50,8 @@ internal sealed partial class MainViewModel : ObservableObject
     /// <param name="messages">Asks and tells the user things.</param>
     /// <param name="services">The services each document uses.</param>
     /// <param name="transformService">Runs transformations.</param>
-    public MainViewModel(IFileService files, IFileDialogService dialogs, IMessageService messages, DocumentServices services, ITransformService transformService)
+    /// <param name="xpathService">Evaluates XPath expressions.</param>
+    public MainViewModel(IFileService files, IFileDialogService dialogs, IMessageService messages, DocumentServices services, ITransformService transformService, IXPathService xpathService)
     {
         _files = files;
         _dialogs = dialogs;
@@ -58,6 +59,7 @@ internal sealed partial class MainViewModel : ObservableObject
         _services = services;
         _transformService = transformService;
         Transform = new TransformViewModel(Documents, transformService, services.Scheduler);
+        XPath = new XPathViewModel(Documents, xpathService, services.Scheduler);
     }
 
     /// <summary>Raised when the user asks to exit and every document has been dealt with.</summary>
@@ -65,6 +67,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The transformation scenario: source, stylesheet and the last result.</summary>
     public TransformViewModel Transform { get; }
+
+    /// <summary>The XPath query pane.</summary>
+    public XPathViewModel XPath { get; }
 
     /// <summary>The open documents, in tab order.</summary>
     public ObservableCollection<DocumentViewModel> Documents { get; } = new ObservableCollection<DocumentViewModel>();
@@ -218,7 +223,24 @@ internal sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    partial void OnActiveDocumentChanged(DocumentViewModel? value) => Transform.FollowActiveDocument(value);
+    partial void OnActiveDocumentChanged(DocumentViewModel? value)
+    {
+        Transform.FollowActiveDocument(value);
+        XPath.FollowActiveDocument(value);
+    }
+
+    // Shows a result node in the source: activates the source tab and puts the caret at the node.
+    [RelayCommand]
+    private void GoToXPathResult(XPathItem? item)
+    {
+        if (item is null || item.Line <= 0 || XPath.SourceDocument is not { } source)
+        {
+            return;
+        }
+
+        ActiveDocument = source;
+        source.RequestNavigation(item.Line, Math.Max(item.Column, 1));
+    }
 
     [RelayCommand]
     private void OpenOutputInNewTab(OutputViewModel? output)

@@ -164,3 +164,29 @@ internal sealed class FakeTransformService : ITransformService
         return System.Threading.Tasks.Task.FromResult(Result);
     }
 }
+
+/// <summary>Returns a canned result; with a gate it waits for the test to finish the evaluation (or cancels it).</summary>
+internal sealed class FakeXPathService : IXPathService
+{
+    public List<XPathRequest> Requests { get; } = new List<XPathRequest>();
+
+    public XPathQueryResult Result { get; set; } = new XPathQueryResult(Array.Empty<XPathItem>(), null, false, TimeSpan.FromMilliseconds(2));
+
+    public System.Threading.Tasks.TaskCompletionSource<XPathQueryResult>? Gate { get; set; }
+
+    public List<NamespaceBinding> RootNamespaces { get; } = new List<NamespaceBinding>();
+
+    public System.Threading.Tasks.Task<XPathQueryResult> EvaluateAsync(XPathRequest request, CancellationToken cancellationToken)
+    {
+        Requests.Add(request);
+        if (Gate is { } gate)
+        {
+            cancellationToken.Register(() => gate.TrySetCanceled(cancellationToken));
+            return gate.Task;
+        }
+
+        return System.Threading.Tasks.Task.FromResult(Result);
+    }
+
+    public IReadOnlyList<NamespaceBinding> ReadRootNamespaces(string sourceText) => new List<NamespaceBinding>(RootNamespaces);
+}

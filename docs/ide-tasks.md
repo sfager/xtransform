@@ -50,3 +50,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** Includes and imports resolve against the stylesheet's saved path (none for an unsaved stylesheet). Navigation to a tab that is not showing yet is kept as a pending request on the document and applied when its editor attaches. The engine needed a cancellable run, so `XsltTransformer.Transform(XmlReader?, TextWriter, CancellationToken)` was added: a public API addition, listed in `interfaces.md` and `PublicAPI.Unshipped.txt`.
 
 **Acceptance.** Zero warnings; 138 IDE tests pass (the real engine for the service: output, method, messages, result documents, static, dynamic and source errors, includes, cancellation, deep recursion; view-model scenario, auto-run and navigation tests with fakes; STA tests for highlighting, the output view and pending navigation); 3 engine tests for the new overload. A rendered window showed the highlighting, the result and the message list.
+
+## IDE-G XPath query pane
+
+- [x] Done
+
+**Scope.** The XPath tab: a source chosen from the open XML documents (it follows the active XML tab), a multi-line expression box (Ctrl+Enter runs), a namespace bindings table pre-filled from the source's root element (an empty prefix is the default element namespace; "Refresh from source" refills it), Run and Cancel, a Live option (400 ms after typing in the expression or the source stops), and a history of expressions that evaluated. The result list shows index, kind (element, attribute, ... or the atomic type such as `xs:integer`) and value; the detail box shows the selected node's XML or the atomic value; double-clicking a node shows it in the source editor at its line and column. Errors show their W3C code, and for a syntax or static error the position in the expression.
+
+**Decisions.** Built on the public `XPathExpression` API from IDE-A, with `RecordSourcePositions` on; no engine change. The source is the editor's current text, parsed with the same reader settings as the transformation. Switching the source refills the bindings, discarding edits. History is in memory; persistence is IDE-H. Highlighting the node in the XML tree arrives with IDE-E.
+
+**Acceptance.** Zero warnings; 165 IDE tests pass (the real engine for the service: nodes with positions, attributes, atomic types, default and prefixed namespaces, XPST0081, XPST0003, FOAR0001, source not well-formed, cancellation, root namespace reading; view-model tests with fakes for source following, bindings, run, errors, history, live evaluation, navigation). A rendered window showed a query, its result and the detail box.
