@@ -1,13 +1,257 @@
+using System;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using XTransform.Ide.Services;
 
 namespace XTransform.Ide.ViewModels;
 
-/// <summary>The view model of the main window.</summary>
+/// <summary>The view model of the main window: the open documents and the commands that open, save and close them.</summary>
 internal sealed partial class MainViewModel : ObservableObject
 {
+    private const int MaxRecentFiles = 10;
+
+    private const string XmlTemplate = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<root>\r\n</root>";
+
+    private const string XsltTemplate =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n" +
+        "<xsl:stylesheet version=\"2.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">\r\n" +
+        "  <xsl:output method=\"xml\" indent=\"yes\"/>\r\n" +
+        "\r\n" +
+        "  <xsl:template match=\"/\">\r\n" +
+        "  </xsl:template>\r\n" +
+        "</xsl:stylesheet>";
+
+    private readonly IFileService _files;
+    private readonly IFileDialogService _dialogs;
+    private readonly IMessageService _messages;
+    private int _untitledCount;
+
     [ObservableProperty]
-    private string _title = "XTransform IDE";
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CloseCommand))]
+    [NotifyPropertyChangedFor(nameof(Title))]
+    private DocumentViewModel? _activeDocument;
 
     [ObservableProperty]
     private string _status = "Ready";
+
+    /// <summary>Creates the main view model.</summary>
+    /// <param name="files">Reads and writes files.</param>
+    /// <param name="dialogs">Asks the user for file names.</param>
+    /// <param name="messages">Asks and tells the user things.</param>
+    public MainViewModel(IFileService files, IFileDialogService dialogs, IMessageService messages)
+    {
+        _files = files;
+        _dialogs = dialogs;
+        _messages = messages;
+    }
+
+    /// <summary>Raised when the user asks to exit and every document has been dealt with.</summary>
+    public event EventHandler? ExitRequested;
+
+    /// <summary>The open documents, in tab order.</summary>
+    public ObservableCollection<DocumentViewModel> Documents { get; } = new ObservableCollection<DocumentViewModel>();
+
+    /// <summary>Recently opened or saved files, most recent first.</summary>
+    public ObservableCollection<string> RecentFiles { get; } = new ObservableCollection<string>();
+
+    /// <summary>The window title: the active document's name and the application name.</summary>
+    public string Title => ActiveDocument is null ? "XTransform IDE" : ActiveDocument.Title + " - XTransform IDE";
+
+    /// <summary>Asks about every document with unsaved changes, in tab order.</summary>
+    /// <returns><see langword="true"/> when all are saved or discarded; <see langword="false"/> when the user cancelled or a save failed.</returns>
+    public bool TryCloseAll()
+    {
+        foreach (DocumentViewModel document in Documents.ToArray())
+        {
+            if (!TryClose(document))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Closes a document, first offering to save unsaved changes.</summary>
+    /// <param name="document">The document to close.</param>
+    /// <returns><see langword="false"/> when the user cancelled or the save failed, so the document stays open.</returns>
+    public bool TryClose(DocumentViewModel document)
+    {
+        if (document.IsDirty)
+        {
+            switch (_messages.ConfirmSave(document.Name))
+            {
+                case SaveChoice.Cancel:
+                    return false;
+                case SaveChoice.Save:
+                    if (!Save(document))
+                    {
+                        return false;
+                    }
+
+                    break;
+            }
+        }
+
+        int index = Documents.IndexOf(document);
+        Documents.Remove(document);
+        if (ReferenceEquals(ActiveDocument, document))
+        {
+            ActiveDocument = Documents.Count == 0 ? null : Documents[Math.Min(index, Documents.Count - 1)];
+        }
+
+        return true;
+    }
+
+    [RelayCommand]
+    private void NewXml() => AddUntitled(untitled => new XmlDocumentViewModel(untitled, null, XmlTemplate, new UTF8Encoding(false)));
+
+    [RelayCommand]
+    private void NewXslt() => AddUntitled(untitled => new XsltDocumentViewModel(untitled, null, XsltTemplate, new UTF8Encoding(false)));
+
+    [RelayCommand]
+    private void Open()
+    {
+        string? path = _dialogs.PickOpenFile();
+        if (path is not null)
+        {
+            OpenFile(path);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenRecent(string? path)
+    {
+        if (path is not null)
+        {
+            OpenFile(path);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasActiveDocument))]
+    private void Save()
+    {
+        if (ActiveDocument is not null)
+        {
+            Save(ActiveDocument);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasActiveDocument))]
+    private void SaveAs()
+    {
+        if (ActiveDocument is not null)
+        {
+            SaveAs(ActiveDocument);
+        }
+    }
+
+    // The tab's close button passes its document; the keyboard shortcut passes nothing and means the active one.
+    [RelayCommand(CanExecute = nameof(HasActiveDocument))]
+    private void Close(DocumentViewModel? document)
+    {
+        DocumentViewModel? target = document ?? ActiveDocument;
+        if (target is not null)
+        {
+            TryClose(target);
+        }
+    }
+
+    [RelayCommand]
+    private void Exit()
+    {
+        if (TryCloseAll())
+        {
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private bool HasActiveDocument() => ActiveDocument is not null;
+
+    private void AddUntitled(Func<string, DocumentViewModel> create)
+    {
+        _untitledCount++;
+        DocumentViewModel document = create("Untitled " + _untitledCount.ToString(CultureInfo.InvariantCulture));
+        Documents.Add(document);
+        ActiveDocument = document;
+    }
+
+    private void OpenFile(string path)
+    {
+        string fullPath = Path.GetFullPath(path);
+        DocumentViewModel? existing = Documents.FirstOrDefault(
+            d => d.FilePath is not null && string.Equals(d.FilePath, fullPath, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null)
+        {
+            ActiveDocument = existing;
+            return;
+        }
+
+        FileContent content;
+        try
+        {
+            content = _files.Read(fullPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _messages.ShowError("Cannot open file", fullPath + Environment.NewLine + Environment.NewLine + ex.Message);
+            return;
+        }
+
+        DocumentViewModel document = DocumentViewModel.ForFile(fullPath, content.Text, content.Encoding);
+        Documents.Add(document);
+        ActiveDocument = document;
+        RememberRecent(fullPath);
+        Status = "Opened " + fullPath;
+    }
+
+    private bool Save(DocumentViewModel document) =>
+        document.FilePath is null ? SaveAs(document) : WriteTo(document, document.FilePath);
+
+    private bool SaveAs(DocumentViewModel document)
+    {
+        string? path = _dialogs.PickSaveFile(document.Name);
+        return path is not null && WriteTo(document, Path.GetFullPath(path));
+    }
+
+    private bool WriteTo(DocumentViewModel document, string path)
+    {
+        try
+        {
+            _files.Write(path, document.Text, document.Encoding);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _messages.ShowError("Cannot save file", path + Environment.NewLine + Environment.NewLine + ex.Message);
+            return false;
+        }
+
+        document.MarkSaved(path);
+        OnPropertyChanged(nameof(Title));
+        RememberRecent(path);
+        Status = "Saved " + path;
+        return true;
+    }
+
+    private void RememberRecent(string path)
+    {
+        string? existing = RecentFiles.FirstOrDefault(r => string.Equals(r, path, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null)
+        {
+            RecentFiles.Remove(existing);
+        }
+
+        RecentFiles.Insert(0, path);
+        while (RecentFiles.Count > MaxRecentFiles)
+        {
+            RecentFiles.RemoveAt(RecentFiles.Count - 1);
+        }
+    }
 }
