@@ -17,6 +17,8 @@ internal sealed class MainViewModelTests
     private FakeFileService _files = null!;
     private FakeFileDialogService _dialogs = null!;
     private FakeMessageService _messages = null!;
+    private FakeWorkScheduler _scheduler = null!;
+    private DocumentServices _services = null!;
     private MainViewModel _viewModel = null!;
 
     [SetUp]
@@ -25,7 +27,9 @@ internal sealed class MainViewModelTests
         _files = new FakeFileService();
         _dialogs = new FakeFileDialogService();
         _messages = new FakeMessageService();
-        _viewModel = new MainViewModel(_files, _dialogs, _messages);
+        _scheduler = new FakeWorkScheduler();
+        _services = new DocumentServices(new XmlChecker(), _scheduler);
+        _viewModel = new MainViewModel(_files, _dialogs, _messages, _services);
         _files.Files[s_a] = new FileContent("<a/>", new UTF8Encoding(true));
         _files.Files[s_b] = new FileContent("<xsl:stylesheet/>", new UTF8Encoding(false));
     }
@@ -106,7 +110,7 @@ internal sealed class MainViewModelTests
     public void ForFile_Extension_ChoosesDocumentKind(string name, DocumentKind expected)
     {
         // Arrange / Act
-        DocumentViewModel document = DocumentViewModel.ForFile(name, "<x/>", new UTF8Encoding(false));
+        DocumentViewModel document = DocumentViewModel.ForFile(name, "<x/>", new UTF8Encoding(false), _services);
 
         // Assert
         Assert.That(document.Kind, Is.EqualTo(expected));

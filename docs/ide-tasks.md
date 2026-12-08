@@ -30,3 +30,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Not here.** `ITransformService` and `IXPathService` are defined with their implementations in IDE-F and IDE-G (nothing uses them yet); the editor dispatcher abstraction arrives with the first background work, IDE-D. Recent files are in memory only; persistence is IDE-H.
 
 **Acceptance.** `dotnet build` has zero warnings; 36 view-model and file-service tests pass with fake services; the app starts. Encoding rules: a file's byte-order mark is kept on save; a file without one is read and written as UTF-8.
+
+## IDE-D XML editing
+
+- [x] Done
+
+**Scope.** AvalonEdit editor (`XmlEditorView`) with line numbers, XML syntax highlighting, folding, word wrap (View menu), auto-close of start tags, and Format Document (Ctrl+Shift+F); live well-formedness check (400 ms after typing stops, on a background thread, cancelled by the next edit) with red squiggles, an error list in the Messages pane (double-click jumps to the position), and a status-bar summary. Each document keeps its own undo history across tab switches. A document over 20,000,000 characters is neither checked live nor folded.
+
+**Decisions.** The built-in AvalonEdit XML highlighting is used instead of a custom `.xshd` (nothing to maintain; IDE-F adds XSLT colouring on top). The checker parses the DTD's internal subset and resolves nothing external, with the engine's 10,000,000-character entity cap, matching how the engine loads source documents, instead of `DtdProcessing.Prohibit`, which would flag every file with a DOCTYPE as an error.
+
+**Acceptance.** Zero warnings; 86 IDE tests pass (checker, formatter, tag closer, validation scheduling with a fake scheduler, commands, and STA tests that load the real editor view). A rendered window showed colouring, folding, the squiggle and the status summary.

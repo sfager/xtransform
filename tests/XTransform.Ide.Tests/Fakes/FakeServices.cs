@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Text;
 using XTransform.Ide.Services;
 
@@ -64,4 +65,77 @@ internal sealed class FakeMessageService : IMessageService
     }
 
     public void ShowError(string title, string message) => Errors.Add(title);
+}
+
+/// <summary>Collects scheduled work instead of running it; <see cref="Flush"/> runs what was not cancelled, in order.</summary>
+internal sealed class FakeWorkScheduler : IWorkScheduler
+{
+    private readonly List<Job> _jobs = new List<Job>();
+
+    public int ScheduledCount { get; private set; }
+
+    public int CancelledCount { get; private set; }
+
+    public TimeSpan LastDelay { get; private set; }
+
+    public IDisposable Schedule<T>(TimeSpan delay, Func<CancellationToken, T> work, Action<T> deliver)
+    {
+        ScheduledCount++;
+        LastDelay = delay;
+        CancellationTokenSource cts = new CancellationTokenSource();
+        Job job = new Job(cts, () => deliver(work(cts.Token)));
+        _jobs.Add(job);
+        return new Handle(this, job);
+    }
+
+    /// <summary>Runs every job that is still live.</summary>
+    public void Flush()
+    {
+        foreach (Job job in _jobs.ToArray())
+        {
+            if (!job.Cts.IsCancellationRequested)
+            {
+                job.Run();
+                job.Completed = true;
+            }
+        }
+
+        _jobs.Clear();
+    }
+
+    private sealed class Job
+    {
+        public Job(CancellationTokenSource cts, Action run)
+        {
+            Cts = cts;
+            Run = run;
+        }
+
+        public CancellationTokenSource Cts { get; }
+
+        public Action Run { get; }
+
+        public bool Completed { get; set; }
+    }
+
+    private sealed class Handle : IDisposable
+    {
+        private readonly FakeWorkScheduler _owner;
+        private readonly Job _job;
+
+        public Handle(FakeWorkScheduler owner, Job job)
+        {
+            _owner = owner;
+            _job = job;
+        }
+
+        public void Dispose()
+        {
+            if (!_job.Completed && !_job.Cts.IsCancellationRequested)
+            {
+                _job.Cts.Cancel();
+                _owner.CancelledCount++;
+            }
+        }
+    }
 }
