@@ -66,9 +66,70 @@
                 <ColumnDefinition Width="380" MinWidth="200" />
             </Grid.ColumnDefinitions>
 
-            <!-- Left: the XML tree (Phase E). -->
+            <!-- Left: the XML tree of the active document. Selecting a node moves the editor's caret, and moving the caret selects the node. -->
             <GroupBox Grid.Column="0" Header="Tree" Margin="2">
-                <TextBlock Text="The XML tree appears here." Foreground="Gray" Margin="6" TextWrapping="Wrap" />
+                <DockPanel DataContext="{Binding Tree}">
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Foreground="Gray" Margin="4" TextWrapping="Wrap" />
+                    <TreeView x:Name="XmlTree" ItemsSource="{Binding Roots}" BorderThickness="0"
+                              VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
+                        <TreeView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Copy XPath" Click="OnCopyXPath" />
+                                <MenuItem Header="Evaluate in XPath pane" Click="OnSendToXPath" />
+                            </ContextMenu>
+                        </TreeView.ContextMenu>
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem">
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                                <EventSetter Event="PreviewMouseRightButtonDown" Handler="OnTreeItemRightClick" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Placeholder">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                        <TreeView.Resources>
+                            <HierarchicalDataTemplate DataType="{x:Type vm:XmlNodeViewModel}" ItemsSource="{Binding Children}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Label}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="DarkMagenta" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="Attribute">
+                                                        <Setter Property="Foreground" Value="Firebrick" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="Comment">
+                                                        <Setter Property="Foreground" Value="Green" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="Text">
+                                                        <Setter Property="Foreground" Value="Black" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="ProcessingInstruction">
+                                                        <Setter Property="Foreground" Value="Blue" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Detail, StringFormat=' = {0}'}" Foreground="Gray">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Detail}" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </HierarchicalDataTemplate>
+                        </TreeView.Resources>
+                    </TreeView>
+                </DockPanel>
             </GroupBox>
             <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch" />
 

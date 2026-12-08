@@ -88,7 +88,8 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
     /// </summary>
     /// <param name="line">The line.</param>
     /// <param name="column">The column.</param>
-    public void RequestNavigation(int line, int column)
+    /// <param name="takeFocus">Whether the editor takes the keyboard focus.</param>
+    public void RequestNavigation(int line, int column, bool takeFocus = true)
     {
         EventHandler<NavigationRequestedEventArgs>? handler = NavigationRequested;
         if (handler is null)
@@ -97,8 +98,23 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
             return;
         }
 
-        handler(this, new NavigationRequestedEventArgs(line, column));
+        handler(this, new NavigationRequestedEventArgs(line, column, takeFocus));
     }
+    /// <summary>Where the editor's caret is (1-based line and column); the tree follows it.</summary>
+    public (int Line, int Column) CaretPosition { get; private set; } = (1, 1);
+
+    /// <summary>Called by the editor when the caret moves.</summary>
+    /// <param name="line">The 1-based line.</param>
+    /// <param name="column">The 1-based column.</param>
+    public void SetCaret(int line, int column)
+    {
+        if (CaretPosition != (line, column))
+        {
+            CaretPosition = (line, column);
+            OnPropertyChanged(nameof(CaretPosition));
+        }
+    }
+
 
     /// <summary>Takes the position requested while no editor was showing this document, if any.</summary>
     /// <param name="line">The line.</param>
@@ -183,10 +199,12 @@ internal sealed class NavigationRequestedEventArgs : EventArgs
     /// <summary>Creates the event data.</summary>
     /// <param name="line">The 1-based line.</param>
     /// <param name="column">The 1-based column.</param>
-    public NavigationRequestedEventArgs(int line, int column)
+    /// <param name="takeFocus">Whether the editor takes the keyboard focus (false when the request comes from the tree, which keeps it).</param>
+    public NavigationRequestedEventArgs(int line, int column, bool takeFocus = true)
     {
         Line = line;
         Column = column;
+        TakeFocus = takeFocus;
     }
 
     /// <summary>The 1-based line.</summary>
@@ -194,4 +212,7 @@ internal sealed class NavigationRequestedEventArgs : EventArgs
 
     /// <summary>The 1-based column.</summary>
     public int Column { get; }
+
+    /// <summary>Whether the editor takes the keyboard focus.</summary>
+    public bool TakeFocus { get; }
 }

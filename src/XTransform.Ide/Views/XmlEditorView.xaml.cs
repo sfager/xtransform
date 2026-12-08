@@ -33,6 +33,7 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
         _diagnosticRenderer = new DiagnosticRenderer(Editor.TextArea.TextView);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_diagnosticRenderer);
         Editor.TextArea.TextEntered += OnTextEntered;
+        Editor.TextArea.Caret.PositionChanged += OnCaretMoved;
         _foldingTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         _foldingTimer.Tick += (_, _) => UpdateFolding();
         DataContextChanged += OnDataContextChanged;
@@ -156,6 +157,9 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
         }
     }
 
+    private void OnCaretMoved(object? sender, EventArgs e) =>
+        _viewModel?.SetCaret(Editor.TextArea.Caret.Line, Editor.TextArea.Caret.Column);
+
     private void OnNavigationRequested(object? sender, NavigationRequestedEventArgs e)
     {
         int line = Math.Clamp(e.Line, 1, Editor.Document.LineCount);
@@ -163,7 +167,10 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
         int column = Math.Clamp(e.Column, 1, documentLine.Length + 1);
         Editor.TextArea.Caret.Location = new TextLocation(line, column);
         Editor.ScrollTo(line, column);
-        Editor.Focus();
+        if (e.TakeFocus)
+        {
+            Editor.Focus();
+        }
     }
 
     private void UpdateFolding()

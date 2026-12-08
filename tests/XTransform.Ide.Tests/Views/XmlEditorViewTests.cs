@@ -162,4 +162,33 @@ internal sealed class XmlEditorViewTests
         Assert.That(view.Viewer.IsReadOnly, Is.True);
         Assert.That(view.Viewer.SyntaxHighlighting?.Name, Is.EqualTo(highlighting));
     }
+
+    [Test]
+    public void CaretMoved_InTheEditor_IsReportedToTheViewModel()
+    {
+        // Arrange
+        XmlDocumentViewModel viewModel = Create("<a>\n  <b/>\n</a>");
+        XmlEditorView view = CreateView(viewModel);
+
+        // Act
+        view.Editor.TextArea.Caret.Location = new ICSharpCode.AvalonEdit.Document.TextLocation(2, 4);
+
+        // Assert
+        Assert.That(viewModel.CaretPosition, Is.EqualTo((2, 4)));
+    }
+
+    [Test]
+    public void NavigationRequested_WithoutFocus_MovesTheCaretButLeavesFocusAlone()
+    {
+        // Arrange
+        XmlDocumentViewModel viewModel = Create("<a>\n  <b/>\n</a>");
+        XmlEditorView view = CreateView(viewModel);
+
+        // Act
+        viewModel.RequestNavigation(2, 3, takeFocus: false);
+
+        // Assert
+        Assert.That(view.Editor.TextArea.Caret.Line, Is.EqualTo(2));
+        Assert.That(view.Editor.TextArea.IsKeyboardFocused, Is.False);
+    }
 }
