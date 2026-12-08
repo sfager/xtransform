@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<!--
+  XSLT highlighting: AvalonEdit's XML rules plus a distinct colour for xsl: elements, and for the XPath in the attributes that hold
+  expressions or patterns. A stylesheet is XML, so everything else is coloured as XML.
+-->
+<SyntaxDefinition name="XSLT" extensions=".xsl;.xslt" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="Green" />
+  <Color name="CData" foreground="Blue" />
+  <Color name="DocType" foreground="Blue" />
+  <Color name="XmlDeclaration" foreground="Blue" />
+  <Color name="XmlTag" foreground="DarkMagenta" />
+  <Color name="AttributeName" foreground="Red" />
+  <Color name="AttributeValue" foreground="Blue" />
+  <Color name="XslTag" foreground="#00008B" fontWeight="bold" />
+  <Color name="XPath" foreground="#00796B" />
+  <Color name="Entity" foreground="Teal" />
+  <Color name="BrokenEntity" foreground="Olive" />
+
+  <RuleSet>
+    <Span color="Comment" multiline="true">
+      <Begin>&lt;!--</Begin>
+      <End>--&gt;</End>
+    </Span>
+    <Span color="CData" multiline="true">
+      <Begin>&lt;!\[CDATA\[</Begin>
+      <End>]]&gt;</End>
+    </Span>
+    <Span color="DocType" multiline="true">
+      <Begin>&lt;!DOCTYPE</Begin>
+      <End>&gt;</End>
+    </Span>
+    <Span color="XmlDeclaration" multiline="true">
+      <Begin>&lt;\?</Begin>
+      <End>\?&gt;</End>
+    </Span>
+
+    <!-- An xsl: start or end tag. The name is bold dark blue; attributes that hold XPath get their own colour. -->
+    <Span color="XslTag" multiline="true">
+      <Begin>&lt;/?xsl:[\w\-\.]*</Begin>
+      <End>/?&gt;</End>
+      <RuleSet>
+        <Span color="XPath" multiline="true" ruleSet="EntitySet">
+          <Begin>(?&lt;=\b(?:select|test|match|use|group-by|group-adjacent|group-starting-with|group-ending-with|count|from|value|key)\s*=\s*)"</Begin>
+          <End>"</End>
+        </Span>
+        <Span color="XPath" multiline="true" ruleSet="EntitySet">
+          <Begin>(?&lt;=\b(?:select|test|match|use|group-by|group-adjacent|group-starting-with|group-ending-with|count|from|value|key)\s*=\s*)'</Begin>
+          <End>'</End>
+        </Span>
+        <Span color="AttributeValue" multiline="true" ruleSet="EntitySet">
+          <Begin>"</Begin>
+          <End>"</End>
+        </Span>
+        <Span color="AttributeValue" multiline="true" ruleSet="EntitySet">
+          <Begin>'</Begin>
+          <End>'</End>
+        </Span>
+        <Rule color="AttributeName">[\d\w_\-\.:]+(?=(\s*=))</Rule>
+        <Rule color="XmlTag">=</Rule>
+      </RuleSet>
+    </Span>
+
+    <Span color="XmlTag" multiline="true">
+      <Begin>&lt;</Begin>
+      <End>&gt;</End>
+      <RuleSet>
+        <Span color="AttributeValue" multiline="true" ruleSet="EntitySet">
+          <Begin>"</Begin>
+          <End>"</End>
+        </Span>
+        <Span color="AttributeValue" multiline="true" ruleSet="EntitySet">
+          <Begin>'</Begin>
+          <End>'</End>
+        </Span>
+        <Rule color="AttributeName">[\d\w_\-\.:]+(?=(\s*=))</Rule>
+        <Rule color="XmlTag">=</Rule>
+      </RuleSet>
+    </Span>
+    <Import ruleSet="EntitySet" />
+  </RuleSet>
+
+  <RuleSet name="EntitySet">
+    <Rule color="Entity">&amp;[\w\d\#]+;</Rule>
+    <Rule color="BrokenEntity">&amp;</Rule>
+  </RuleSet>
+</SyntaxDefinition>

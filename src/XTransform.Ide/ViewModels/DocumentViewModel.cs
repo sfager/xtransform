@@ -20,6 +20,7 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
     private readonly string _untitledName;
     private readonly DocumentServices _services;
     private IDisposable? _pendingCheck;
+    private (int Line, int Column)? _pendingNavigation;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Title))]
@@ -81,11 +82,35 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
         IsDirty = false;
     }
 
-    /// <summary>Asks the editor to show a position (1-based line and column).</summary>
+    /// <summary>
+    /// Asks the editor to show a position (1-based line and column). When no editor is showing the document yet (its tab has just been
+    /// selected), the request is kept for <see cref="TryTakePendingNavigation"/>.
+    /// </summary>
     /// <param name="line">The line.</param>
     /// <param name="column">The column.</param>
-    public void RequestNavigation(int line, int column) =>
-        NavigationRequested?.Invoke(this, new NavigationRequestedEventArgs(line, column));
+    public void RequestNavigation(int line, int column)
+    {
+        EventHandler<NavigationRequestedEventArgs>? handler = NavigationRequested;
+        if (handler is null)
+        {
+            _pendingNavigation = (line, column);
+            return;
+        }
+
+        handler(this, new NavigationRequestedEventArgs(line, column));
+    }
+
+    /// <summary>Takes the position requested while no editor was showing this document, if any.</summary>
+    /// <param name="line">The line.</param>
+    /// <param name="column">The column.</param>
+    /// <returns><see langword="true"/> when there was a pending request.</returns>
+    public bool TryTakePendingNavigation(out int line, out int column)
+    {
+        (line, column) = _pendingNavigation ?? (0, 0);
+        bool pending = _pendingNavigation is not null;
+        _pendingNavigation = null;
+        return pending;
+    }
 
     /// <summary>Stops any check still waiting to run.</summary>
     public void Dispose()

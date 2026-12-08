@@ -13,6 +13,7 @@
         <KeyBinding Key="S" Modifiers="Ctrl+Shift" Command="{Binding SaveAsCommand}" />
         <KeyBinding Key="W" Modifiers="Ctrl" Command="{Binding CloseCommand}" />
         <KeyBinding Key="F" Modifiers="Ctrl+Shift" Command="{Binding PrettyPrintCommand}" />
+        <KeyBinding Key="F5" Command="{Binding Transform.RunCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -90,23 +91,96 @@
             <!-- Right: the tool panes (Phases F and G). -->
             <TabControl Grid.Column="4" Margin="2">
                 <TabItem Header="Transform Output">
-                    <TextBlock Text="The result of running the stylesheet appears here." Foreground="Gray" Margin="6" TextWrapping="Wrap" />
+                    <Grid DataContext="{Binding Transform}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Source" Margin="4" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="0" Grid.Column="1" Margin="4" ItemsSource="{Binding Sources}"
+                                  SelectedItem="{Binding SourceDocument}" DisplayMemberPath="Title" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Stylesheet" Margin="4" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="4" ItemsSource="{Binding Stylesheets}"
+                                  SelectedItem="{Binding StylesheetDocument}" DisplayMemberPath="Title" />
+
+                        <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="2">
+                            <Button Content="&#x25B6; Run (F5)" Margin="2" Padding="8,2" Command="{Binding RunCommand}" />
+                            <Button Content="Cancel" Margin="2" Padding="8,2" Command="{Binding RunCancelCommand}" />
+                            <CheckBox Content="Auto-run" Margin="8,4,2,2" IsChecked="{Binding AutoRun}" />
+                            <Button Content="Open in new tab" Margin="8,2,2,2" Padding="8,2"
+                                    Command="{Binding DataContext.OpenOutputInNewTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding SelectedOutput}" />
+                            <Button Content="Save as..." Margin="2" Padding="8,2"
+                                    Command="{Binding DataContext.SaveOutputAsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding SelectedOutput}" />
+                        </WrapPanel>
+
+                        <!-- The principal result, then one tab per xsl:result-document. -->
+                        <TabControl Grid.Row="3" Grid.ColumnSpan="2" ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedOutput}">
+                            <TabControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Title}" />
+                                </DataTemplate>
+                            </TabControl.ItemTemplate>
+                            <TabControl.ContentTemplate>
+                                <DataTemplate>
+                                    <views:OutputView />
+                                </DataTemplate>
+                            </TabControl.ContentTemplate>
+                        </TabControl>
+
+                        <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Margin="4" Text="{Binding Status}" TextWrapping="Wrap" />
+                    </Grid>
                 </TabItem>
                 <TabItem Header="XPath">
                     <TextBlock Text="XPath queries and their results appear here." Foreground="Gray" Margin="6" TextWrapping="Wrap" />
                 </TabItem>
                 <TabItem Header="Messages">
-                    <!-- The active document's problems; double-click one to jump to it in the editor. -->
-                    <ListView x:Name="DiagnosticsList" ItemsSource="{Binding ActiveDocument.Diagnostics}" BorderThickness="0"
-                              MouseDoubleClick="OnDiagnosticDoubleClick">
-                        <ListView.View>
-                            <GridView>
-                                <GridViewColumn Header="Line" DisplayMemberBinding="{Binding Line}" Width="50" />
-                                <GridViewColumn Header="Col" DisplayMemberBinding="{Binding Column}" Width="40" />
-                                <GridViewColumn Header="Message" DisplayMemberBinding="{Binding Message}" Width="260" />
-                            </GridView>
-                        </ListView.View>
-                    </ListView>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="2*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- The active document's problems; double-click one to jump to it in the editor. -->
+                        <GroupBox Header="Problems in this document" Grid.Row="0" Margin="2">
+                            <ListView x:Name="DiagnosticsList" ItemsSource="{Binding ActiveDocument.Diagnostics}" BorderThickness="0"
+                                      MouseDoubleClick="OnDiagnosticDoubleClick">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Line" DisplayMemberBinding="{Binding Line}" Width="50" />
+                                        <GridViewColumn Header="Col" DisplayMemberBinding="{Binding Column}" Width="40" />
+                                        <GridViewColumn Header="Message" DisplayMemberBinding="{Binding Message}" Width="260" />
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                        </GroupBox>
+                        <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" />
+
+                        <!-- Compile warnings, xsl:message output and errors from the last run; double-click to jump. -->
+                        <GroupBox Header="Transformation" Grid.Row="2" Margin="2">
+                            <ListView x:Name="TransformList" ItemsSource="{Binding Transform.Diagnostics}" BorderThickness="0"
+                                      MouseDoubleClick="OnTransformDiagnosticDoubleClick">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Type" DisplayMemberBinding="{Binding Severity}" Width="60" />
+                                        <GridViewColumn Header="Code" DisplayMemberBinding="{Binding Code}" Width="70" />
+                                        <GridViewColumn Header="Line" DisplayMemberBinding="{Binding Line}" Width="40" />
+                                        <GridViewColumn Header="Message" DisplayMemberBinding="{Binding Text}" Width="200" />
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                        </GroupBox>
+                    </Grid>
                 </TabItem>
             </TabControl>
         </Grid>

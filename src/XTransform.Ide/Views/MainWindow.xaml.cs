@@ -44,6 +44,14 @@ internal sealed partial class MainWindow : Window
         }
     }
 
+    private void OnTransformDiagnosticDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && TransformList.SelectedItem is Services.TransformDiagnostic diagnostic)
+        {
+            viewModel.GoToTransformDiagnosticCommand.Execute(diagnostic);
+        }
+    }
+
     private void OnClosing(object? sender, CancelEventArgs e)
     {
         if (DataContext is MainViewModel viewModel && !viewModel.TryCloseAll())

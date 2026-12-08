@@ -1,0 +1,358 @@
+using System;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using XTransform.Ide.Services;
+using XTransform.Ide.Tests.Fakes;
+using XTransform.Ide.ViewModels;
+
+namespace XTransform.Ide.Tests.ViewModels;
+
+[TestFixture]
+internal sealed class TransformViewModelTests
+{
+    private static readonly string[] s_outputTitles = { "Result", "x/page.html" };
+    private static readonly string[] s_rerunSources = { "<a/>", "<changed/>" };
+
+    private FakeFileService _files = null!;
+    private FakeMessageService _messages = null!;
+    private FakeWorkScheduler _scheduler = null!;
+    private FakeTransformService _service = null!;
+    private MainViewModel _main = null!;
+    private TransformViewModel _transform = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _files = new FakeFileService();
+        _scheduler = new FakeWorkScheduler();
+        _service = new FakeTransformService();
+        _messages = new FakeMessageService();
+        _main = new MainViewModel(_files, new FakeFileDialogService(), _messages, new DocumentServices(new XmlChecker(), _scheduler), _service);
+        _transform = _main.Transform;
+    }
+
+    private void OpenPair()
+    {
+        _main.NewXmlCommand.Execute(null);
+        _main.ActiveDocument!.Text = "<a/>";
+        _main.NewXsltCommand.Execute(null);
+        _main.ActiveDocument!.Text = "<xsl:stylesheet/>";
+    }
+
+    // ── Choosing the source and the stylesheet ────────────────────────────────
+
+    [Test]
+    public void Selection_ActiveTabChanges_SourceAndStylesheetFollowTheActiveTabByKind()
+    {
+        // Arrange / Act
+        OpenPair();
+
+        // Assert
+        Assert.That(_transform.SourceDocument, Is.SameAs(_main.Documents[0]));
+        Assert.That(_transform.StylesheetDocument, Is.SameAs(_main.Documents[1]));
+        Assert.That(_transform.Sources, Is.EqualTo(new[] { _main.Documents[0] }));
+        Assert.That(_transform.Stylesheets, Is.EqualTo(new[] { _main.Documents[1] }));
+        Assert.That(_transform.RunCommand.CanExecute(null), Is.True);
+    }
+
+    [Test]
+    public void Selection_ASecondXmlTabIsActivated_SourceMovesToIt()
+    {
+        // Arrange
+        OpenPair();
+
+        // Act
+        _main.NewXmlCommand.Execute(null);
+
+        // Assert
+        Assert.That(_transform.SourceDocument, Is.SameAs(_main.ActiveDocument));
+        Assert.That(_transform.Sources, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public void Selection_ChosenDocumentClosed_IsClearedAndRunIsDisabled()
+    {
+        // Arrange
+        OpenPair();
+
+        // Act
+        _messages.Choice = SaveChoice.Discard;
+        _main.TryClose(_main.Documents[0]);
+
+        // Assert
+        Assert.That(_transform.SourceDocument, Is.Null);
+        Assert.That(_transform.RunCommand.CanExecute(null), Is.False);
+    }
+
+    [Test]
+    public void Run_NothingChosen_CannotExecute()
+    {
+        // Arrange / Act / Assert
+        Assert.That(_transform.RunCommand.CanExecute(null), Is.False);
+    }
+
+    // ── Running ───────────────────────────────────────────────────────────────
+
+    [Test]
+    public async Task Run_Success_ShowsThePrincipalResultAndTimingAndSendsTheEditorsTexts()
+    {
+        // Arrange
+        OpenPair();
+        _main.Documents[0].MarkSaved(System.IO.Path.GetFullPath("in.xml"));
+
+        // Act
+        await _transform.RunCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(_service.Requests, Has.Count.EqualTo(1));
+        Assert.That(_service.Requests[0].SourceText, Is.EqualTo("<a/>"));
+        Assert.That(_service.Requests[0].StylesheetText, Is.EqualTo("<xsl:stylesheet/>"));
+        Assert.That(_service.Requests[0].SourcePath, Is.EqualTo(System.IO.Path.GetFullPath("in.xml")));
+        Assert.That(_service.Requests[0].StylesheetPath, Is.Null);
+        Assert.That(_transform.Outputs, Has.Count.EqualTo(1));
+        Assert.That(_transform.Outputs[0].Text, Is.EqualTo("<out/>"));
+        Assert.That(_transform.SelectedOutput, Is.SameAs(_transform.Outputs[0]));
+        Assert.That(_transform.Status, Does.StartWith("Transformed in 5 ms"));
+    }
+
+    [Test]
+    public async Task Run_ResultDocuments_GetTheirOwnOutputsAfterThePrincipal()
+    {
+        // Arrange
+        OpenPair();
+        _service.Result = new TransformResult(true, false, "<main/>", "xml", new[] { new ResultDocument("x/page.html", "<html/>", "html") },
+            Array.Empty<TransformDiagnostic>(), TimeSpan.Zero);
+
+        // Act
+        await _transform.RunCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(_transform.Outputs.Select(o => o.Title), Is.EqualTo(s_outputTitles));
+        Assert.That(_transform.Outputs[1].HighlightingName, Is.EqualTo("HTML"));
+    }
+
+    [Test]
+    public async Task Run_Failure_ClearsOldOutputAndListsTheErrors()
+    {
+        // Arrange
+        OpenPair();
+        await _transform.RunCommand.ExecuteAsync(null);
+        _service.Result = new TransformResult(false, false, string.Empty, "xml", Array.Empty<ResultDocument>(),
+            new[] { new TransformDiagnostic(TransformSeverity.Error, "XTSE0010", "bad", TransformOrigin.Stylesheet, null, 3, 5) }, TimeSpan.Zero);
+
+        // Act
+        await _transform.RunCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(_transform.Outputs, Is.Empty);
+        Assert.That(_transform.Diagnostics, Has.Count.EqualTo(1));
+        Assert.That(_transform.Status, Is.EqualTo("Failed: 1 error"));
+    }
+
+    [Test]
+    public async Task Run_MessagesAndSuccess_StatusCountsTheMessages()
+    {
+        // Arrange
+        OpenPair();
+        _service.Result = new TransformResult(true, false, "<o/>", "xml", Array.Empty<ResultDocument>(),
+            new[] { new TransformDiagnostic(TransformSeverity.Message, string.Empty, "hi", TransformOrigin.Stylesheet, null, 1, 1) }, TimeSpan.Zero);
+
+        // Act
+        await _transform.RunCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(_transform.Status, Does.EndWith("1 message"));
+    }
+
+    [Test]
+    public async Task Run_Cancelled_ReportsCancelledAndKeepsNoOutput()
+    {
+        // Arrange
+        OpenPair();
+        _service.Gate = new TaskCompletionSource<TransformResult>();
+        Task running = _transform.RunCommand.ExecuteAsync(null);
+        Assert.That(_transform.RunCommand.CanExecute(null), Is.False, "a run is in progress");
+
+        // Act
+        _transform.RunCancelCommand.Execute(null);
+        await running;
+
+        // Assert
+        Assert.That(_transform.Status, Is.EqualTo("Cancelled"));
+        Assert.That(_transform.Outputs, Is.Empty);
+    }
+
+    // ── Automatic runs ────────────────────────────────────────────────────────
+
+    [Test]
+    public void AutoRun_Off_EditingDoesNotScheduleARun()
+    {
+        // Arrange
+        OpenPair();
+        int before = _scheduler.ScheduledCount;
+
+        // Act
+        _main.Documents[0].Text = "<b/>";
+
+        // Assert: only the well-formedness check was scheduled
+        Assert.That(_scheduler.ScheduledCount - before, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AutoRun_On_EditingSchedulesOneRunAfterThePauseAndRunsTheLatestText()
+    {
+        // Arrange
+        OpenPair();
+        _transform.AutoRun = true;
+        _scheduler.Flush();
+        _service.Requests.Clear();
+
+        // Act
+        _main.Documents[0].Text = "<b/>";
+        _main.Documents[0].Text = "<c/>";
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_service.Requests, Has.Count.EqualTo(1));
+        Assert.That(_service.Requests[0].SourceText, Is.EqualTo("<c/>"));
+    }
+
+    [Test]
+    public void AutoRun_TurnedOff_CancelsAPendingRun()
+    {
+        // Arrange
+        OpenPair();
+        _transform.AutoRun = true;
+        _main.Documents[0].Text = "<b/>";
+
+        // Act
+        _transform.AutoRun = false;
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_service.Requests, Is.Empty);
+    }
+
+    [Test]
+    public async Task AutoRun_EditedWhileRunning_RunsAgainOnceTheRunFinishes()
+    {
+        // Arrange
+        OpenPair();
+        _transform.AutoRun = true;
+        _scheduler.Flush();
+        _service.Requests.Clear();
+        _service.Gate = new TaskCompletionSource<TransformResult>();
+        Task running = _transform.RunCommand.ExecuteAsync(null);
+
+        // Act
+        _main.Documents[0].Text = "<changed/>";
+        _service.Gate.SetResult(FakeTransformService.Ok("<o/>"));
+        await running;
+        _service.Gate = null;
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_service.Requests.Select(r => r.SourceText), Is.EqualTo(s_rerunSources));
+    }
+
+    // ── Output commands and navigation (on the main view model) ───────────────
+
+    [Test]
+    public void OpenOutputInNewTab_Output_OpensItsTextInAnUntitledDocument()
+    {
+        // Arrange
+        OpenPair();
+
+        // Act
+        _main.OpenOutputInNewTabCommand.Execute(new OutputViewModel("Result", "<r/>", "xml"));
+
+        // Assert
+        Assert.That(_main.ActiveDocument!.Text, Is.EqualTo("<r/>"));
+        Assert.That(_main.ActiveDocument.FilePath, Is.Null);
+        Assert.That(_main.ActiveDocument.IsDirty, Is.False);
+    }
+
+    [Test]
+    public void SaveOutputAs_Output_WritesUtf8WithoutBomAndSuggestsAnExtensionFromTheMethod()
+    {
+        // Arrange
+        OpenPair();
+        FakeFileDialogService dialogs = new FakeFileDialogService();
+        MainViewModel main = new MainViewModel(_files, dialogs, new FakeMessageService(), new DocumentServices(new XmlChecker(), _scheduler), _service);
+        main.NewXmlCommand.Execute(null);
+        string target = System.IO.Path.GetFullPath("out.html");
+        dialogs.SaveAnswers.Enqueue(target);
+
+        // Act
+        main.SaveOutputAsCommand.Execute(new OutputViewModel("Result", "<html/>", "html"));
+
+        // Assert
+        Assert.That(dialogs.LastSuggestedName, Is.EqualTo("Untitled 1-result.html"));
+        Assert.That(_files.Files[target].Text, Is.EqualTo("<html/>"));
+        Assert.That(_files.Files[target].Encoding.GetPreamble(), Is.Empty);
+    }
+
+    [Test]
+    public void GoToTransformDiagnostic_ErrorInTheStylesheet_ActivatesTheStylesheetAndAsksToShowThePosition()
+    {
+        // Arrange
+        OpenPair();
+        DocumentViewModel stylesheet = _transform.StylesheetDocument!;
+        _main.ActiveDocument = _main.Documents[0];
+
+        // Act
+        _main.GoToTransformDiagnosticCommand.Execute(new TransformDiagnostic(TransformSeverity.Error, "XTSE0010", "x", TransformOrigin.Stylesheet, null, 4, 7));
+
+        // Assert
+        Assert.That(_main.ActiveDocument, Is.SameAs(stylesheet));
+        Assert.That(stylesheet.TryTakePendingNavigation(out int line, out int column), Is.True, "no editor is showing it yet, so the request waits");
+        Assert.That((line, column), Is.EqualTo((4, 7)));
+    }
+
+    [Test]
+    public void GoToTransformDiagnostic_ErrorInTheSource_ActivatesTheSource()
+    {
+        // Arrange
+        OpenPair();
+
+        // Act
+        _main.GoToTransformDiagnosticCommand.Execute(new TransformDiagnostic(TransformSeverity.Error, string.Empty, "x", TransformOrigin.Source, null, 2, 1));
+
+        // Assert
+        Assert.That(_main.ActiveDocument, Is.SameAs(_transform.SourceDocument));
+    }
+
+    [Test]
+    public void GoToTransformDiagnostic_ErrorInAnOpenIncludedModule_ActivatesThatDocument()
+    {
+        // Arrange
+        OpenPair();
+        string module = System.IO.Path.GetFullPath("lib.xsl");
+        _files.Files[module] = new FileContent("<xsl:stylesheet/>", new UTF8Encoding(false));
+        _main.OpenRecentCommand.Execute(module);
+        DocumentViewModel lib = _main.ActiveDocument!;
+        _main.ActiveDocument = _main.Documents[0];
+
+        // Act
+        _main.GoToTransformDiagnosticCommand.Execute(new TransformDiagnostic(TransformSeverity.Error, "X", "x", TransformOrigin.Stylesheet, new Uri(module).AbsoluteUri, 2, 1));
+
+        // Assert
+        Assert.That(_main.ActiveDocument, Is.SameAs(lib));
+    }
+
+    [Test]
+    public void GoToTransformDiagnostic_ModuleNotOpen_DoesNothing()
+    {
+        // Arrange
+        OpenPair();
+        DocumentViewModel before = _main.ActiveDocument!;
+
+        // Act
+        _main.GoToTransformDiagnosticCommand.Execute(new TransformDiagnostic(TransformSeverity.Error, "X", "x", TransformOrigin.Stylesheet, "file:///nowhere/lib.xsl", 2, 1));
+
+        // Assert
+        Assert.That(_main.ActiveDocument, Is.SameAs(before));
+    }
+}

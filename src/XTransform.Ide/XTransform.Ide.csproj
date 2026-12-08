@@ -33,6 +33,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="$(IdeWindows)">
+    <EmbeddedResource Include="Resources\Xslt.xshd" LogicalName="XTransform.Ide.Resources.Xslt.xshd" />
     <PackageReference Include="AvalonEdit" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>

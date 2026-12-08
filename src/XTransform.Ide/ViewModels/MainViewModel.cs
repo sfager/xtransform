@@ -30,6 +30,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private readonly IFileDialogService _dialogs;
     private readonly IMessageService _messages;
     private readonly DocumentServices _services;
+    private readonly ITransformService _transformService;
     private int _untitledCount;
 
     [ObservableProperty]
@@ -48,16 +49,22 @@ internal sealed partial class MainViewModel : ObservableObject
     /// <param name="dialogs">Asks the user for file names.</param>
     /// <param name="messages">Asks and tells the user things.</param>
     /// <param name="services">The services each document uses.</param>
-    public MainViewModel(IFileService files, IFileDialogService dialogs, IMessageService messages, DocumentServices services)
+    /// <param name="transformService">Runs transformations.</param>
+    public MainViewModel(IFileService files, IFileDialogService dialogs, IMessageService messages, DocumentServices services, ITransformService transformService)
     {
         _files = files;
         _dialogs = dialogs;
         _messages = messages;
         _services = services;
+        _transformService = transformService;
+        Transform = new TransformViewModel(Documents, transformService, services.Scheduler);
     }
 
     /// <summary>Raised when the user asks to exit and every document has been dealt with.</summary>
     public event EventHandler? ExitRequested;
+
+    /// <summary>The transformation scenario: source, stylesheet and the last result.</summary>
+    public TransformViewModel Transform { get; }
 
     /// <summary>The open documents, in tab order.</summary>
     public ObservableCollection<DocumentViewModel> Documents { get; } = new ObservableCollection<DocumentViewModel>();
@@ -209,6 +216,71 @@ internal sealed partial class MainViewModel : ObservableObject
         {
             ActiveDocument.RequestNavigation(diagnostic.Line, Math.Max(diagnostic.Column, 1));
         }
+    }
+
+    partial void OnActiveDocumentChanged(DocumentViewModel? value) => Transform.FollowActiveDocument(value);
+
+    [RelayCommand]
+    private void OpenOutputInNewTab(OutputViewModel? output)
+    {
+        if (output is not null)
+        {
+            AddUntitled(untitled => new XmlDocumentViewModel(untitled, null, output.Text, new UTF8Encoding(false), _services));
+        }
+    }
+
+    [RelayCommand]
+    private void SaveOutputAs(OutputViewModel? output)
+    {
+        if (output is null)
+        {
+            return;
+        }
+
+        string baseName = Transform.SourceDocument is null ? "result" : Path.GetFileNameWithoutExtension(Transform.SourceDocument.Name) + "-result";
+        string? path = _dialogs.PickSaveFile(baseName + output.Extension);
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _files.Write(Path.GetFullPath(path), output.Text, new UTF8Encoding(false));
+            Status = "Saved " + path;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _messages.ShowError("Cannot save file", path + Environment.NewLine + Environment.NewLine + ex.Message);
+        }
+    }
+
+    // A diagnostic's position is in the source, the stylesheet, or a module the stylesheet includes; show it in whichever is open.
+    [RelayCommand]
+    private void GoToTransformDiagnostic(TransformDiagnostic? diagnostic)
+    {
+        if (diagnostic is null || diagnostic.Line <= 0)
+        {
+            return;
+        }
+
+        DocumentViewModel? target = diagnostic.Origin == TransformOrigin.Source
+            ? Transform.SourceDocument
+            : diagnostic.ModuleUri is null ? Transform.StylesheetDocument : FindOpenModule(diagnostic.ModuleUri);
+        if (target is null)
+        {
+            return;
+        }
+
+        ActiveDocument = target;
+        target.RequestNavigation(diagnostic.Line, Math.Max(diagnostic.Column, 1));
+    }
+
+    private DocumentViewModel? FindOpenModule(string moduleUri)
+    {
+        string path = Uri.TryCreate(moduleUri, UriKind.Absolute, out Uri? uri) && uri.IsFile ? uri.LocalPath : moduleUri;
+        return Documents.FirstOrDefault(d => d.FilePath is not null
+            && string.Equals(Path.GetFullPath(d.FilePath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
     }
 
     private bool HasActiveDocument() => ActiveDocument is not null;

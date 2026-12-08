@@ -23,7 +23,8 @@ internal sealed class EditingCommandTests
             new FakeFileService(),
             new FakeFileDialogService(),
             _messages,
-            new DocumentServices(new XmlChecker(), _scheduler));
+            new DocumentServices(new XmlChecker(), _scheduler),
+            new FakeTransformService());
         _viewModel.NewXmlCommand.Execute(null);
     }
 

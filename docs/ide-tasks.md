@@ -40,3 +40,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** The built-in AvalonEdit XML highlighting is used instead of a custom `.xshd` (nothing to maintain; IDE-F adds XSLT colouring on top). The checker parses the DTD's internal subset and resolves nothing external, with the engine's 10,000,000-character entity cap, matching how the engine loads source documents, instead of `DtdProcessing.Prohibit`, which would flag every file with a DOCTYPE as an error.
 
 **Acceptance.** Zero warnings; 86 IDE tests pass (checker, formatter, tag closer, validation scheduling with a fake scheduler, commands, and STA tests that load the real editor view). A rendered window showed colouring, folding, the squiggle and the status summary.
+
+## IDE-F XSLT editing and transform view
+
+- [x] Done
+
+**Scope.** XSLT highlighting (`Resources/Xslt.xshd`: the XML rules plus a colour for `xsl:` elements and for the XPath in `select`, `test`, `match`, `use` and similar attributes). A transformation scenario (`TransformViewModel`): a source and a stylesheet chosen from the open documents (they follow the active tab by kind). Run (F5) compiles and runs the editor's current text on a 256 MB-stack thread and can be cancelled; Auto-run re-runs 800 ms after typing stops. The Transform Output tab shows the principal result and one tab per `xsl:result-document` (kept in memory, never written to disk), highlighted by output method, with "Open in new tab" and "Save as...". The Messages tab lists compile warnings, `xsl:message` output and errors with their codes; double-click jumps to the stylesheet, an included module that is open, or the source.
+
+**Decisions.** Includes and imports resolve against the stylesheet's saved path (none for an unsaved stylesheet). Navigation to a tab that is not showing yet is kept as a pending request on the document and applied when its editor attaches. The engine needed a cancellable run, so `XsltTransformer.Transform(XmlReader?, TextWriter, CancellationToken)` was added: a public API addition, listed in `interfaces.md` and `PublicAPI.Unshipped.txt`.
+
+**Acceptance.** Zero warnings; 138 IDE tests pass (the real engine for the service: output, method, messages, result documents, static, dynamic and source errors, includes, cancellation, deep recursion; view-model scenario, auto-run and navigation tests with fakes; STA tests for highlighting, the output view and pending navigation); 3 engine tests for the new overload. A rendered window showed the highlighting, the result and the message list.

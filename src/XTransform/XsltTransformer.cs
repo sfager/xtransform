@@ -95,10 +95,17 @@ public sealed class XsltTransformer
     /// <summary>Transforms <paramref name="input"/>, writing the result to <paramref name="output"/> per <c>xsl:output</c> (the writer's own encoding applies).</summary>
     /// <param name="input">The source document reader, or <see langword="null"/> to start from <see cref="InitialTemplate"/>.</param>
     /// <param name="output">The destination writer.</param>
-    public void Transform(XmlReader? input, TextWriter output)
+    public void Transform(XmlReader? input, TextWriter output) => Transform(input, output, CancellationToken.None);
+
+    /// <summary>Like <see cref="Transform(XmlReader, TextWriter)"/>, and stops when <paramref name="cancellationToken"/> is cancelled.</summary>
+    /// <param name="input">The source document reader, or <see langword="null"/> to start from <see cref="InitialTemplate"/>.</param>
+    /// <param name="output">The destination writer.</param>
+    /// <param name="cancellationToken">Cancels the run; it then throws <see cref="OperationCanceledException"/>.</param>
+    /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
+    public void Transform(XmlReader? input, TextWriter output, CancellationToken cancellationToken)
     {
         Require(output, nameof(output));
-        Execute(input, (pool, settings) => OutputEmitterFactory.Create(settings, output, pool), serializing: true, cancellationToken: CancellationToken.None);
+        Execute(input, (pool, settings) => OutputEmitterFactory.Create(settings, output, pool), serializing: true, cancellationToken: cancellationToken);
     }
 
     /// <summary>Transforms <paramref name="input"/> into <paramref name="output"/>; the writer's settings, not <c>xsl:output</c>, govern formatting.</summary>
