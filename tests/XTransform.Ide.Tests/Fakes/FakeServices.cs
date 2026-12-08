@@ -16,6 +16,26 @@ internal sealed class FakeFileService : IFileService
 
     public bool FailWrites { get; set; }
 
+    private readonly Dictionary<string, DateTime> _stamps = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+    private int _clock;
+
+    /// <summary>Changes a file as another program would: new text and a later time stamp.</summary>
+    public void ChangeExternally(string path, string text)
+    {
+        Files[path] = new FileContent(text, new UTF8Encoding(false));
+        _stamps[path] = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(++_clock);
+    }
+
+    /// <summary>Deletes a file as another program would.</summary>
+    public void DeleteExternally(string path)
+    {
+        Files.Remove(path);
+        _stamps.Remove(path);
+    }
+
+    public DateTime? GetLastWriteTimeUtc(string path) =>
+        Files.ContainsKey(path) ? (_stamps.TryGetValue(path, out DateTime stamp) ? stamp : new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)) : null;
+
     public FileContent Read(string path) =>
         Files.TryGetValue(path, out FileContent? content) ? content : throw new FileNotFoundException("No such file", path);
 
@@ -27,6 +47,7 @@ internal sealed class FakeFileService : IFileService
         }
 
         Files[path] = new FileContent(text, encoding);
+        _stamps[path] = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(++_clock);
         Writes.Add(path);
     }
 }
@@ -65,6 +86,16 @@ internal sealed class FakeMessageService : IMessageService
     }
 
     public void ShowError(string title, string message) => Errors.Add(title);
+
+    public bool ConfirmAnswer { get; set; }
+
+    public List<string> Confirms { get; } = new List<string>();
+
+    public bool Confirm(string title, string message)
+    {
+        Confirms.Add(message);
+        return ConfirmAnswer;
+    }
 }
 
 /// <summary>Collects scheduled work instead of running it; <see cref="Flush"/> runs what was not cancelled, in order.</summary>

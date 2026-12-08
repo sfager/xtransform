@@ -56,6 +56,17 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
     /// <summary>Raised when something outside the editor (the error list) asks to show a position.</summary>
     public event EventHandler<NavigationRequestedEventArgs>? NavigationRequested;
 
+    /// <summary>The file's last-write time when it was last read or written by the IDE; used to notice changes made elsewhere.</summary>
+    public DateTime? DiskTimestampUtc { get; set; }
+
+    /// <summary>Replaces the text with what is on disk now; the document is clean afterwards.</summary>
+    /// <param name="text">The file's text.</param>
+    public void Reload(string text)
+    {
+        Text = text;
+        IsDirty = false;
+    }
+
     /// <summary>The encoding the document is saved with; kept from the file it was opened from.</summary>
     public Encoding Encoding { get; }
 

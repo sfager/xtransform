@@ -1,0 +1,80 @@
+# XTransform IDE: design
+
+A Windows desktop editor for XML, XSLT 2.0 and XPath 2.0 on the XTransform engine, in the spirit of XMLSpy:
+open and edit XML, edit a stylesheet and see the result of transforming the source with it, try XPath against
+the source, and browse the source as a tree. The backlog and what each part delivered is in
+[ide-tasks.md](ide-tasks.md); this page is how it is put together.
+
+Project: `src/XTransform.Ide` (WPF, `net8.0-windows`, MVVM). Tests: `tests/XTransform.Ide.Tests`. On other
+platforms both build as empty assemblies so a solution-wide `dotnet build` stays green (`IdeWindows` in the
+csproj). Run it with `dotnet run --project src/XTransform.Ide [file ...]`.
+
+## Layers
+
+```
+Views         XAML + the thin code-behind that connects window events to commands
+ViewModels    all behaviour: documents, transformation scenario, XPath pane, tree, main window
+Services      interfaces + implementations: files, dialogs, messages, checker, transform, XPath, settings, scheduler
+```
+
+References point down only. A view model never touches a WPF type; it talks to the outside world through a
+service interface, so every behaviour is testable with fakes (`tests/XTransform.Ide.Tests/Fakes`). The object
+graph is composed by hand in `App.xaml.cs`; there is no container.
+
+| Piece | What it does |
+| --- | --- |
+| `MainViewModel` | The open documents, the active one, commands (new, open, save, close, format, cycle tabs), recent files, settings capture and restore, external-change checks. Owns the three tool view models below. |
+| `DocumentViewModel` (`Xml…`, `Xslt…`) | Text, file path, encoding, dirty flag, debounced well-formedness diagnostics, caret position, pending navigation. |
+| `TransformViewModel` | A scenario: source + stylesheet chosen from the open documents (they follow the active tab), run/cancel, auto-run, the outputs and the messages. |
+| `XPathViewModel` | Source, expression, namespace bindings, run/cancel, live evaluation, results, history. |
+| `XmlTreeViewModel` | The tree of the active document; selection and caret stay in step. |
+
+## Engine use
+
+* Transformations use `XsltCompiler` / `XsltTransformer` directly (not the string-in, string-out service), so
+  the output method, `xsl:message` output, warnings and error locations are all available. The run is on a
+  dedicated 256 MB-stack thread and cancellable (`Transform(XmlReader?, TextWriter, CancellationToken)`).
+  `xsl:result-document` output is captured in memory and never written to disk.
+* XPath uses the public `XPathExpression` API with source positions recorded, so a result node can be shown
+  in the editor.
+* Source documents are parsed with the DTD's internal subset read, nothing external resolved, and entity
+  expansion capped at 10,000,000 characters, the engine's own defaults.
+* Both run on the editor's current text, not what is on disk, so unsaved edits take part.
+
+## Threading
+
+The UI thread owns view models. Anything slow (checking, parsing for the tree, transforming, evaluating) runs
+off it. `IWorkScheduler.Schedule(delay, work, deliver)` is the one primitive for "wait for typing to pause,
+work on a background thread, deliver on the UI thread, cancel if superseded"; tests substitute a scheduler they
+flush by hand, so no test sleeps. Long-running commands are async commands with cancel commands.
+
+## Persistence and robustness
+
+* Settings (`%AppData%\XTransform.Ide\settings.json`): recent files, word wrap, XPath history, the window's
+  place. A missing, damaged or hand-edited file gives defaults and never stops the IDE; writes are atomic
+  (temp file then replace) and failures are swallowed. A window place that is no longer on any screen is
+  ignored. Recent files that no longer exist are dropped when settings are applied.
+* Unsaved changes: closing a tab or the window asks per document (save, discard, cancel).
+* Changes made elsewhere: when the window is activated, each open file's last-write time is compared with the
+  time recorded when the IDE last read or wrote it. A changed file prompts to reload (warning that unsaved
+  edits would be lost); declining keeps the editor's text and marks it modified; a deleted file is marked
+  modified so closing prompts to save. Each change is asked about once. This was chosen over a
+  `FileSystemWatcher`: no threads, no duplicate events from editors that save in several steps, and it is the
+  moment the user can act on the answer.
+* Files open from the command line (`XTransform.Ide.exe a.xml b.xsl`; arguments starting with `-` are ignored) and
+  by dropping them on the window.
+* Unexpected exceptions on the UI thread are written to `%AppData%\XTransform.Ide\error.log`, the user is told
+  where it is, and the IDE carries on; exceptions on other threads and unobserved task exceptions are logged.
+  Engine and file errors that are expected (a stylesheet with an error, an unreadable file) are results shown
+  to the user, never swallowed.
+
+## Keyboard
+
+Ctrl+N / Ctrl+Shift+N new XML / XSLT, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S save as, Ctrl+W close,
+Ctrl+Tab / Ctrl+Shift+Tab next / previous document, Ctrl+Shift+F format, F5 run the transformation,
+Ctrl+Enter run the XPath expression. Key controls carry `AutomationProperties.Name` for screen readers.
+
+## Not in the IDE (yet)
+
+XSD validation, a grid view, a debugger or profiler, an HTML preview of output (it would need a web view
+package), per-document tree state across tab switches, XSLT 3.0.
