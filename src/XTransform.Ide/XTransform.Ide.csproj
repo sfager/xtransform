@@ -2,9 +2,11 @@
 
   <!--
     The XTransform IDE: a Windows-only WPF app (docs/decisions.md D5). On other operating systems the project builds an empty
-    library, so `dotnet build` of the whole solution stays green on Linux CI.
+    library with no package references (AvalonEdit is a .NET Framework package and would fail restore with NU1701), so
+    `dotnet build` of the whole solution stays green on Linux CI. Pass -p:IdeWindows=false to try that path on Windows.
   -->
   <PropertyGroup>
+    <IdeWindows Condition="'$(IdeWindows)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</IdeWindows>
     <TargetFramework>net8.0</TargetFramework>
     <TargetFrameworks></TargetFrameworks>
     <OutputType>Library</OutputType>
@@ -15,24 +17,24 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+  <PropertyGroup Condition="$(IdeWindows)">
     <TargetFramework>net8.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+  <ItemGroup Condition="!$(IdeWindows)">
     <Compile Remove="**/*.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\XTransform\XTransform.csproj" />
-    <PackageReference Include="AvalonEdit" />
-    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <InternalsVisibleTo Include="XTransform.Ide.Tests" />
   </ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="XTransform.Ide.Tests" />
+  <ItemGroup Condition="$(IdeWindows)">
+    <PackageReference Include="AvalonEdit" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
 
 </Project>

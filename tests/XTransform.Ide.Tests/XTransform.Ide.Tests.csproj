@@ -2,18 +2,19 @@
 
   <!-- View-model tests for the Windows-only IDE; an empty test assembly on other operating systems (see XTransform.Ide.csproj). -->
   <PropertyGroup>
+    <IdeWindows Condition="'$(IdeWindows)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</IdeWindows>
     <TargetFramework>net8.0</TargetFramework>
     <TargetFrameworks></TargetFrameworks>
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+  <PropertyGroup Condition="$(IdeWindows)">
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+  <ItemGroup Condition="!$(IdeWindows)">
     <Compile Remove="**/*.cs" />
   </ItemGroup>
 
