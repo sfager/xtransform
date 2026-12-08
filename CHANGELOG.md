@@ -7,6 +7,8 @@ versioning: see docs/decisions.md D4.
 
 ### Added
 - Repository scaffold: solution, projects, build configuration, CI, design docs.
+- Public standalone XPath API: `XPathExpression.Compile` / `Evaluate` / `LoadDocument`, `XPathEvaluatorOptions`, `XPathResult`, `XPathResultItem`
+  (`docs/interfaces.md`, "XPath evaluation API"). Results can carry the line and column of nodes in the source text.
 
 ## [1.0.0-rc.1] - 2026-12-02
 

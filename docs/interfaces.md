@@ -707,6 +707,86 @@ public sealed class XsltMessage
 }
 ```
 
+### XPath evaluation API
+
+Project: `XTransform`, namespace `XTransform`. Lets a host (the IDE, tools) evaluate a standalone
+XPath 2.0 expression against a document without writing a stylesheet. Wraps the internal
+`XPathParser` / `XPathCompiler` / `DynamicContext`; nothing in `XTransform.XPath` becomes public.
+
+```csharp
+public sealed class XPathEvaluatorOptions
+{
+    /// <summary>Prefix → namespace URI bindings of the static context. "xml" is always bound.</summary>
+    public IReadOnlyDictionary<string, string>? Namespaces { get; init; }
+    /// <summary>Default element/type namespace of the static context ("" when null).</summary>
+    public string? DefaultElementNamespace { get; init; }
+    /// <summary>Static base URI; also the base for fn:doc. Null: undefined.</summary>
+    public Uri? BaseUri { get; init; }
+    /// <summary>For fn:doc / fn:doc-available; default is the file-system resolver, no network (same as XsltCompilerOptions).</summary>
+    public IResourceResolver? ResourceResolver { get; init; }
+    /// <summary>When true the source tree records line and column of each node so results can be located (small memory cost).</summary>
+    public bool RecordSourcePositions { get; init; }
+}
+
+/// <summary>A compiled XPath expression. Immutable and thread-safe; compile once, evaluate many times.</summary>
+public sealed class XPathExpression
+{
+    /// <exception cref="XPathStaticException">XPST0003 (syntax), XPST0008, XPST0017, XPST0081, … with the span inside <paramref name="expression"/>.</exception>
+    public static XPathExpression Compile(string expression, XPathEvaluatorOptions? options = null);
+    public string Text { get; }
+
+    /// <summary>Loads <paramref name="source"/> and evaluates with its document node as the context item. The reader is used as given: the caller chooses DTD processing and resolution (DtdProcessing.Prohibit and a null XmlResolver are the safe choices).</summary>
+    /// <exception cref="XPathDynamicException">Dynamic errors with their W3C code (XPTY0004, FORG0001, FOAR0001, …).</exception>
+    /// <exception cref="System.OperationCanceledException">Cancelled.</exception>
+    public XPathResult Evaluate(XmlReader source);
+    public XPathResult Evaluate(XmlReader source, CancellationToken cancellationToken);   // two overloads, not an optional parameter: RS0026 allows one optional-parameter overload per name
+    /// <summary>Evaluates against an already-loaded tree (re-use across many expressions).</summary>
+    public XPathResult Evaluate(XdmNode contextNode);
+    public XPathResult Evaluate(XdmNode contextNode, CancellationToken cancellationToken);
+    /// <summary>Loads once so many expressions can run against the same document.</summary>
+    public static XdmNode LoadDocument(XmlReader source, XPathEvaluatorOptions? options = null);
+}
+
+public enum XPathItemKind { Document, Element, Attribute, Text, Comment, ProcessingInstruction, Namespace, Atomic }
+
+public sealed class XPathResultItem
+{
+    public XPathItemKind Kind { get; }
+    /// <summary>"element(item)", "attribute(id)" style label for nodes; the xs: type name for atomic values (e.g. "xs:integer").</summary>
+    public string TypeName { get; }
+    /// <summary>The string value (fn:string).</summary>
+    public string StringValue { get; }
+    /// <summary>Serialized XML of a node (indented, no declaration); null for atomic values.</summary>
+    public string? Xml { get; }
+    /// <summary>The node, or null for atomic values; valid while the tree it belongs to is alive.</summary>
+    public XdmNode? Node { get; }
+    /// <summary>1-based position in the source text; null unless RecordSourcePositions was set and the item is a node.</summary>
+    public int? Line { get; }
+    public int? Column { get; }
+}
+
+/// <summary>The result sequence, materialised. Items are in the order the expression returned them.</summary>
+public sealed class XPathResult : IReadOnlyList<XPathResultItem>
+{
+    public TimeSpan Elapsed { get; }
+}
+```
+
+Decisions:
+
+1. **Source positions** (approved). `TinyTreeBuilder.Load(XmlReader, …, recordPositions)` records the line and column of each
+   node and attribute from the reader's `IXmlLineInfo` into optional `TinyTree` arrays (`TinyTree.TryGetPosition`, internal).
+   Off by default, so ordinary transformations pay nothing. An element's position is that of its name (after `<`), an
+   attribute's that of its name; text, comment and PI nodes get the position where the reader found them. A node with no position
+   (not read from text) reports `null`.
+2. **Predeclared prefixes.** `xs`, `xsi`, `fn` and `local` are bound in every static context (XPath 2.0 §2.1.1); caller bindings
+   override them.
+3. **`xsl:`-only functions** (`current()`, `key()`, `document()`, …) are not available in a standalone expression; they raise `XPST0017`.
+4. **Variables.** No external variables yet; add `SetVariable(QName, XdmSequence)` later if needed.
+5. **Documents.** `fn:doc` and `fn:doc-available` read through `ResourceResolver` (default: local files, no network); a missing or
+   malformed document raises `FODC0002`. `fn:collection` is not supported.
+6. Untyped data only (schema-aware features are out of scope for v1).
+
 ---
 
 ## Compat API

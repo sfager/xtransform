@@ -13,6 +13,8 @@
     <!-- XTransform.Xslt needs XPathCompiler, FunctionLibrary and IStaticNamespaceResolver
          to drive use-when expression evaluation (P3-02) and later instruction compilation. -->
     <InternalsVisibleTo Include="XTransform.Xslt" />
+    <!-- The public XPathExpression API (XTransform) compiles and evaluates standalone expressions. -->
+    <InternalsVisibleTo Include="XTransform" />
   </ItemGroup>
 
 </Project>

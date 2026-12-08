@@ -43,6 +43,14 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
     private readonly List<string> _nsPrefix = new List<string>(8);
     private readonly List<string> _nsUri = new List<string>(8);
 
+    // ── Source positions (only when RecordPositions is set) ──────────────────
+    private readonly List<int> _nodeLine = new List<int>();
+    private readonly List<int> _nodeColumn = new List<int>();
+    private readonly List<int> _attrLine = new List<int>();
+    private readonly List<int> _attrColumn = new List<int>();
+    private int _currentLine;
+    private int _currentColumn;
+
     // ── Build state ──────────────────────────────────────────────────────────
     // Stack of open element (node) indices — used to link parent and patch next-sibling.
     private readonly Stack<int> _openElements = new Stack<int>(16);
@@ -84,6 +92,19 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
         _beta = new List<int>(c);
     }
 
+    /// <summary>
+    /// When true the tree records the 1-based line and column of each node and attribute (see <see cref="TinyTree.TryGetPosition"/>).
+    /// Must be set before the first event; costs two ints per node and per attribute.
+    /// </summary>
+    internal bool RecordPositions { get; set; }
+
+    /// <summary>Sets the position given to nodes added from now on (until the next call); ignored unless <see cref="RecordPositions"/> is set.</summary>
+    internal void SetPosition(int line, int column)
+    {
+        _currentLine = line;
+        _currentColumn = column;
+    }
+
     // ── IResultReceiver ──────────────────────────────────────────────────────
 
     /// <inheritdoc/>
@@ -105,6 +126,11 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
     public void StartElement(int nameCode, SourceSpan location)
     {
         ThrowIfBuilt();
+        if (RecordPositions && location.Line > 0)
+        {
+            SetPosition(location.Line, location.Column);
+        }
+
         _currentDepth++;
         int nodeIndex = AddNode((byte)XdmNodeKind.Element, (byte)_currentDepth, nameCode);
         _openElements.Push(nodeIndex);
@@ -168,6 +194,11 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
         _attrParent.Add(parentIndex);
         _attrNameCode.Add(nameCode);
         _attrValue.Add(value ?? string.Empty);
+        if (RecordPositions)
+        {
+            _attrLine.Add(location.Line);
+            _attrColumn.Add(location.Column);
+        }
 
         // xml:base sets the base URI of its element, resolved against the base URI the element would otherwise have.
         if (parentIndex > 0 && !(_nodeBaseUris is not null && _nodeBaseUris.ContainsKey(parentIndex))
@@ -489,7 +520,11 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
             _documentUri,
             _nodeBaseUris,
             _unparsedEntities,
-            _attributeFlags?.ToArray());
+            _attributeFlags?.ToArray(),
+            RecordPositions ? _nodeLine.ToArray() : null,
+            RecordPositions ? _nodeColumn.ToArray() : null,
+            RecordPositions ? _attrLine.ToArray() : null,
+            RecordPositions ? _attrColumn.ToArray() : null);
     }
 
     // ── Static factory ────────────────────────────────────────────────────────
@@ -505,7 +540,11 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
     /// whitespace-only text nodes among its children (XSLT 2.0 §4.3 xsl:strip-space), unless
     /// <c>xml:space="preserve"</c> is in effect for that element.
     /// </param>
-    public static TinyTree Load(XmlReader reader, NamePool namePool, Func<string, string, bool>? stripWhitespace = null)
+    /// <param name="recordPositions">
+    /// Record the line and column of every node and attribute, taken from the reader's <see cref="IXmlLineInfo"/>
+    /// (silently off when the reader has none).
+    /// </param>
+    public static TinyTree Load(XmlReader reader, NamePool namePool, Func<string, string, bool>? stripWhitespace = null, bool recordPositions = false)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (reader is null)
@@ -531,6 +570,8 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
 
         TinyTreeBuilder builder = new TinyTreeBuilder(namePool, baseUri);
         builder._documentUri = baseUri;
+        IXmlLineInfo? lineInfo = recordPositions ? reader as IXmlLineInfo : null;
+        builder.RecordPositions = lineInfo is not null && lineInfo.HasLineInfo();
         builder.StartDocument();
 
         // Per open element: is xml:space="preserve" in effect, and are its whitespace-only children stripped.
@@ -539,13 +580,18 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
 
         while (reader.Read())
         {
+            if (builder.RecordPositions)
+            {
+                builder.SetPosition(lineInfo!.LineNumber, lineInfo.LinePosition);
+            }
+
             switch (reader.NodeType)
             {
                 case XmlNodeType.Element:
                 {
                     int nameCode = namePool.Allocate(reader.Prefix, reader.NamespaceURI ?? string.Empty, reader.LocalName);
                     string elementName = reader.Name;
-                    builder.StartElement(nameCode, SourceSpan.None);
+                    builder.StartElement(nameCode, HereSpan(builder, lineInfo));
 
                     // Emit namespace declarations before attributes.
                     bool? spacePreserve = null;
@@ -577,7 +623,7 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
                                   && string.IsNullOrEmpty(reader.Prefix)))
                             {
                                 int attrNameCode = namePool.Allocate(reader.Prefix, reader.NamespaceURI ?? string.Empty, reader.LocalName);
-                                builder.Attribute(attrNameCode, reader.Value, SourceSpan.None);
+                                builder.Attribute(attrNameCode, reader.Value, HereSpan(builder, lineInfo));
                                 byte idFlags = (string.Equals(reader.Prefix, "xml", StringComparison.Ordinal) && string.Equals(reader.LocalName, "id", StringComparison.Ordinal))
                                     ? DtdInfo.IdFlag
                                     : dtd?.AttributeFlags(elementName, reader.Name) ?? 0;
@@ -685,6 +731,10 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
 
     // ── Private helpers ───────────────────────────────────────────────────────
 
+    // The reader's current position as a span (the attribute's own position while the reader is on an attribute), or none when not recording.
+    private static SourceSpan HereSpan(TinyTreeBuilder builder, IXmlLineInfo? lineInfo) =>
+        builder.RecordPositions ? new SourceSpan(null, lineInfo!.LineNumber, lineInfo.LinePosition) : SourceSpan.None;
+
     private readonly struct SpaceFrame
     {
         public SpaceFrame(bool preserve, bool strip)
@@ -749,6 +799,12 @@ internal sealed class TinyTreeBuilder : IResultReceiver, IUnparsedEntityReceiver
             _next[prevSibling] = nodeIndex;
         }
         _prevSiblingAtDepth[depth] = nodeIndex;
+
+        if (RecordPositions)
+        {
+            _nodeLine.Add(_currentLine);
+            _nodeColumn.Add(_currentColumn);
+        }
 
         _lastNodeIndex = nodeIndex;
         return nodeIndex;

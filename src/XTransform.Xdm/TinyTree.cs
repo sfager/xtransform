@@ -68,8 +68,16 @@ internal sealed partial class TinyTree
         string? documentUri = null,
         Dictionary<int, string>? nodeBaseUris = null,
         Dictionary<string, UnparsedEntity>? unparsedEntities = null,
-        byte[]? attributeFlags = null)
+        byte[]? attributeFlags = null,
+        int[]? nodeLine = null,
+        int[]? nodeColumn = null,
+        int[]? attrLine = null,
+        int[]? attrColumn = null)
     {
+        _nodeLine = nodeLine;
+        _nodeColumn = nodeColumn;
+        _attrLine = attrLine;
+        _attrColumn = attrColumn;
         _attributeFlags = attributeFlags;
         UnparsedEntities = unparsedEntities;
         NamePool = namePool;
@@ -98,6 +106,42 @@ internal sealed partial class TinyTree
         _nsParent = nsParent;
         _nsPrefix = nsPrefix;
         _nsUri = nsUri;
+    }
+
+    // ── Source positions (null unless the tree was built with RecordPositions) ──
+    private readonly int[]? _nodeLine;
+    private readonly int[]? _nodeColumn;
+    private readonly int[]? _attrLine;
+    private readonly int[]? _attrColumn;
+
+    /// <summary>True when the tree recorded the line and column of its nodes.</summary>
+    internal bool HasPositions => _nodeLine is not null;
+
+    /// <summary>
+    /// The 1-based line and column in the source text of a regular or attribute node. False for namespace nodes, when the tree
+    /// recorded no positions, and for a node that has none (it was not read from text).
+    /// </summary>
+    internal bool TryGetPosition(NodeHandle handle, out int line, out int column)
+    {
+        line = 0;
+        column = 0;
+        if (_nodeLine is null || handle.IsNamespace)
+        {
+            return false;
+        }
+
+        if (handle.IsAttribute)
+        {
+            line = _attrLine![handle.Index];
+            column = _attrColumn![handle.Index];
+        }
+        else
+        {
+            line = _nodeLine[handle.Index];
+            column = _nodeColumn![handle.Index];
+        }
+
+        return line > 0;
     }
 
     // ── Tree-level properties ───────────────────────────────────────────────
