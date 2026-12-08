@@ -671,6 +671,7 @@ public sealed class XsltTransformer
 
     public void Transform(Stream input, Stream output);
     public void Transform(XmlReader input, TextWriter output);
+    public void Transform(XmlReader input, TextWriter output, CancellationToken cancellationToken);   // stops with OperationCanceledException
     public void Transform(XmlReader input, XmlWriter output);
     public XdmSequence TransformToSequence(XmlReader? input);
     public Task TransformAsync(Stream input, Stream output, CancellationToken cancellationToken = default);

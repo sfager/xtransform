@@ -53,6 +53,7 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
         _viewModel = viewModel;
         TextDocument document = s_documents.GetValue(viewModel, vm => new TextDocument(vm.Text));
         Editor.Document = document;
+        Editor.SyntaxHighlighting = Highlighting.For(viewModel.Kind);
         document.TextChanged += OnDocumentTextChanged;
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.Diagnostics.CollectionChanged += OnDiagnosticsChanged;
@@ -65,6 +66,14 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
         }
 
         _diagnosticRenderer.SetDiagnostics(viewModel.Diagnostics);
+
+        // A request made while this document's tab was being selected (the error list jumping to another document) waits here.
+        if (viewModel.TryTakePendingNavigation(out int line, out int column))
+        {
+            Dispatcher.BeginInvoke(
+                DispatcherPriority.Loaded,
+                new Action(() => OnNavigationRequested(viewModel, new NavigationRequestedEventArgs(line, column))));
+        }
     }
 
     private void Detach()

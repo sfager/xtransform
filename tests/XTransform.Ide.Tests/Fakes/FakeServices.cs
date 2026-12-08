@@ -139,3 +139,28 @@ internal sealed class FakeWorkScheduler : IWorkScheduler
         }
     }
 }
+
+/// <summary>Returns a canned result; with a gate it waits for the test to finish the run (or cancels it).</summary>
+internal sealed class FakeTransformService : ITransformService
+{
+    public List<TransformRequest> Requests { get; } = new List<TransformRequest>();
+
+    public TransformResult Result { get; set; } = Ok("<out/>");
+
+    public System.Threading.Tasks.TaskCompletionSource<TransformResult>? Gate { get; set; }
+
+    public static TransformResult Ok(string output, string method = "xml") =>
+        new TransformResult(true, false, output, method, Array.Empty<ResultDocument>(), Array.Empty<TransformDiagnostic>(), TimeSpan.FromMilliseconds(5));
+
+    public System.Threading.Tasks.Task<TransformResult> RunAsync(TransformRequest request, CancellationToken cancellationToken)
+    {
+        Requests.Add(request);
+        if (Gate is { } gate)
+        {
+            cancellationToken.Register(() => gate.TrySetCanceled(cancellationToken));
+            return gate.Task;
+        }
+
+        return System.Threading.Tasks.Task.FromResult(Result);
+    }
+}

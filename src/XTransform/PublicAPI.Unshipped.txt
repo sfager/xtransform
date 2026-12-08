@@ -42,3 +42,4 @@ XTransform.XPathResultItem.Xml.get -> string?
 static XTransform.XPathExpression.Compile(string! expression, XTransform.XPathEvaluatorOptions? options = null) -> XTransform.XPathExpression!
 static XTransform.XPathExpression.LoadDocument(System.Xml.XmlReader! source, XTransform.XPathEvaluatorOptions? options = null) -> XTransform.Xdm.XdmNode!
 override XTransform.XPathResultItem.ToString() -> string!
+XTransform.XsltTransformer.Transform(System.Xml.XmlReader? input, System.IO.TextWriter! output, System.Threading.CancellationToken cancellationToken) -> void

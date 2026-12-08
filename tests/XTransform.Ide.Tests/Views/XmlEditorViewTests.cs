@@ -19,7 +19,7 @@ internal sealed class XmlEditorViewTests
     private static XmlDocumentViewModel Create(string text) =>
         new XmlDocumentViewModel("Untitled 1", null, text, new UTF8Encoding(false), new DocumentServices(new XmlChecker(), new FakeWorkScheduler()));
 
-    private static XmlEditorView CreateView(XmlDocumentViewModel viewModel)
+    private static XmlEditorView CreateView(DocumentViewModel viewModel)
     {
         _ = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         XmlEditorView view = new XmlEditorView { DataContext = viewModel };
@@ -114,5 +114,52 @@ internal sealed class XmlEditorViewTests
 
         // Assert
         Assert.That(view.Editor.TextArea.Caret.Line, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void DataContext_XsltDocument_UsesTheXsltHighlighting()
+    {
+        // Arrange
+        XsltDocumentViewModel viewModel = new XsltDocumentViewModel("s", null, "<xsl:stylesheet/>", new UTF8Encoding(false), new DocumentServices(new XmlChecker(), new FakeWorkScheduler()));
+
+        // Act
+        XmlEditorView view = CreateView(viewModel);
+
+        // Assert
+        Assert.That(view.Editor.SyntaxHighlighting?.Name, Is.EqualTo("XSLT"));
+    }
+
+    [Test]
+    public void NavigationRequested_BeforeTheEditorExists_IsAppliedWhenTheEditorAttaches()
+    {
+        // Arrange: the error list asks to show a position in a document whose tab has not been shown yet
+        XmlDocumentViewModel viewModel = Create("<a>\n  <b/>\n</a>");
+        viewModel.RequestNavigation(2, 4);
+
+        // Act
+        XmlEditorView view = CreateView(viewModel);
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => { }));
+
+        // Assert
+        Assert.That(view.Editor.TextArea.Caret.Line, Is.EqualTo(2));
+        Assert.That(view.Editor.TextArea.Caret.Column, Is.EqualTo(4));
+        Assert.That(viewModel.TryTakePendingNavigation(out _, out _), Is.False, "the pending request was consumed");
+    }
+
+    [TestCase("xml", "<a/>", "XML")]
+    [TestCase("html", "<p/>", "HTML")]
+    [TestCase("text", "plain", null)]
+    public void OutputView_Output_ShowsReadOnlyTextWithHighlightingForItsMethod(string method, string text, string? highlighting)
+    {
+        // Arrange
+        _ = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+
+        // Act
+        OutputView view = new OutputView { DataContext = new OutputViewModel("Result", text, method) };
+
+        // Assert
+        Assert.That(view.Viewer.Text, Is.EqualTo(text));
+        Assert.That(view.Viewer.IsReadOnly, Is.True);
+        Assert.That(view.Viewer.SyntaxHighlighting?.Name, Is.EqualTo(highlighting));
     }
 }

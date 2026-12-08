@@ -292,6 +292,62 @@ internal sealed class XsltPublicApiTests
     }
 
     [Test]
+    public void Transform_XmlReaderToTextWriterWithToken_ProducesTheSameOutputAsWithout()
+    {
+        // Arrange
+        XsltExecutable exe = Compile(ListStylesheet);
+        const string input = "<doc><item>a</item></doc>";
+
+        // Act
+        StringWriter withToken = new StringWriter();
+        using (XmlReader reader = XmlReader.Create(new StringReader(input)))
+        {
+            exe.CreateTransformer().Transform(reader, withToken, CancellationToken.None);
+        }
+
+        StringWriter without = new StringWriter();
+        using (XmlReader reader = XmlReader.Create(new StringReader(input)))
+        {
+            exe.CreateTransformer().Transform(reader, without);
+        }
+
+        // Assert
+        Assert.That(withToken.ToString(), Is.EqualTo(without.ToString()));
+    }
+
+    [Test]
+    public void Transform_XmlReaderToTextWriterWithCancelledToken_ThrowsOperationCanceledException()
+    {
+        // Arrange
+        XsltExecutable exe = Compile(ListStylesheet);
+        using CancellationTokenSource cts = new CancellationTokenSource();
+        cts.Cancel();
+        using XmlReader reader = XmlReader.Create(new StringReader("<doc><item>a</item></doc>"));
+
+        // Act / Assert
+        Assert.Throws<OperationCanceledException>(() => exe.CreateTransformer().Transform(reader, new StringWriter(), cts.Token));
+    }
+
+    [Test]
+    public void Transform_XmlReaderToTextWriterCancelledWhileRunning_StopsALongLoop()
+    {
+        // Arrange: a loop that would run for a very long time
+        XsltExecutable exe = Compile(
+            "<xsl:stylesheet version='2.0' xmlns:xsl='" + XsltNs + "'><xsl:template match='/'>" +
+            "<xsl:for-each select='1 to 2000000000'><xsl:value-of select='.'/></xsl:for-each></xsl:template></xsl:stylesheet>");
+        using CancellationTokenSource cts = new CancellationTokenSource();
+        using XmlReader reader = XmlReader.Create(new StringReader("<doc/>"));
+        cts.CancelAfter(TimeSpan.FromMilliseconds(100));
+        Stopwatch timer = Stopwatch.StartNew();
+
+        // Act
+        Assert.Throws<OperationCanceledException>(() => exe.CreateTransformer().Transform(reader, TextWriter.Null, cts.Token));
+
+        // Assert
+        Assert.That(timer.Elapsed, Is.LessThan(TimeSpan.FromSeconds(20)));
+    }
+
+    [Test]
     public void ExtensionFunction_InNoNamespace_IsRejected()
     {
         Assert.That(

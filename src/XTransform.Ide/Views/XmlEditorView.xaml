@@ -4,7 +4,6 @@
              xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit">
     <avalon:TextEditor x:Name="Editor"
                        ShowLineNumbers="True" FontFamily="Consolas" FontSize="13"
-                       SyntaxHighlighting="XML"
                        HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                        WordWrap="{Binding DataContext.WordWrap, RelativeSource={RelativeSource AncestorType=Window}}" />
 </UserControl>
