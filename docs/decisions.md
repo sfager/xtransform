@@ -132,6 +132,9 @@ Throwing is therefore the right model and costs nothing on the success path.
 
 - Libraries target `net8.0;netstandard2.0;net462`. Tests target `net8.0` everywhere and
   add `net462` on Windows. The CLI, conformance harness and benchmarks are `net8.0` only.
+- The IDE (`src/XTransform.Ide`) and its tests are Windows-only WPF: `net8.0-windows`, `UseWPF`. On other operating systems both
+  projects evaluate to `net8.0` with no sources (an empty library and an empty test assembly), so `dotnet build` and `dotnet test`
+  of the whole solution stay green on Linux CI; the IDE is built and tested only on the Windows CI job.
 - Write code against the `netstandard2.0` surface. Use `#if NET8_0_OR_GREATER` only for
   measured hot-path optimisations, and keep both branches covered by tests.
 - Compiler-feature polyfills (nullable attributes, `init`, `required`, `IsExternalInit`,
@@ -154,3 +157,10 @@ Throwing is therefore the right model and costs nothing on the success path.
 Runtime dependencies are limited to `System.Memory` and `Microsoft.Bcl.AsyncInterfaces`
 on older targets. Adding any package — runtime, test or tooling — needs Stephen's approval
 and an entry here. Versions are pinned centrally in `Directory.Packages.props`.
+
+IDE packages (approved by Stephen, referenced only by `src/XTransform.Ide`; never by a library):
+
+| Package | Version | Why |
+| --- | --- | --- |
+| `AvalonEdit` | 6.3.1.120 | Text editor control with syntax highlighting, folding and line numbers; writing one would be a project of its own. |
+| `CommunityToolkit.Mvvm` | 8.4.0 | Source-generated `ObservableObject` / `[RelayCommand]`, which removes MVVM boilerplate and is compile-time only. |

@@ -11,6 +11,7 @@ Owner: Stephen Fager. Repository: https://github.com/sfager/xtransform.
 | [docs/decisions.md](docs/decisions.md) | Binding rules: phase gates, test-suite pins and filters, error model, versioning, target frameworks, dependencies |
 | [docs/interfaces.md](docs/interfaces.md) | Signatures of the core types — implement these exactly |
 | [docs/phase-1-tasks.md](docs/phase-1-tasks.md) | The current backlog, in order, with acceptance criteria |
+| [docs/ide-tasks.md](docs/ide-tasks.md) | The IDE backlog (WPF XML / XSLT / XPath editor) |
 
 When these documents and this file disagree, decisions.md wins, then interfaces.md, then
 design.md. If you find a real conflict or a gap, stop and ask rather than guessing; if the
@@ -53,8 +54,10 @@ src/XTransform.Xslt            stylesheet reader, XSLT compiler and runtime
 src/XTransform                 public API
 src/XTransform.Compat          drop-in XslCompiledTransform replacement
 src/XTransform.Cli             `xtransform` dotnet tool (net8.0)
+src/XTransform.Ide             Windows WPF IDE (net8.0-windows; MVVM): XML/XSLT editing, XPath testing
 src/XTransform.Service         service library for XQuery, XPath, and XSLT tools
 tests/XTransform.Tests         unit tests (NUnit)
+tests/XTransform.Ide.Tests     IDE view-model tests (Windows; empty elsewhere)
 tests/XTransform.Conformance   W3C QT3 / XSLT suite harness
 bench/XTransform.Benchmarks    BenchmarkDotNet
 eng/                           scripts and test-suite pins
@@ -62,7 +65,7 @@ docs/                          design, decisions, interfaces, task lists
 ```
 
 References only point downward: Xdm ← XPath ← Xslt → Serialization → Xdm; XTransform ← Xslt;
-Compat and Cli ← XTransform. Never add a reference that points back up.
+Compat, Cli and Ide ← XTransform. Never add a reference that points back up.
 
 Central build config: `Directory.Build.props` (version prefix/suffix, common properties),
 `Directory.Packages.props` (all NuGet version pins). `InternalsVisibleTo` in each src project
