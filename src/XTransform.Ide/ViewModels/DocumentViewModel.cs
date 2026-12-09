@@ -153,6 +153,26 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
         ScheduleCheck(ValidationDelay);
     }
 
+    /// <summary>Schemas the user chose for this document; they replace the document's own <c>xsi:schemaLocation</c> hints. Empty when none.</summary>
+    public System.Collections.Generic.IReadOnlyList<string> SchemaPaths { get; private set; } = Array.Empty<string>();
+
+    /// <summary>Validates against <paramref name="paths"/> instead of the schemas the document names, and checks again now.</summary>
+    /// <param name="paths">The XSD files.</param>
+    public void AssignSchemas(System.Collections.Generic.IReadOnlyList<string> paths)
+    {
+        SchemaPaths = paths;
+        OnPropertyChanged(nameof(SchemaPaths));
+        ScheduleCheck(TimeSpan.Zero);
+    }
+
+    /// <summary>Goes back to the schemas the document names, and checks again now.</summary>
+    public void ClearSchemas() => AssignSchemas(Array.Empty<string>());
+
+    /// <summary>Checks the document now instead of waiting for a pause in typing.</summary>
+    public void ValidateNow() => ScheduleCheck(TimeSpan.Zero);
+
+    private sealed record CheckOutcome(System.Collections.Generic.IReadOnlyList<DocumentDiagnostic> Diagnostics, ValidationOutcome? Schema);
+
     // Each edit replaces the check that was waiting, so only a pause in typing causes a parse.
     private void ScheduleCheck(TimeSpan delay)
     {
@@ -167,24 +187,56 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
         }
 
         string snapshot = Text;
+        SchemaSource schemaSource = new SchemaSource(FilePath, SchemaPaths);
+        IXmlValidator? validator = Kind == DocumentKind.Xml ? _services.Validator : null;
         ValidationSummary = "Checking...";
         _pendingCheck = _services.Scheduler.Schedule(
             delay,
-            token => _services.Checker.Check(snapshot, token),
-            result => ApplyDiagnostics(result));
+            token =>
+            {
+                System.Collections.Generic.IReadOnlyList<DocumentDiagnostic> wellFormed = _services.Checker.Check(snapshot, token);
+                if (wellFormed.Count > 0 || validator is null)
+                {
+                    return new CheckOutcome(wellFormed, null);
+                }
+
+                ValidationOutcome schema = validator.Validate(snapshot, schemaSource, token);
+                return new CheckOutcome(schema.Diagnostics, schema);
+            },
+            ApplyOutcome);
     }
 
-    private void ApplyDiagnostics(System.Collections.Generic.IReadOnlyList<DocumentDiagnostic> result)
+    private void ApplyOutcome(CheckOutcome outcome)
     {
         Diagnostics.Clear();
-        foreach (DocumentDiagnostic diagnostic in result)
+        int errors = 0;
+        foreach (DocumentDiagnostic diagnostic in outcome.Diagnostics)
         {
             Diagnostics.Add(diagnostic);
+            if (diagnostic.Severity == DiagnosticSeverity.Error)
+            {
+                errors++;
+            }
         }
 
-        ValidationSummary = result.Count == 0
-            ? "Well-formed"
-            : result.Count.ToString(CultureInfo.InvariantCulture) + (result.Count == 1 ? " error" : " errors");
+        if (errors > 0)
+        {
+            ValidationSummary = errors.ToString(CultureInfo.InvariantCulture) + (errors == 1 ? " error" : " errors");
+        }
+        else if (outcome.Schema is null)
+        {
+            ValidationSummary = "Well-formed";
+        }
+        else if (!outcome.Schema.SchemaApplied)
+        {
+            ValidationSummary = "Well-formed (no schema)";
+        }
+        else
+        {
+            int warnings = outcome.Diagnostics.Count;
+            ValidationSummary = "Valid against " + outcome.Schema.SchemaName
+                + (warnings == 0 ? string.Empty : " (" + warnings.ToString(CultureInfo.InvariantCulture) + (warnings == 1 ? " warning)" : " warnings)"));
+        }
     }
 
     /// <summary>Creates the document type that suits a file name: XSLT for <c>.xsl</c> and <c>.xslt</c>, XML otherwise.</summary>

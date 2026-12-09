@@ -6,6 +6,7 @@ versioning: see docs/decisions.md D4.
 ## [Unreleased]
 
 ### Added
+- IDE: XSD validation of XML documents (schema named by `xsi:schemaLocation` or chosen with XML > Assign Schema, F8 to validate); problems appear live (`docs/ide-design.md`).
 - IDE: settings that persist between runs, reload prompts for files changed elsewhere, drag-and-drop and command-line opening, Ctrl+Tab between documents, an error log for unexpected exceptions (`docs/ide-design.md`).
 - `XsltTransformer.Transform(XmlReader?, TextWriter, CancellationToken)`: a cancellable run.
 - Repository scaffold: solution, projects, build configuration, CI, design docs.

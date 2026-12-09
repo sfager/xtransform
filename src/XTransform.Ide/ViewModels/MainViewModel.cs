@@ -39,6 +39,9 @@ internal sealed partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand))]
     [NotifyCanExecuteChangedFor(nameof(PrettyPrintCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AssignSchemaCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ClearSchemaCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyPropertyChangedFor(nameof(Title))]
     private DocumentViewModel? _activeDocument;
 
@@ -216,6 +219,32 @@ internal sealed partial class MainViewModel : ObservableObject
         {
             _messages.ShowError("Cannot format", "The document is not well-formed XML." + Environment.NewLine + Environment.NewLine + ex.Message);
         }
+    }
+
+    private bool IsXmlActive() => ActiveDocument?.Kind == DocumentKind.Xml;
+
+    // Schemas apply to XML documents only; a stylesheet is not validated against an XSD.
+    [RelayCommand(CanExecute = nameof(IsXmlActive))]
+    private void AssignSchema()
+    {
+        string? path = _dialogs.PickSchemaFile();
+        if (path is not null && ActiveDocument is not null)
+        {
+            ActiveDocument.AssignSchemas(new[] { path });
+            Status = "Validating " + ActiveDocument.Name + " against " + System.IO.Path.GetFileName(path);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsXmlActive))]
+    private void ClearSchema()
+    {
+        ActiveDocument?.ClearSchemas();
+    }
+
+    [RelayCommand(CanExecute = nameof(IsXmlActive))]
+    private void Validate()
+    {
+        ActiveDocument?.ValidateNow();
     }
 
     // The error list passes the diagnostic the user chose; the editor of the active document scrolls to it.

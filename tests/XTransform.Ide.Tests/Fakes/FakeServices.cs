@@ -61,7 +61,11 @@ internal sealed class FakeFileDialogService : IFileDialogService
 
     public string? LastSuggestedName { get; private set; }
 
+    public Queue<string?> SchemaAnswers { get; } = new Queue<string?>();
+
     public string? PickOpenFile() => OpenAnswers.Count > 0 ? OpenAnswers.Dequeue() : null;
+
+    public string? PickSchemaFile() => SchemaAnswers.Count > 0 ? SchemaAnswers.Dequeue() : null;
 
     public string? PickSaveFile(string suggestedName)
     {

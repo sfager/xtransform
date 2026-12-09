@@ -80,3 +80,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** Changes on disk are noticed on window activation, not with a `FileSystemWatcher` (see `ide-design.md`). Dirty-document prompts on close already existed from IDE-C and are unchanged. JSON through `System.Text.Json` (part of the net8.0 framework: no new package). A window place that is not on any screen is ignored.
 
 **Acceptance.** Zero warnings; 223 IDE tests pass (settings round trip, damaged and hand-edited files, unwritable location, error log, restore and caps, command-line and drop opening, every branch of the external-change check, document cycling, window placement on and off screen).
+
+## IDE-I XSD validation
+
+- [x] Done
+
+**Scope.** XML documents are validated against XML Schema after the well-formedness check, live (400 ms pause) and with F8. The schema is named by `xsi:schemaLocation` / `xsi:noNamespaceSchemaLocation` (relative to the file) or inline, or chosen per document with XML > Assign Schema..., which overrides the hints. Problems show in the Problems list and as squiggles (red errors, amber warnings); the status line says "Valid against ...", "N errors" or "Well-formed (no schema)".
+
+**Decisions.** `System.Xml.Schema` only: no package, project or public API, and the engine stays non-schema-aware. Local files only (a remote schema location is a warning, not a fetch). A problem in a schema file has no position (line 0) and names the file. 200-problem cap. The assigned schema is not persisted across runs. Stylesheets are not validated.
+
+**Acceptance.** Zero warnings; IDE tests pass (validator on real XSDs: valid, bad value with line and column, unexpected element, relative and chosen schemas, chosen beats hint, remote not fetched, missing and broken schema, cap, cancellation, cache invalidation; view-model tests for sequencing, summaries and commands).

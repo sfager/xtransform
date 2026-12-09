@@ -10,7 +10,8 @@ namespace XTransform.Ide.Views;
 /// <summary>Draws a red wavy underline under the place each diagnostic points at.</summary>
 internal sealed class DiagnosticRenderer : IBackgroundRenderer
 {
-    private static readonly Pen s_pen = CreatePen();
+    private static readonly Pen s_pen = CreatePen(Brushes.Red);
+    private static readonly Pen s_warningPen = CreatePen(Brushes.DarkOrange);
 
     private readonly TextView _textView;
     private IReadOnlyList<DocumentDiagnostic> _diagnostics = System.Array.Empty<DocumentDiagnostic>();
@@ -54,7 +55,7 @@ internal sealed class DiagnosticRenderer : IBackgroundRenderer
             TextSegment segment = new TextSegment { StartOffset = offset, Length = UnderlineLength(document, line, offset) };
             foreach (Rect rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment))
             {
-                DrawSquiggle(drawingContext, rect);
+                DrawSquiggle(drawingContext, rect, diagnostic.Severity == DiagnosticSeverity.Warning ? s_warningPen : s_pen);
             }
         }
     }
@@ -79,7 +80,7 @@ internal sealed class DiagnosticRenderer : IBackgroundRenderer
 
     private static bool IsTokenChar(char c) => char.IsLetterOrDigit(c) || c == ':' || c == '_' || c == '-' || c == '.';
 
-    private static void DrawSquiggle(DrawingContext drawingContext, Rect rect)
+    private static void DrawSquiggle(DrawingContext drawingContext, Rect rect, Pen pen)
     {
         const double step = 2.0;
         double y = rect.Bottom - 1;
@@ -96,12 +97,12 @@ internal sealed class DiagnosticRenderer : IBackgroundRenderer
         }
 
         geometry.Freeze();
-        drawingContext.DrawGeometry(null, s_pen, geometry);
+        drawingContext.DrawGeometry(null, pen, geometry);
     }
 
-    private static Pen CreatePen()
+    private static Pen CreatePen(Brush brush)
     {
-        Pen pen = new Pen(Brushes.Red, 1);
+        Pen pen = new Pen(brush, 1);
         pen.Freeze();
         return pen;
     }

@@ -29,7 +29,7 @@ internal sealed partial class App : Application
         };
 
         JsonSettingsService settings = new JsonSettingsService(JsonSettingsService.DefaultPath);
-        DocumentServices documentServices = new DocumentServices(new XmlChecker(), new BackgroundWorkScheduler());
+        DocumentServices documentServices = new DocumentServices(new XmlChecker(), new BackgroundWorkScheduler(), new XmlValidator());
         MainViewModel viewModel = new MainViewModel(new FileService(), new WpfFileDialogService(), new WpfMessageService(), documentServices, new TransformService(), new XPathService());
         AppSettings saved = settings.Load();
         viewModel.ApplySettings(saved);

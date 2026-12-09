@@ -15,6 +15,7 @@
         <KeyBinding Key="W" Modifiers="Ctrl" Command="{Binding CloseCommand}" />
         <KeyBinding Key="F" Modifiers="Ctrl+Shift" Command="{Binding PrettyPrintCommand}" />
         <KeyBinding Key="F5" Command="{Binding Transform.RunCommand}" />
+        <KeyBinding Key="F8" Command="{Binding ValidateCommand}" />
         <KeyBinding Key="Tab" Modifiers="Ctrl" Command="{Binding NextDocumentCommand}" />
         <KeyBinding Key="Tab" Modifiers="Ctrl+Shift" Command="{Binding PreviousDocumentCommand}" />
     </Window.InputBindings>
@@ -47,6 +48,11 @@
             </MenuItem>
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Format Document" InputGestureText="Ctrl+Shift+F" Command="{Binding PrettyPrintCommand}" />
+            </MenuItem>
+            <MenuItem Header="_XML">
+                <MenuItem Header="_Validate" InputGestureText="F8" Command="{Binding ValidateCommand}" />
+                <MenuItem Header="_Assign Schema..." Command="{Binding AssignSchemaCommand}" />
+                <MenuItem Header="_Clear Schema" Command="{Binding ClearSchemaCommand}" />
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="_Word Wrap" IsCheckable="True" IsChecked="{Binding WordWrap, Mode=TwoWay}" />
