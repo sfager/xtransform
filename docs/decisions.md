@@ -164,3 +164,4 @@ IDE packages (approved by Stephen, referenced only by `src/XTransform.Ide`; neve
 | --- | --- | --- |
 | `AvalonEdit` | 6.3.1.120 | Text editor control with syntax highlighting, folding and line numbers; writing one would be a project of its own. |
 | `CommunityToolkit.Mvvm` | 8.4.0 | Source-generated `ObservableObject` / `[RelayCommand]`, which removes MVVM boilerplate and is compile-time only. |
+| `Microsoft.Web.WebView2` | 1.0.4370.26 | Renders an HTML result in the output preview with the Edge engine; the alternative (the old Internet Explorer `WebBrowser` control) cannot show modern HTML or CSS. Needs the WebView2 runtime on the user's machine; the IDE falls back to the source view when it is missing. |

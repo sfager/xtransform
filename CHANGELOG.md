@@ -11,6 +11,7 @@ versioning: see docs/decisions.md D4.
 - IDE: the XML tree remembers what was open and selected in each document when you switch tabs and back.
 - IDE: a Text | Grid switch on XML documents shows repeating elements as a table (`docs/ide-design.md`).
 - IDE: grid cells can be edited (values, and filling gaps); each edit changes only that spot in the text and is one undo step.
+- IDE: HTML and XHTML results can be previewed as a web page (Source | Preview); the preview is locked down: no scripts, no navigation, no outside requests. Adds the `Microsoft.Web.WebView2` package.
 - IDE: settings that persist between runs, reload prompts for files changed elsewhere, drag-and-drop and command-line opening, Ctrl+Tab between documents, an error log for unexpected exceptions (`docs/ide-design.md`).
 - `XsltTransformer.Transform(XmlReader?, TextWriter, CancellationToken)`: a cancellable run.
 - Repository scaffold: solution, projects, build configuration, CI, design docs.

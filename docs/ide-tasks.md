@@ -130,3 +130,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** Edits are targeted text changes (`XmlTextEdits`) computed from the parser's line and column, so nothing else in the document moves; no reserialising. A new `DocumentViewModel.ApplyEdit`; `XmlEditorView` now replaces only the differing middle of its text when the view model changes it from outside (one undo step, caret kept; pretty-print benefits too). Edits are refused when the text no longer matches what the grid was built from. No new package or public API.
 
 **Acceptance.** Zero warnings; 350 IDE tests pass (edits on LF, CRLF and CR text, special characters, quotes, prefixed names, nested same-name elements, stale text; view-model edits of each kind, refusals and read-only cells; the editor's minimal replace with one undo step and the caret kept). An edit and a gap fill were also made through the real `DataGrid` in a window.
+
+## IDE-N HTML output preview
+
+- [x] Done
+
+**Scope.** A Source | Preview switch on `html` and `xhtml` results (each result tab, including `xsl:result-document` ones). Preview renders the page with WebView2. Locked down: no scripts, no navigation away (a blocked link can be opened in the default browser on request), no outside requests, no dev tools or context menu.
+
+**Decisions.** New package `Microsoft.Web.WebView2` 1.0.4370.26, approved by Stephen, pinned in `Directory.Packages.props`, noted in decisions.md D7, referenced only by `src/XTransform.Ide` and only on Windows (the non-Windows build is unaffected). The old IE-based `WebBrowser` was rejected (no modern HTML or CSS). The browser is created lazily per preview and released when the tab goes; one shared environment with data under `%LocalAppData%`. Missing runtime or a result over 1,000,000 characters falls back to the source view with a message. Source is the default view; the choice is per result and not remembered.
+
+**Acceptance.** Zero warnings; 382 IDE tests pass (the policy table; the real WebView2 loading a page, not running its script, and refusing an external navigation, skipped where the runtime is missing; too-large result; which output methods can preview).

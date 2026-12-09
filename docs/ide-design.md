@@ -77,8 +77,7 @@ Ctrl+Enter run the XPath expression. Key controls carry `AutomationProperties.Na
 
 ## Not in the IDE (yet)
 
-A debugger or profiler, an HTML preview of output (it would need a web view
-package), XSLT 3.0.
+A debugger or profiler, XSLT 3.0.
 
 ## Schema validation
 
@@ -123,3 +122,15 @@ only the part of its text that differs, so it is one undo step (Ctrl+Z in the te
 The change is worked out against the text the table was built from: if the document has moved on (typing in the text view, text that is
 no longer well-formed) the edit is refused, the cell shows its old value and the status says so. After an edit the table is rebuilt at
 once and the selection returns to the cell.
+
+## HTML preview
+
+A result whose output method is `html` or `xhtml` has a **Source | Preview** switch above its text; Preview renders the page with the
+WebView2 control (the Edge engine). The browser is created the first time Preview is chosen, with its data in
+`%LocalAppData%\XTransform.Ide\WebView2`. If the WebView2 runtime is not installed, or the result is over 1,000,000 characters, the tab
+says why and goes back to the source view.
+
+A result may come from a stylesheet the user did not write, so the preview is locked down (`HtmlPreviewPolicy`): scripts are off, the page
+cannot navigate away (a clicked link is refused and shown in a bar with an **Open in browser** button for `http` and `https` addresses),
+new windows and every outside request (images, styles, frames) are blocked, and the dev tools, context menu, accelerator keys and host
+objects are off. Images and styles have to be inline (`data:` URIs) to show. The package is `Microsoft.Web.WebView2` (decisions.md D7).
