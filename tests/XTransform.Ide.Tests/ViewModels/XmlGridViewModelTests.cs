@@ -1,0 +1,237 @@
+using System.Linq;
+using NUnit.Framework;
+using XTransform.Ide.Services;
+using XTransform.Ide.Tests.Fakes;
+using XTransform.Ide.ViewModels;
+
+namespace XTransform.Ide.Tests.ViewModels;
+
+[TestFixture]
+internal sealed class XmlGridViewModelTests
+{
+    private static string[] L(params string[] values) => values;
+
+    private const string Doc = "<inv>\n  <items>\n    <item id=\"1\"><name>A</name><parts><part>p</part><part>q</part></parts></item>\n    <item id=\"2\"><name>B</name></item>\n  </items>\n  <note>n</note>\n</inv>";
+
+    private FakeWorkScheduler _scheduler = null!;
+    private MainViewModel _main = null!;
+    private XmlDocumentViewModel _document = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _scheduler = new FakeWorkScheduler();
+        _main = new MainViewModel(new FakeFileService(), new FakeFileDialogService(), new FakeMessageService(),
+            new DocumentServices(new XmlChecker(), _scheduler), new FakeTransformService(), new FakeXPathService());
+        _main.NewXmlCommand.Execute(null);
+        _document = (XmlDocumentViewModel)_main.ActiveDocument!;
+        _document.Text = Doc;
+        _scheduler.Flush();
+    }
+
+    private XmlGridViewModel Grid => _document.Grid;
+
+    private void ShowGrid(int line = 1, int column = 1)
+    {
+        _document.SetCaret(line, column);
+        _document.ViewMode = DocumentViewMode.Grid;
+        _scheduler.Flush();
+    }
+
+    [Test]
+    public void ViewMode_TextByDefault_GridIsIdleAndEmpty()
+    {
+        // Arrange / Act / Assert
+        Assert.That(_document.ViewMode, Is.EqualTo(DocumentViewMode.Text));
+        Assert.That(Grid.IsActive, Is.False);
+        Assert.That(Grid.Rows, Is.Empty);
+    }
+
+    [Test]
+    public void ViewMode_Grid_BuildsTheTableForTheElementAtTheCaret()
+    {
+        // Arrange / Act: the caret is on the first <item> (line 3).
+        ShowGrid(3, 10);
+
+        // Assert
+        Assert.That(Grid.ContextText, Is.EqualTo("/inv/items"));
+        Assert.That(Grid.Rows, Has.Count.EqualTo(2));
+        Assert.That(Grid.Columns.Select(c => c.Header), Is.EqualTo(L("@id", "name", "parts")));
+        Assert.That(Grid.Status, Is.EqualTo("2 rows"));
+    }
+
+    [Test]
+    public void ViewMode_CaretInTheRoot_ChoosesTheNearestElementWithChildren()
+    {
+        // Arrange / Act
+        ShowGrid(1, 1);
+
+        // Assert: <inv> has no repeated child, so its two children are the rows.
+        Assert.That(Grid.ContextText, Is.EqualTo("/inv"));
+        Assert.That(Grid.Rows.Select(r => r.Cells[0].Text), Is.EqualTo(L("items", "note")));
+    }
+
+    [Test]
+    public void DrillDown_SummaryCell_ShowsThatElementAndUpGoesBack()
+    {
+        // Arrange
+        ShowGrid(3, 10);
+        GridCellViewModel parts = Grid.Rows[0].Cells[2];
+
+        // Act
+        Grid.DrillDownCommand.Execute(parts);
+
+        // Assert
+        Assert.That(Grid.ContextText, Is.EqualTo("/inv/items/item[1]/parts"));
+        Assert.That(Grid.Rows, Has.Count.EqualTo(2));
+        Assert.That(Grid.CanGoUp, Is.True);
+
+        // Act
+        Grid.UpCommand.Execute(null);
+
+        // Assert
+        Assert.That(Grid.ContextText, Is.EqualTo("/inv/items/item[1]"));
+    }
+
+    [Test]
+    public void Up_AtTheRoot_IsNotAvailable()
+    {
+        // Arrange / Act
+        ShowGrid(1, 1);
+
+        // Assert
+        Assert.That(Grid.CanGoUp, Is.False);
+        Assert.That(Grid.UpCommand.CanExecute(null), Is.False);
+    }
+
+    [Test]
+    public void Text_EditedWhileShowingGrid_RebuildsAfterThePauseKeepingTheContext()
+    {
+        // Arrange
+        ShowGrid(3, 10);
+        Grid.DrillDownCommand.Execute(Grid.Rows[0].Cells[2]);
+
+        // Act
+        _document.Text = Doc.Replace("<part>p</part>", "<part>pp</part>");
+        Assert.That(_scheduler.LastDelay, Is.EqualTo(XmlGridViewModel.RebuildDelay));
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(Grid.ContextText, Is.EqualTo("/inv/items/item[1]/parts"));
+        Assert.That(Grid.Rows[0].Cells[0].Text, Is.EqualTo("pp"));
+    }
+
+    [Test]
+    public void Text_BecomesNotWellFormed_KeepsTheLastGoodGridAndSaysSo()
+    {
+        // Arrange
+        ShowGrid(3, 10);
+
+        // Act
+        _document.Text = Doc + "<";
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(Grid.Rows, Has.Count.EqualTo(2));
+        Assert.That(Grid.Status, Does.StartWith("Not well-formed"));
+    }
+
+    [Test]
+    public void Caret_MovesToAnotherPlace_GridFollowsAfterThePause()
+    {
+        // Arrange
+        ShowGrid(3, 10);
+
+        // Act: the caret goes to <note> (line 6).
+        _document.SetCaret(6, 4);
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(Grid.ContextText, Is.EqualTo("/inv"));
+    }
+
+    [Test]
+    public void GoToRow_ShowsTheRowInTheEditorWithoutChangingTheContext()
+    {
+        // Arrange
+        ShowGrid(3, 10);
+        (int Line, int Column, bool Focus)? requested = null;
+        _document.NavigationRequested += (_, e) => requested = (e.Line, e.Column, e.TakeFocus);
+        GridRowViewModel row = Grid.Rows[1];
+
+        // Act: the editor moves its caret there, and the grid is told.
+        Grid.GoToRow(row);
+        _document.SetCaret(row.Line, row.Column);
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(requested, Is.EqualTo((4, 6, false)));
+        Assert.That(Grid.ContextText, Is.EqualTo("/inv/items"));
+    }
+
+    [Test]
+    public void ViewMode_BackToText_StopsTheGridFollowingTheDocument()
+    {
+        // Arrange
+        ShowGrid(3, 10);
+        _document.ViewMode = DocumentViewMode.Text;
+
+        // Act
+        _document.Text = Doc.Replace("<name>A</name>", "<name>Z</name>");
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(Grid.IsActive, Is.False);
+        Assert.That(Grid.Rows[0].Cells[1].Text, Is.EqualTo("A"));
+    }
+
+    [Test]
+    public void ViewMode_VeryLargeDocument_HasNoGrid()
+    {
+        // Arrange
+        _document.Text = "<r>" + new string('x', XmlTreeViewModel.MaxChars) + "</r>";
+        _scheduler.Flush();
+
+        // Act
+        _document.ViewMode = DocumentViewMode.Grid;
+
+        // Assert
+        Assert.That(Grid.Rows, Is.Empty);
+        Assert.That(Grid.Status, Does.Contain("not shown"));
+    }
+
+    [Test]
+    public void ToggleGridCommand_XmlDocument_SwitchesBetweenTextAndGrid()
+    {
+        // Arrange / Act
+        _main.ToggleGridCommand.Execute(null);
+        Assert.That(_document.ViewMode, Is.EqualTo(DocumentViewMode.Grid));
+        _main.ToggleGridCommand.Execute(null);
+
+        // Assert
+        Assert.That(_document.ViewMode, Is.EqualTo(DocumentViewMode.Text));
+    }
+
+    [Test]
+    public void ToggleGridCommand_StylesheetActive_CannotExecute()
+    {
+        // Arrange
+        _main.NewXsltCommand.Execute(null);
+
+        // Act / Assert
+        Assert.That(_main.ToggleGridCommand.CanExecute(null), Is.False);
+    }
+
+    [Test]
+    public void Choose_NoRepeatsAnywhere_FallsBackToTheNearestElementWithChildren()
+    {
+        // Arrange
+        System.Xml.Linq.XElement leaf = System.Xml.Linq.XDocument.Parse("<a><b><c/></b></a>").Root!.Element("b")!.Element("c")!;
+
+        // Act
+        System.Xml.Linq.XElement chosen = XmlGridViewModel.Choose(leaf);
+
+        // Assert
+        Assert.That(chosen.Name.LocalName, Is.EqualTo("b"));
+    }
+}

@@ -44,6 +44,7 @@ internal sealed partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(AssignSchemaCommand))]
     [NotifyCanExecuteChangedFor(nameof(ClearSchemaCommand))]
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleGridCommand))]
     [NotifyPropertyChangedFor(nameof(Title))]
     private DocumentViewModel? _activeDocument;
 
@@ -245,6 +246,16 @@ internal sealed partial class MainViewModel : ObservableObject
         {
             ActiveDocument.ClearSchemas();
             RememberSchemas(ActiveDocument);
+        }
+    }
+
+    // Switches the active XML document between its text and its table.
+    [RelayCommand(CanExecute = nameof(IsXmlActive))]
+    private void ToggleGrid()
+    {
+        if (ActiveDocument is XmlDocumentViewModel xml)
+        {
+            xml.ViewMode = xml.ViewMode == DocumentViewMode.Grid ? DocumentViewMode.Text : DocumentViewMode.Grid;
         }
     }
 
