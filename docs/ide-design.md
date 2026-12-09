@@ -77,7 +77,7 @@ Ctrl+Enter run the XPath expression. Key controls carry `AutomationProperties.Na
 
 ## Not in the IDE (yet)
 
-A grid view, a debugger or profiler, an HTML preview of output (it would need a web view
+A debugger or profiler, an HTML preview of output (it would need a web view
 package), XSLT 3.0.
 
 ## Schema validation
@@ -92,3 +92,18 @@ warnings in amber; a problem inside a schema file has no position and its messag
 
 Only local files are loaded: a `http:` schema location is reported as a warning and never fetched. At most 200 problems are
 reported. The compiled set for chosen schemas is kept until a file or its write time changes.
+
+## Grid view
+
+An XML document's tab has a **Text | Grid** switch (and **View > Toggle Grid View**, Ctrl+Shift+G); stylesheets have the text editor only. The grid
+is a table of one *context element*: the rows are its child elements that repeat (the most common repeated name), or all its children
+when nothing repeats (then a first column shows each row's element name); the columns are the attributes and child elements found across
+the rows, in the order first seen. A cell is an attribute's value or a child's text. A child that has element children, or several
+children of one name, shows a count (`{3 children}`, `{2 x tag}`) and double-clicking it makes that element the context; **Up** goes back.
+Double-clicking any other cell shows the row in the text editor (without taking focus).
+
+The context follows the editor's caret (the nearest element around it with repeating children, else with any children), so selecting a
+tree node, a Problems entry or an XPath result steers the grid too; drilling down and **Up** override it until the caret moves. The grid
+is built from the same parse as the tree (`XmlTreeParser`) on the background scheduler: immediately on switching to Grid, 500 ms after
+typing stops, and while the text is not well-formed it keeps the last good table. No grid over 5,000,000 characters; at most 5,000 rows.
+The text editor stays alive under the grid, so its undo history, caret and folding are unaffected. This first version is read-only.

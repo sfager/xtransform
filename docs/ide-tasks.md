@@ -110,3 +110,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** The tree view model keeps the open and selected node paths per document in a `ConditionalWeakTable`, saved when the active document changes and used when that document's tree is next built; closed documents are collected with it. Not persisted across runs. A document that was not well-formed when the user left it keeps the state saved before that. A document never shown before still opens its root.
 
 **Acceptance.** Zero warnings; 259 IDE tests pass (3 new: open and selected nodes restored, a closed root stays closed, a new document opens its root).
+
+## IDE-L Grid view (read-only)
+
+- [x] Done
+
+**Scope.** A Text | Grid switch on XML documents (View > Toggle Grid View, Ctrl+Shift+G). The grid is a table of repeating elements around the caret: columns from attributes and child elements, drill-down into nested elements, Up, double-click a row to show it in the text. Read-only; cell editing is IDE-M.
+
+**Decisions.** WPF's built-in `DataGrid` and the tree's parser: no package, project or public API. The context follows the caret; when no child name repeats, every child is a row with an element-name column. The text editor stays alive under the grid.
+
+**Acceptance.** Zero warnings; 285 IDE tests pass (builder: rows, columns, union with gaps, most common name, no repeats, summaries, CDATA, simple values, namespaces, row cap, positions; view model: building, context choice, drill-down and up, rebuild keeping the context, broken text, caret following, row navigation, large document, toggle for XML only). A rendered window showed the table.

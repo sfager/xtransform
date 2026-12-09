@@ -16,12 +16,15 @@
         <KeyBinding Key="F" Modifiers="Ctrl+Shift" Command="{Binding PrettyPrintCommand}" />
         <KeyBinding Key="F5" Command="{Binding Transform.RunCommand}" />
         <KeyBinding Key="F8" Command="{Binding ValidateCommand}" />
+        <KeyBinding Key="G" Modifiers="Ctrl+Shift" Command="{Binding ToggleGridCommand}" />
         <KeyBinding Key="Tab" Modifiers="Ctrl" Command="{Binding NextDocumentCommand}" />
         <KeyBinding Key="Tab" Modifiers="Ctrl+Shift" Command="{Binding PreviousDocumentCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
-<DataTemplate DataType="{x:Type vm:DocumentViewModel}">            <views:XmlEditorView />        </DataTemplate>
+<DataTemplate DataType="{x:Type vm:DocumentViewModel}">
+            <views:DocumentView />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
@@ -56,6 +59,7 @@
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="_Word Wrap" IsCheckable="True" IsChecked="{Binding WordWrap, Mode=TwoWay}" />
+                <MenuItem Header="Toggle _Grid View" InputGestureText="Ctrl+Shift+G" Command="{Binding ToggleGridCommand}" />
             </MenuItem>
         </Menu>
 
