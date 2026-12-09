@@ -1,8 +1,21 @@
 <UserControl x:Class="XTransform.Ide.Views.OutputView" x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit">
-    <avalon:TextEditor x:Name="Viewer" IsReadOnly="True" ShowLineNumbers="True" FontFamily="Consolas" FontSize="13"
-                       HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
-                       WordWrap="{Binding DataContext.WordWrap, RelativeSource={RelativeSource AncestorType=Window}}" />
+             xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
+             xmlns:views="clr-namespace:XTransform.Ide.Views">
+    <DockPanel>
+        <!-- Source / Preview: HTML and XHTML results only. -->
+        <StackPanel x:Name="ModeBar" DockPanel.Dock="Top" Orientation="Horizontal" Margin="2" Visibility="Collapsed">
+            <RadioButton x:Name="SourceButton" Content="Source" GroupName="outputmode" Margin="0,0,8,0" Checked="OnSourceChecked"
+                         AutomationProperties.Name="Show the result as text" />
+            <RadioButton x:Name="PreviewButton" Content="Preview" GroupName="outputmode" Checked="OnPreviewChecked"
+                         AutomationProperties.Name="Show the result as a web page" />
+        </StackPanel>
+        <Grid>
+            <avalon:TextEditor x:Name="Viewer" IsReadOnly="True" ShowLineNumbers="True" FontFamily="Consolas" FontSize="13"
+                               HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                               WordWrap="{Binding DataContext.WordWrap, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <views:HtmlPreviewView x:Name="Preview" Visibility="Collapsed" />
+        </Grid>
+    </DockPanel>
 </UserControl>

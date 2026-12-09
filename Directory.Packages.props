@@ -14,6 +14,7 @@
   <ItemGroup Label="IDE (Windows only, src/XTransform.Ide)">
     <PackageVersion Include="AvalonEdit" Version="6.3.1.120" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
   </ItemGroup>
   <ItemGroup Label="Tests and tooling">
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />

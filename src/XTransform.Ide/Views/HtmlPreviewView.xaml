@@ -1,0 +1,14 @@
+<UserControl x:Class="XTransform.Ide.Views.HtmlPreviewView" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <!-- Shown after a link was blocked: the preview never follows links itself. -->
+        <DockPanel x:Name="LinkBar" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="2">
+            <Button x:Name="OpenLinkButton" Content="Open in browser" DockPanel.Dock="Right" Padding="8,0" Click="OnOpenLink"
+                    AutomationProperties.Name="Open the blocked link in the default browser" />
+            <TextBlock x:Name="LinkText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <TextBlock x:Name="Message" DockPanel.Dock="Top" Margin="6" TextWrapping="Wrap" Visibility="Collapsed" />
+        <Border x:Name="Host" />
+    </DockPanel>
+</UserControl>
