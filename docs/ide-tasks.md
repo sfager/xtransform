@@ -67,7 +67,7 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 
 **Scope.** The left pane shows the tree of the active document: elements, attributes (first), text, comments and processing instructions, coloured by kind. An element holding only text shows it inline. Children are created when a node is first expanded, so a large document costs only what is opened. The tree is rebuilt on a background thread 500 ms after typing stops and keeps the last well-formed tree (with a note) while the text is broken, restoring what was expanded and selected. Selecting a node moves the editor's caret to it without taking keyboard focus from the tree; moving the caret (150 ms pause) selects and reveals the node under it, without moving the caret again. The context menu has "Copy XPath" and "Evaluate in XPath pane" (puts the path in the XPath tab and runs it).
 
-**Decisions.** Built from `XDocument` with line info, using the editor checker's reader settings. A node's XPath needs no namespace bindings: a namespaced element is `*:name`, an index `[n]` appears only when there are same-named siblings, and a test runs every node's path through the real XPath engine to confirm it selects exactly that node. No tree for documents over 5,000,000 characters (the status says so). Namespace declarations are not shown as attributes. Per-document tree state is not kept across tab switches.
+**Decisions.** Built from `XDocument` with line info, using the editor checker's reader settings. A node's XPath needs no namespace bindings: a namespaced element is `*:name`, an index `[n]` appears only when there are same-named siblings, and a test runs every node's path through the real XPath engine to confirm it selects exactly that node. No tree for documents over 5,000,000 characters (the status says so). Namespace declarations are not shown as attributes. Which nodes were open and selected is kept per document for the session (see IDE-K), not across runs.
 
 **Acceptance.** Zero warnings; 192 IDE tests pass (parser and path tests including the engine round trip; view-model tests with a fake scheduler for build, lazy children, rebuild, broken text, large documents, tree-to-editor and editor-to-tree sync, send to XPath; STA tests for caret reporting and focus-free navigation). A rendered window showed the tree open to the node under the caret.
 
@@ -100,3 +100,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** Part of `AppSettings` (`SchemaAssignments`), no new package. At most 100 files, oldest dropped first; entries for files that no longer exist are dropped when settings are applied; blanks and nulls in a hand-edited file are repaired on load. A schema file that has gone is not dropped: validation reports it as a schema problem so the user sees why.
 
 **Acceptance.** Zero warnings; 256 IDE tests pass (capture, restore on open, clear, unsaved then saved, vanished file, the 100-file cap, repair of a damaged settings file).
+
+## IDE-K Per-document tree state
+
+- [x] Done
+
+**Scope.** Switching tabs and back shows the tree as it was left: the same nodes open and the same node selected, instead of a tree with only the root open.
+
+**Decisions.** The tree view model keeps the open and selected node paths per document in a `ConditionalWeakTable`, saved when the active document changes and used when that document's tree is next built; closed documents are collected with it. Not persisted across runs. A document that was not well-formed when the user left it keeps the state saved before that. A document never shown before still opens its root.
+
+**Acceptance.** Zero warnings; 259 IDE tests pass (3 new: open and selected nodes restored, a closed root stays closed, a new document opens its root).

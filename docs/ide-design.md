@@ -78,7 +78,7 @@ Ctrl+Enter run the XPath expression. Key controls carry `AutomationProperties.Na
 ## Not in the IDE (yet)
 
 A grid view, a debugger or profiler, an HTML preview of output (it would need a web view
-package), per-document tree state across tab switches, XSLT 3.0.
+package), XSLT 3.0.
 
 ## Schema validation
 

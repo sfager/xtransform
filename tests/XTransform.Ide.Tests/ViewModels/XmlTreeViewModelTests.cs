@@ -198,6 +198,58 @@ internal sealed class XmlTreeViewModelTests
         Assert.That(_tree.Roots.Single().Label, Is.EqualTo("inv"));
     }
 
+    [Test]
+    public void Tree_SwitchAwayAndBack_RestoresWhatWasExpandedAndSelected()
+    {
+        // Arrange
+        Open();
+        XmlNodeViewModel item = _tree.Roots[0].Children[1];
+        item.IsExpanded = true;
+        item.Children[0].IsSelected = true;
+        _tree.Roots[0].Children[0].IsExpanded = false;
+        _main.NewXmlCommand.Execute(null);
+        _main.ActiveDocument!.Text = "<second/>";
+        _scheduler.Flush();
+
+        // Act
+        _main.ActiveDocument = _main.Documents[0];
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_tree.Roots[0].Children[1].IsExpanded, Is.True);
+        Assert.That(_tree.SelectedNode!.XPath, Is.EqualTo("/inv/item[2]/@id"));
+    }
+
+    [Test]
+    public void Tree_SwitchAwayAfterClosingTheRoot_BringsBackTheClosedRoot()
+    {
+        // Arrange
+        Open();
+        _tree.Roots[0].IsExpanded = false;
+        _main.NewXmlCommand.Execute(null);
+        _scheduler.Flush();
+
+        // Act
+        _main.ActiveDocument = _main.Documents[0];
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_tree.Roots.Single().IsExpanded, Is.False);
+    }
+
+    [Test]
+    public void Tree_DocumentNeverShownBefore_OpensItsRoot()
+    {
+        // Arrange
+        Open();
+        _main.NewXmlCommand.Execute(null);
+        _main.ActiveDocument!.Text = "<second><x/></second>";
+        _scheduler.Flush();
+
+        // Act / Assert
+        Assert.That(_tree.Roots.Single().IsExpanded, Is.True);
+    }
+
     // ── Tree to editor ────────────────────────────────────────────────────────
 
     [Test]

@@ -26,6 +26,7 @@ internal sealed partial class XmlTreeViewModel : ObservableObject
     internal const int MaxChars = 5_000_000;
 
     private readonly IWorkScheduler _scheduler;
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DocumentViewModel, TreeState> _states = new System.Runtime.CompilerServices.ConditionalWeakTable<DocumentViewModel, TreeState>();
     private DocumentViewModel? _document;
     private IDisposable? _pendingBuild;
     private IDisposable? _pendingFollow;
@@ -57,6 +58,7 @@ internal sealed partial class XmlTreeViewModel : ObservableObject
         if (_document is not null)
         {
             _document.PropertyChanged -= OnDocumentChanged;
+            SaveState(_document);
         }
 
         _pendingBuild?.Dispose();
@@ -132,6 +134,13 @@ internal sealed partial class XmlTreeViewModel : ObservableObject
         bool first = _tree is null;
         HashSet<string> expanded = CollectExpanded();
         string? selected = SelectedNode?.XPath;
+        if (first && _document is not null && _states.TryGetValue(_document, out TreeState? saved))
+        {
+            // Coming back to a document: what was open and selected when the user left it, not just the root.
+            expanded = saved.Expanded;
+            selected = saved.Selected;
+            first = false;
+        }
 
         _tree = parsed;
         Roots.Clear();
@@ -155,6 +164,18 @@ internal sealed partial class XmlTreeViewModel : ObservableObject
         }
 
         Status = string.Empty;
+    }
+
+    // Remembers what is open and selected, so the tree looks the same when the user comes back to this document's tab.
+    private void SaveState(DocumentViewModel document)
+    {
+        if (_tree is null)
+        {
+            return;
+        }
+
+        _states.Remove(document);
+        _states.Add(document, new TreeState(CollectExpanded(), SelectedNode?.XPath));
     }
 
     private HashSet<string> CollectExpanded()
@@ -320,4 +341,6 @@ internal sealed partial class XmlTreeViewModel : ObservableObject
         IXmlLineInfo info = node;
         return info.HasLineInfo() && (info.LineNumber < line || (info.LineNumber == line && info.LinePosition <= column));
     }
+
+    private sealed record TreeState(HashSet<string> Expanded, string? Selected);
 }
