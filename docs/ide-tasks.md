@@ -90,3 +90,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** `System.Xml.Schema` only: no package, project or public API, and the engine stays non-schema-aware. Local files only (a remote schema location is a warning, not a fetch). A problem in a schema file has no position (line 0) and names the file. 200-problem cap. The assigned schema is not persisted across runs. Stylesheets are not validated.
 
 **Acceptance.** Zero warnings; IDE tests pass (validator on real XSDs: valid, bad value with line and column, unexpected element, relative and chosen schemas, chosen beats hint, remote not fetched, missing and broken schema, cap, cancellation, cache invalidation; view-model tests for sequencing, summaries and commands).
+
+## IDE-J Remember assigned schemas
+
+- [x] Done
+
+**Scope.** A schema chosen with XML > Assign Schema (or cleared) is stored in `settings.json` against the document's full path and applied when that file is opened again. An unsaved document's choice is stored when it is first saved; Save As copies it to the new path.
+
+**Decisions.** Part of `AppSettings` (`SchemaAssignments`), no new package. At most 100 files, oldest dropped first; entries for files that no longer exist are dropped when settings are applied; blanks and nulls in a hand-edited file are repaired on load. A schema file that has gone is not dropped: validation reports it as a schema problem so the user sees why.
+
+**Acceptance.** Zero warnings; 256 IDE tests pass (capture, restore on open, clear, unsaved then saved, vanished file, the 100-file cap, repair of a damaged settings file).

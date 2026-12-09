@@ -51,7 +51,7 @@ flush by hand, so no test sleeps. Long-running commands are async commands with 
 
 ## Persistence and robustness
 
-* Settings (`%AppData%\XTransform.Ide\settings.json`): recent files, word wrap, XPath history, the window's
+* Settings (`%AppData%\XTransform.Ide\settings.json`): recent files, word wrap, XPath history, the schema chosen for each file, the window's
   place. A missing, damaged or hand-edited file gives defaults and never stops the IDE; writes are atomic
   (temp file then replace) and failures are swallowed. A window place that is no longer on any screen is
   ignored. Recent files that no longer exist are dropped when settings are applied.
@@ -85,8 +85,8 @@ package), per-document tree state across tab switches, XSLT 3.0.
 After the well-formedness check passes for an XML document (not a stylesheet), the same background step validates it against XML
 Schema (XSD) with the framework's `XmlSchemaSet`: no new package, and the engine is not involved. The schema comes from
 `xsi:schemaLocation` / `xsi:noNamespaceSchemaLocation` on the root element (relative to the document's file) or from an inline schema;
-**XML > Assign Schema...** picks an XSD that replaces the document's hints (**Clear Schema** goes back to them; the choice is kept
-in memory only). It runs live with the other check and on demand with F8. Errors appear in the Problems list and as red squiggles,
+**XML > Assign Schema...** picks an XSD that replaces the document's hints (**Clear Schema** goes back to them; the choice is remembered
+per file in the settings, up to 100 files, and applied when the file is opened again; a file that no longer exists is dropped). It runs live with the other check and on demand with F8. Errors appear in the Problems list and as red squiggles,
 warnings in amber; a problem inside a schema file has no position and its message starts with the file name. The summary reads
 "Valid against ...", "N errors" or "Well-formed (no schema)".
 

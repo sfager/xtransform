@@ -35,6 +35,14 @@ internal sealed class JsonSettingsService : ISettingsService
             // A hand-edited file may hold nulls; the rest of the IDE can rely on the lists existing.
             settings.RecentFiles ??= new System.Collections.Generic.List<string>();
             settings.XPathHistory ??= new System.Collections.Generic.List<string>();
+            settings.SchemaAssignments ??= new System.Collections.Generic.List<SchemaAssignment>();
+            settings.SchemaAssignments.RemoveAll(a => a is null || string.IsNullOrWhiteSpace(a.Document) || a.Schemas is null || a.Schemas.Count == 0);
+            foreach (SchemaAssignment assignment in settings.SchemaAssignments)
+            {
+                assignment.Schemas.RemoveAll(string.IsNullOrWhiteSpace);
+            }
+
+            settings.SchemaAssignments.RemoveAll(a => a.Schemas.Count == 0);
             settings.RecentFiles.RemoveAll(string.IsNullOrWhiteSpace);
             settings.XPathHistory.RemoveAll(string.IsNullOrWhiteSpace);
             return settings;
