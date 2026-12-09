@@ -9,10 +9,11 @@
                        AutomationProperties.Name="Element shown as a table" />
         </DockPanel>
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Margin="4,2" Foreground="DimGray" />
-        <DataGrid x:Name="Table" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
+        <DataGrid x:Name="Table" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="False"
                   CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column"
                   GridLinesVisibility="All" SelectionUnit="Cell" SelectionMode="Single"
                   AutomationProperties.Name="Table of repeating elements"
+                  BeginningEdit="OnBeginningEdit" CellEditEnding="OnCellEditEnding" PreviewKeyDown="OnTablePreviewKeyDown"
                   MouseDoubleClick="OnTableDoubleClick" />
     </DockPanel>
 </UserControl>

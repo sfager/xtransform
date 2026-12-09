@@ -70,6 +70,45 @@ internal sealed class XmlEditorViewTests
     }
 
     [Test]
+    public void ViewModelEdit_SmallChangeFromOutside_ReplacesOnlyThatPartKeepsTheCaretAndIsOneUndoStep()
+    {
+        // Arrange
+        XmlDocumentViewModel viewModel = Create("<a>\n  <i id=\"1\"/>\n  <i id=\"2\"/>\n</a>");
+        XmlEditorView view = CreateView(viewModel);
+        view.Editor.TextArea.Caret.Offset = view.Editor.Document.TextLength - 2;
+        int caretFromEnd = view.Editor.Document.TextLength - view.Editor.TextArea.Caret.Offset;
+
+        // Act: a grid edit changes the first id.
+        viewModel.ApplyEdit(new TextEdit(13, 1, "9"));
+
+        // Assert
+        Assert.That(view.Editor.Text, Is.EqualTo("<a>\n  <i id=\"9\"/>\n  <i id=\"2\"/>\n</a>"));
+        Assert.That(view.Editor.Document.TextLength - view.Editor.TextArea.Caret.Offset, Is.EqualTo(caretFromEnd));
+
+        // Act
+        view.Editor.Undo();
+
+        // Assert
+        Assert.That(view.Editor.Text, Is.EqualTo("<a>\n  <i id=\"1\"/>\n  <i id=\"2\"/>\n</a>"));
+    }
+
+    [TestCase("abc", "abc", 3, 0, 0)]
+    [TestCase("abcd", "abXd", 2, 1, 1)]
+    [TestCase("abcd", "abd", 2, 1, 0)]
+    [TestCase("abd", "abcd", 2, 0, 1)]
+    [TestCase("aaa", "aaaa", 3, 0, 1)]
+    [TestCase("", "xy", 0, 0, 2)]
+    [TestCase("xy", "", 0, 2, 0)]
+    public void ChangedRange_TwoTexts_ReturnsTheDifferingMiddle(string before, string after, int start, int oldLength, int newLength)
+    {
+        // Arrange / Act
+        (int s, int o, int n) = XmlEditorView.ChangedRange(before, after);
+
+        // Assert
+        Assert.That((s, o, n), Is.EqualTo((start, oldLength, newLength)));
+    }
+
+    [Test]
     public void DataContext_SwitchedBackToAnEarlierDocument_KeepsItsUndoHistory()
     {
         // Arrange

@@ -132,34 +132,38 @@ internal static class XmlGridBuilder
     {
         if (key == NameKey)
         {
-            return new GridCellViewModel(GridCellKind.ElementName, row.Name.LocalName, null, null);
+            return new GridCellViewModel(GridCellKind.ElementName, row.Name.LocalName, null, null, row, key, false);
         }
 
         if (key == TextKey)
         {
-            return row.HasElements
-                ? new GridCellViewModel(GridCellKind.Missing, string.Empty, null, null)
-                : new GridCellViewModel(GridCellKind.Text, row.Value, row, null);
+            if (row.HasElements)
+            {
+                return new GridCellViewModel(GridCellKind.Missing, string.Empty, null, null, row, key, false);
+            }
+
+            return new GridCellViewModel(GridCellKind.Text, row.Value, row, null, row, key, IsPlainText(row));
         }
 
         if (key[0] == '@')
         {
             XAttribute? attribute = row.Attributes().FirstOrDefault(a => !a.IsNamespaceDeclaration && "@" + a.Name == key);
             return attribute is null
-                ? new GridCellViewModel(GridCellKind.Missing, string.Empty, null, null)
-                : new GridCellViewModel(GridCellKind.Attribute, attribute.Value, attribute, null);
+                ? new GridCellViewModel(GridCellKind.Missing, string.Empty, null, null, row, key, CanFill(key))
+                : new GridCellViewModel(GridCellKind.Attribute, attribute.Value, attribute, null, row, key, true);
         }
 
         List<XElement> matches = row.Elements().Where(e => "<" + e.Name == key).ToList();
         if (matches.Count == 0)
         {
-            return new GridCellViewModel(GridCellKind.Missing, string.Empty, null, null);
+            // A new child goes at the end of the row, which only makes sense when the row holds elements and whitespace.
+            return new GridCellViewModel(GridCellKind.Missing, string.Empty, null, null, row, key, CanFill(key) && !HasText(row));
         }
 
         if (matches.Count > 1)
         {
             string text = "{" + matches.Count.ToString(CultureInfo.InvariantCulture) + " x " + matches[0].Name.LocalName + "}";
-            return new GridCellViewModel(GridCellKind.Summary, text, null, row);
+            return new GridCellViewModel(GridCellKind.Summary, text, null, row, row, key, false);
         }
 
         XElement child = matches[0];
@@ -169,9 +173,17 @@ internal static class XmlGridBuilder
             string text = child.HasElements
                 ? "{" + count.ToString(CultureInfo.InvariantCulture) + (count == 1 ? " child}" : " children}")
                 : "{CDATA}";
-            return new GridCellViewModel(GridCellKind.Summary, text, child, child.HasElements ? child : null);
+            return new GridCellViewModel(GridCellKind.Summary, text, child, child.HasElements ? child : null, row, key, false);
         }
 
-        return new GridCellViewModel(GridCellKind.Element, child.Value, child, null);
+        return new GridCellViewModel(GridCellKind.Element, child.Value, child, null, row, key, IsPlainText(child));
     }
+
+    // Text and nothing else: no comments or processing instructions that an edit would have to preserve.
+    private static bool IsPlainText(XElement element) => element.Nodes().All(n => n is XText && n is not XCData);
+
+    private static bool HasText(XElement element) => element.Nodes().Any(n => n is XText text && !string.IsNullOrWhiteSpace(text.Value));
+
+    // A gap can be filled in only for a name without a namespace: the prefix to write would be a guess.
+    private static bool CanFill(string key) => key.IndexOf('{') < 0;
 }

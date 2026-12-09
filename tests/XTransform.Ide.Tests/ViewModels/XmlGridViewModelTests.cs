@@ -234,4 +234,184 @@ internal sealed class XmlGridViewModelTests
         // Assert
         Assert.That(chosen.Name.LocalName, Is.EqualTo("b"));
     }
+
+    // ── Editing ───────────────────────────────────────────────────────────────
+
+    private const string Records = "<inv>\n  <item id=\"1\"><name>A</name></item>\n  <item id=\"2\"><qty>5</qty></item>\n</inv>";
+
+    private void ShowRecords(string text = Records)
+    {
+        _document.Text = text;
+        _scheduler.Flush();
+        _document.SetCaret(2, 5);
+        _document.ViewMode = DocumentViewMode.Grid;
+        _scheduler.Flush();
+    }
+
+    [Test]
+    public void CellEdit_Attribute_ChangesOnlyThatValueInTheDocumentAndRebuilds()
+    {
+        // Arrange
+        ShowRecords();
+        GridCellViewModel cell = Grid.Rows[0].Cells[0];
+
+        // Act
+        cell.Text = "9";
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_document.Text, Is.EqualTo(Records.Replace("id=\"1\"", "id=\"9\"", System.StringComparison.Ordinal)));
+        Assert.That(_document.IsDirty, Is.True);
+        Assert.That(Grid.Rows[0].Cells[0].Text, Is.EqualTo("9"));
+    }
+
+    [Test]
+    public void CellEdit_ChildElementText_IsWrittenIntoTheElement()
+    {
+        // Arrange
+        ShowRecords();
+
+        // Act
+        Grid.Rows[0].Cells[1].Text = "Zed & Co";
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_document.Text, Does.Contain("<name>Zed &amp; Co</name>"));
+        Assert.That(Grid.Rows[0].Cells[1].Text, Is.EqualTo("Zed & Co"));
+    }
+
+    [Test]
+    public void CellEdit_MissingChild_AddsTheElementToTheRow()
+    {
+        // Arrange
+        ShowRecords();
+        GridCellViewModel gap = Grid.Rows[0].Cells[2];
+        Assert.That(gap.Kind, Is.EqualTo(GridCellKind.Missing));
+        Assert.That(gap.IsEditable, Is.True);
+
+        // Act
+        gap.Text = "7";
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_document.Text, Does.Contain("<item id=\"1\"><name>A</name><qty>7</qty></item>"));
+        Assert.That(Grid.Rows[0].Cells[2].Kind, Is.EqualTo(GridCellKind.Element));
+    }
+
+    [Test]
+    public void CellEdit_MissingAttribute_AddsItToTheRow()
+    {
+        // Arrange
+        ShowRecords("<inv>\n  <item id=\"1\" flag=\"y\"/>\n  <item id=\"2\"/>\n</inv>");
+
+        // Act
+        Grid.Rows[1].Cells[1].Text = "n";
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_document.Text, Does.Contain("<item id=\"2\" flag=\"n\"/>"));
+    }
+
+    [Test]
+    public void CellEdit_EmptyValueInAGap_ChangesNothing()
+    {
+        // Arrange
+        ShowRecords();
+        string before = _document.Text;
+
+        // Act
+        Grid.Rows[0].Cells[2].Text = string.Empty;
+
+        // Assert: nothing to add.
+        Assert.That(_document.Text, Is.EqualTo(before));
+    }
+
+    [Test]
+    public void CellEdit_SummaryCell_IsNotEditable()
+    {
+        // Arrange
+        ShowGrid(3, 10);
+        GridCellViewModel parts = Grid.Rows[0].Cells[2];
+        string before = _document.Text;
+
+        // Act
+        parts.Text = "x";
+
+        // Assert
+        Assert.That(parts.IsEditable, Is.False);
+        Assert.That(parts.Text, Is.EqualTo("{2 children}"));
+        Assert.That(_document.Text, Is.EqualTo(before));
+    }
+
+    [Test]
+    public void CellEdit_TextChangedSinceTheGridWasBuilt_IsRefusedAndTheCellShowsTheOldValue()
+    {
+        // Arrange
+        ShowRecords();
+        GridCellViewModel cell = Grid.Rows[0].Cells[0];
+        _document.Text = Records + "\n";
+
+        // Act
+        cell.Text = "9";
+
+        // Assert
+        Assert.That(cell.Text, Is.EqualTo("1"));
+        Assert.That(_document.Text, Is.EqualTo(Records + "\n"));
+        Assert.That(Grid.Status, Does.Contain("changed"));
+    }
+
+    [Test]
+    public void CellEdit_TextNotWellFormedSinceTheGridWasBuilt_IsRefused()
+    {
+        // Arrange
+        ShowRecords();
+        GridCellViewModel cell = Grid.Rows[0].Cells[0];
+        _document.Text = Records + "<";
+        _scheduler.Flush();
+
+        // Act
+        cell.Text = "9";
+
+        // Assert
+        Assert.That(cell.Text, Is.EqualTo("1"));
+        Assert.That(_document.Text, Is.EqualTo(Records + "<"));
+    }
+
+    [Test]
+    public void CellEdit_MissingChildOfANamespacedColumn_IsNotEditable()
+    {
+        // Arrange
+        ShowRecords("<inv xmlns:p=\"urn:p\">\n  <item id=\"1\"><p:name>A</p:name></item>\n  <item id=\"2\"/>\n</inv>");
+
+        // Act / Assert
+        Assert.That(Grid.Rows[1].Cells[1].Kind, Is.EqualTo(GridCellKind.Missing));
+        Assert.That(Grid.Rows[1].Cells[1].IsEditable, Is.False);
+    }
+
+    [Test]
+    public void CellEdit_ElementWithAComment_IsNotEditable()
+    {
+        // Arrange
+        ShowRecords("<inv><item><name>A<!--c-->B</name></item><item><name>C</name></item></inv>");
+
+        // Act / Assert
+        Assert.That(Grid.Rows[0].Cells[0].IsEditable, Is.False);
+        Assert.That(Grid.Rows[1].Cells[0].IsEditable, Is.True);
+    }
+
+    [Test]
+    public void CellEdit_RowOfSimpleValues_EditsTheRowsOwnText()
+    {
+        // Arrange
+        ShowRecords("<r><tag>a</tag><tag>b</tag></r>");
+
+        // Act
+        Grid.Rows[1].Cells[0].Text = "z";
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(_document.Text, Is.EqualTo("<r><tag>a</tag><tag>z</tag></r>"));
+    }
+
+
 }

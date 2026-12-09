@@ -120,3 +120,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** WPF's built-in `DataGrid` and the tree's parser: no package, project or public API. The context follows the caret; when no child name repeats, every child is a row with an element-name column. The text editor stays alive under the grid.
 
 **Acceptance.** Zero warnings; 285 IDE tests pass (builder: rows, columns, union with gaps, most common name, no repeats, summaries, CDATA, simple values, namespaces, row cap, positions; view model: building, context choice, drill-down and up, rebuild keeping the context, broken text, caret following, row navigation, large document, toggle for XML only). A rendered window showed the table.
+
+## IDE-M Grid cell editing
+
+- [x] Done
+
+**Scope.** Editing in the grid: attribute values, child element text and an element's own text; typing into a gap adds the attribute or child element. Everything else stays read-only (counts, element names, mixed content, CDATA, namespaced gaps). Out of scope: adding, deleting and reordering rows.
+
+**Decisions.** Edits are targeted text changes (`XmlTextEdits`) computed from the parser's line and column, so nothing else in the document moves; no reserialising. A new `DocumentViewModel.ApplyEdit`; `XmlEditorView` now replaces only the differing middle of its text when the view model changes it from outside (one undo step, caret kept; pretty-print benefits too). Edits are refused when the text no longer matches what the grid was built from. No new package or public API.
+
+**Acceptance.** Zero warnings; 350 IDE tests pass (edits on LF, CRLF and CR text, special characters, quotes, prefixed names, nested same-name elements, stale text; view-model edits of each kind, refusals and read-only cells; the editor's minimal replace with one undo step and the caret kept). An edit and a gap fill were also made through the real `DataGrid` in a window.
