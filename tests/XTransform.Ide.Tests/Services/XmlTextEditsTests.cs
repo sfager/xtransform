@@ -244,6 +244,186 @@ internal sealed class XmlTextEditsTests
         Assert.That(result, Is.EqualTo(WithEnding("<a>\n  <i>\n    <n>new</n>\n  </i>\n</a>", ending)));
     }
 
+    // ── Whole elements ────────────────────────────────────────────────────────
+
+    private static XElement Item(string text, int index) => Parse(text).Root!.Elements("i").ElementAt(index);
+
+    [TestCase("\n")]
+    [TestCase("\r\n")]
+    [TestCase("\r")]
+    public void DeleteElement_OnItsOwnLines_RemovesTheLinesToo(string ending)
+    {
+        // Arrange
+        string text = WithEnding("<a>\n  <i id=\"1\"/>\n  <i id=\"2\"><x>y</x></i>\n  <i id=\"3\"/>\n</a>", ending);
+
+        // Act
+        TextEdit? edit = XmlTextEdits.DeleteElement(text, Item(text, 1));
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo(WithEnding("<a>\n  <i id=\"1\"/>\n  <i id=\"3\"/>\n</a>", ending)));
+    }
+
+    [Test]
+    public void DeleteElement_MultiLineElement_RemovesAllItsLines()
+    {
+        // Arrange
+        string text = "<a>\n  <i id=\"1\">\n    <x/>\n  </i>\n  <i id=\"2\"/>\n</a>";
+
+        // Act
+        TextEdit? edit = XmlTextEdits.DeleteElement(text, Item(text, 0));
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo("<a>\n  <i id=\"2\"/>\n</a>"));
+    }
+
+    [Test]
+    public void DeleteElement_SharingALineWithOthers_RemovesOnlyTheElement()
+    {
+        // Arrange
+        string text = "<a><i id=\"1\"/><i id=\"2\"/></a>";
+
+        // Act
+        TextEdit? edit = XmlTextEdits.DeleteElement(text, Item(text, 0));
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo("<a><i id=\"2\"/></a>"));
+    }
+
+    [Test]
+    public void DeleteElement_FollowedByTheEndTagOnItsLine_RemovesOnlyTheElement()
+    {
+        // Arrange
+        string text = "<a>\n  <i id=\"1\"/></a>";
+
+        // Act
+        TextEdit? edit = XmlTextEdits.DeleteElement(text, Item(text, 0));
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo("<a>\n  </a>"));
+    }
+
+    [TestCase("\n")]
+    [TestCase("\r\n")]
+    public void DuplicateElement_OnItsOwnLines_AddsACopyBelowWithTheSameIndent(string ending)
+    {
+        // Arrange
+        string text = WithEnding("<a>\n  <i id=\"1\"><x>y</x></i>\n  <i id=\"2\"/>\n</a>", ending);
+
+        // Act
+        TextEdit? edit = XmlTextEdits.DuplicateElement(text, Item(text, 0));
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo(WithEnding("<a>\n  <i id=\"1\"><x>y</x></i>\n  <i id=\"1\"><x>y</x></i>\n  <i id=\"2\"/>\n</a>", ending)));
+    }
+
+    [Test]
+    public void DuplicateElement_MultiLineElement_CopiesAllOfIt()
+    {
+        // Arrange
+        string text = "<a>\n  <i>\n    <x/>\n  </i>\n</a>";
+
+        // Act
+        TextEdit? edit = XmlTextEdits.DuplicateElement(text, Item(text, 0));
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo("<a>\n  <i>\n    <x/>\n  </i>\n  <i>\n    <x/>\n  </i>\n</a>"));
+    }
+
+    [Test]
+    public void DuplicateElement_Inline_AddsTheCopyRightAfter()
+    {
+        // Arrange
+        string text = "<a><i id=\"1\"/><i id=\"2\"/></a>";
+
+        // Act
+        TextEdit? edit = XmlTextEdits.DuplicateElement(text, Item(text, 0));
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo("<a><i id=\"1\"/><i id=\"1\"/><i id=\"2\"/></a>"));
+    }
+
+    [Test]
+    public void DuplicateElement_LastLineWithNoBreakAfterIt_StartsANewLine()
+    {
+        // Arrange
+        string text = "<a>\n  <i id=\"1\"/>";
+        XElement item = XDocument.Parse(text + "</a>", LoadOptions.SetLineInfo).Root!.Element("i")!;
+
+        // Act
+        TextEdit? edit = XmlTextEdits.DuplicateElement(text + "</a>", item);
+
+        // Assert: the element shares its line with the end tag, so it is copied inline.
+        Assert.That(XmlTextEdits.Apply(text + "</a>", edit!.Value), Is.EqualTo("<a>\n  <i id=\"1\"/><i id=\"1\"/></a>"));
+    }
+
+    [Test]
+    public void AddEmptySiblingAfter_OnItsOwnLine_AddsAnEmptyElementOfTheSameName()
+    {
+        // Arrange
+        string text = "<a xmlns:p=\"urn:p\">\n  <p:i id=\"1\">x</p:i>\n</a>";
+        XElement item = Parse(text).Root!.Elements().First();
+
+        // Act
+        TextEdit? edit = XmlTextEdits.AddEmptySiblingAfter(text, item);
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo("<a xmlns:p=\"urn:p\">\n  <p:i id=\"1\">x</p:i>\n  <p:i/>\n</a>"));
+    }
+
+    [Test]
+    public void SwapElements_AdjacentRows_ExchangesThemKeepingTheIndent()
+    {
+        // Arrange
+        string text = "<a>\n  <i id=\"1\"/>\n  <i id=\"2\"><x/></i>\n</a>";
+
+        // Act
+        TextEdit? edit = XmlTextEdits.SwapElements(text, Item(text, 0), Item(text, 1));
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo("<a>\n  <i id=\"2\"><x/></i>\n  <i id=\"1\"/>\n</a>"));
+    }
+
+    [Test]
+    public void SwapElements_WithOtherContentBetween_LeavesThatContentWhereItWas()
+    {
+        // Arrange
+        string text = "<a>\n  <i id=\"1\"/>\n  <!-- note -->\n  <j/>\n  <i id=\"2\"/>\n</a>";
+        XElement root = Parse(text).Root!;
+
+        // Act
+        TextEdit? edit = XmlTextEdits.SwapElements(text, root.Elements("i").First(), root.Elements("i").Last());
+
+        // Assert
+        Assert.That(XmlTextEdits.Apply(text, edit!.Value), Is.EqualTo("<a>\n  <i id=\"2\"/>\n  <!-- note -->\n  <j/>\n  <i id=\"1\"/>\n</a>"));
+    }
+
+    [Test]
+    public void SwapElements_GivenInTheWrongOrder_ReturnsNull()
+    {
+        // Arrange
+        string text = "<a><i id=\"1\"/><i id=\"2\"/></a>";
+
+        // Act
+        TextEdit? edit = XmlTextEdits.SwapElements(text, Item(text, 1), Item(text, 0));
+
+        // Assert
+        Assert.That(edit, Is.Null);
+    }
+
+    [Test]
+    public void DeleteElement_TextEditedSinceParsing_ReturnsNull()
+    {
+        // Arrange
+        string text = "<a><i id=\"1\"/></a>";
+        XElement item = Item(text, 0);
+
+        // Act
+        TextEdit? edit = XmlTextEdits.DeleteElement("<a><zzzz id=\"1\"/></a>", item);
+
+        // Assert
+        Assert.That(edit, Is.Null);
+    }
+
     // ── Adding a child ────────────────────────────────────────────────────────
 
     [TestCase("\n")]

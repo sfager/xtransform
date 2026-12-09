@@ -140,3 +140,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** New package `Microsoft.Web.WebView2` 1.0.4370.26, approved by Stephen, pinned in `Directory.Packages.props`, noted in decisions.md D7, referenced only by `src/XTransform.Ide` and only on Windows (the non-Windows build is unaffected). The old IE-based `WebBrowser` was rejected (no modern HTML or CSS). The browser is created lazily per preview and released when the tab goes; one shared environment with data under `%LocalAppData%`. Missing runtime or a result over 1,000,000 characters falls back to the source view with a message. Source is the default view; the choice is per result and not remembered.
 
 **Acceptance.** Zero warnings; 382 IDE tests pass (the policy table; the real WebView2 loading a page, not running its script, and refusing an external navigation, skipped where the runtime is missing; too-large result; which output methods can preview).
+
+## IDE-O Grid row operations
+
+- [x] Done
+
+**Scope.** Add row, Duplicate, Delete, Move up and Move down in the grid, from buttons and the context menu, acting on the row holding the current cell. Adding a row when the table is empty is not possible (there is no name to copy); use the text view.
+
+**Decisions.** Targeted text changes in `XmlTextEdits` (`DeleteElement`, `DuplicateElement`, `AddEmptySiblingAfter`, `SwapElements`), one edit and so one undo step each; the element's extent comes from the parser's position plus the end tag found by reading the text. Rows on their own lines are handled as whole lines with the same indentation. The same stale-text refusal as cell edits. No new package or public API.
+
+**Acceptance.** Zero warnings; 410 IDE tests pass (the four edits on LF, CRLF and CR text, multi-line and inline rows, content between swapped rows, stale text; view-model commands, selection targets, end-of-table limits, refusals; the real buttons following the current row and keeping the selection on the duplicate).

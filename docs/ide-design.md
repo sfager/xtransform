@@ -134,3 +134,13 @@ A result may come from a stylesheet the user did not write, so the preview is lo
 cannot navigate away (a clicked link is refused and shown in a bar with an **Open in browser** button for `http` and `https` addresses),
 new windows and every outside request (images, styles, frames) are blocked, and the dev tools, context menu, accelerator keys and host
 objects are off. Images and styles have to be inline (`data:` URIs) to show. The package is `Microsoft.Web.WebView2` (decisions.md D7).
+
+### Row operations
+
+The buttons above the table (and its context menu) act on the row holding the current cell: **Add row** (an empty element with the same
+name, after that row, or after the last row when none is current), **Duplicate** (a copy right after it), **Delete**, **Move up** and
+**Move down** (swap with the neighbouring row; anything between the two rows stays where it was). Like cell edits they are targeted
+text changes, one undo step each: a row on lines of its own is added and removed as whole lines with the same indentation, so no blank
+lines are left, and a row sharing a line with other markup is changed inline. They are refused, with the same status message, when the
+document has moved on since the table was built. After the table rebuilds, the selection goes to the new row, the row that took the
+deleted one's place, or the moved row. A new row is empty: fill it in with the cell editors.

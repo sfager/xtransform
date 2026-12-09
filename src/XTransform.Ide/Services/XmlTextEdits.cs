@@ -154,6 +154,115 @@ internal static class XmlTextEdits
         return new TextEdit(at, 0, ownLine ? LineEnding(text) + indent + child : child);
     }
 
+    // ── Whole elements ────────────────────────────────────────────────────────
+
+    /// <summary>Removes an element. When it sits on lines of its own, those lines go with it, so no blank line is left behind.</summary>
+    /// <param name="text">The text the element was parsed from.</param>
+    /// <param name="element">The element.</param>
+    /// <returns>The edit, or <see langword="null"/>.</returns>
+    public static TextEdit? DeleteElement(string text, XElement element)
+    {
+        if (ExtentOf(text, element) is not { } extent)
+        {
+            return null;
+        }
+
+        return extent.OwnLines
+            ? new TextEdit(extent.LineStart, extent.AfterLine - extent.LineStart, string.Empty)
+            : new TextEdit(extent.Start, extent.End - extent.Start, string.Empty);
+    }
+
+    /// <summary>Inserts a copy of an element right after it, on its own line when the original is on one.</summary>
+    /// <param name="text">The text the element was parsed from.</param>
+    /// <param name="element">The element to copy.</param>
+    /// <returns>The edit, or <see langword="null"/>.</returns>
+    public static TextEdit? DuplicateElement(string text, XElement element) =>
+        ExtentOf(text, element) is { } extent ? InsertAfter(text, extent, text.Substring(extent.Start, extent.End - extent.Start)) : null;
+
+    /// <summary>Inserts an empty element with the same name as <paramref name="element"/> right after it.</summary>
+    /// <param name="text">The text the element was parsed from.</param>
+    /// <param name="element">The element the new one follows.</param>
+    /// <returns>The edit, or <see langword="null"/>.</returns>
+    public static TextEdit? AddEmptySiblingAfter(string text, XElement element) =>
+        ExtentOf(text, element) is { } extent ? InsertAfter(text, extent, "<" + ReadName(text, extent.Start + 1) + "/>") : null;
+
+    /// <summary>Swaps two elements, whatever lies between them. Everything outside the two stays as it was.</summary>
+    /// <param name="text">The text both elements were parsed from.</param>
+    /// <param name="first">The element that comes first in the text.</param>
+    /// <param name="second">The element that comes after it.</param>
+    /// <returns>The edit, or <see langword="null"/>.</returns>
+    public static TextEdit? SwapElements(string text, XElement first, XElement second)
+    {
+        if (ExtentOf(text, first) is not { } a || ExtentOf(text, second) is not { } b || a.End > b.Start)
+        {
+            return null;
+        }
+
+        string swapped = string.Concat(text.AsSpan(b.Start, b.End - b.Start), text.AsSpan(a.End, b.Start - a.End), text.AsSpan(a.Start, a.End - a.Start));
+        return new TextEdit(a.Start, b.End - a.Start, swapped);
+    }
+
+    // Where an element is in the text: from its "<" to just after its end, and whether it fills whole lines (only blanks before it on its
+    // first line and after it on its last).
+    private readonly record struct Extent(int Start, int End, bool OwnLines, int LineStart, int AfterLine, string LineBreak, string Indent);
+
+    private static Extent? ExtentOf(string text, XElement element)
+    {
+        if (Locate(text, element) is not { } span)
+        {
+            return null;
+        }
+
+        int start = span.NameStart - 1;
+        int end;
+        if (span.Empty)
+        {
+            end = span.TagEnd + 1;
+        }
+        else
+        {
+            end = text.IndexOf('>', span.EndTagStart);
+            if (end < 0)
+            {
+                return null;
+            }
+
+            end++;
+        }
+
+        int lineStart = start;
+        while (lineStart > 0 && text[lineStart - 1] != '\n' && text[lineStart - 1] != '\r')
+        {
+            lineStart--;
+        }
+
+        string indent = text.Substring(lineStart, start - lineStart);
+        int after = end;
+        while (after < text.Length && (text[after] == ' ' || text[after] == '\t'))
+        {
+            after++;
+        }
+
+        string lineBreak = after < text.Length && text[after] == '\r' && after + 1 < text.Length && text[after + 1] == '\n'
+            ? "\r\n"
+            : after < text.Length && (text[after] == '\n' || text[after] == '\r') ? text[after].ToString() : string.Empty;
+        bool ownLines = indent.Trim().Length == 0 && (lineBreak.Length > 0 || after >= text.Length);
+        return new Extent(start, end, ownLines, lineStart, after + lineBreak.Length, lineBreak, indent);
+    }
+
+    private static TextEdit InsertAfter(string text, Extent extent, string markup)
+    {
+        if (!extent.OwnLines)
+        {
+            return new TextEdit(extent.End, 0, markup);
+        }
+
+        // A new line with the same indentation, below the element (or above the end of the text when no line break follows).
+        return extent.LineBreak.Length > 0
+            ? new TextEdit(extent.AfterLine, 0, extent.Indent + markup + extent.LineBreak)
+            : new TextEdit(extent.End, 0, LineEnding(text) + extent.Indent + markup);
+    }
+
     /// <summary>Converts a 1-based line and column (as the XML parser counts them) to an offset in the text.</summary>
     /// <param name="text">The text.</param>
     /// <param name="line">The line.</param>
