@@ -8,6 +8,7 @@ namespace XTransform.Ide.Tests.Services;
 internal sealed class JsonSettingsServiceTests
 {
     private static readonly string[] s_onlyA = { "//a" };
+    private static readonly string[] s_onlyB = { "b.xsd" };
 
     private string _directory = null!;
     private string _path = null!;
@@ -109,6 +110,22 @@ internal sealed class JsonSettingsServiceTests
         // Assert
         Assert.That(settings.RecentFiles, Is.Empty);
         Assert.That(settings.XPathHistory, Is.EqualTo(s_onlyA));
+    }
+
+    [Test]
+    public void Load_BrokenSchemaAssignments_AreRepaired()
+    {
+        // Arrange
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        File.WriteAllText(_path, "{\"SchemaAssignments\": [null, {\"Document\": \"\", \"Schemas\": [\"a.xsd\"]}, {\"Document\": \"d.xml\", \"Schemas\": null}, {\"Document\": \"e.xml\", \"Schemas\": [\" \", \"b.xsd\"]}]}");
+
+        // Act
+        AppSettings settings = new JsonSettingsService(_path).Load();
+
+        // Assert
+        Assert.That(settings.SchemaAssignments, Has.Count.EqualTo(1));
+        Assert.That(settings.SchemaAssignments[0].Document, Is.EqualTo("e.xml"));
+        Assert.That(settings.SchemaAssignments[0].Schemas, Is.EqualTo(s_onlyB));
     }
 
     [Test]

@@ -14,6 +14,9 @@ internal sealed class AppSettings
     /// <summary>Expressions that evaluated in the XPath pane, most recent first.</summary>
     public List<string> XPathHistory { get; set; } = new List<string>();
 
+    /// <summary>Schemas chosen with XML > Assign Schema, per file, most recently assigned last.</summary>
+    public List<SchemaAssignment> SchemaAssignments { get; set; } = new List<SchemaAssignment>();
+
     /// <summary>Where the main window was, or <see langword="null"/> for the default.</summary>
     public WindowSettings? Window { get; set; }
 }
@@ -35,4 +38,14 @@ internal sealed class WindowSettings
 
     /// <summary>Whether the window was maximized.</summary>
     public bool Maximized { get; set; }
+}
+
+/// <summary>The schemas the user chose for one XML file.</summary>
+internal sealed class SchemaAssignment
+{
+    /// <summary>The XML file's full path.</summary>
+    public string Document { get; set; } = string.Empty;
+
+    /// <summary>The XSD files chosen for it.</summary>
+    public List<string> Schemas { get; set; } = new List<string>();
 }

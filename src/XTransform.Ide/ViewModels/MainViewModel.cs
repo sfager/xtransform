@@ -15,6 +15,7 @@ namespace XTransform.Ide.ViewModels;
 internal sealed partial class MainViewModel : ObservableObject
 {
     private const int MaxRecentFiles = 10;
+    private const int MaxSchemaAssignments = 100;
 
     private const string XmlTemplate = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<root>\r\n</root>";
 
@@ -33,6 +34,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private readonly DocumentServices _services;
     private readonly ITransformService _transformService;
     private int _untitledCount;
+    private readonly System.Collections.Generic.List<SchemaAssignment> _schemaAssignments = new System.Collections.Generic.List<SchemaAssignment>();
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
@@ -231,6 +233,7 @@ internal sealed partial class MainViewModel : ObservableObject
         if (path is not null && ActiveDocument is not null)
         {
             ActiveDocument.AssignSchemas(new[] { path });
+            RememberSchemas(ActiveDocument);
             Status = "Validating " + ActiveDocument.Name + " against " + System.IO.Path.GetFileName(path);
         }
     }
@@ -238,7 +241,11 @@ internal sealed partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(IsXmlActive))]
     private void ClearSchema()
     {
-        ActiveDocument?.ClearSchemas();
+        if (ActiveDocument is not null)
+        {
+            ActiveDocument.ClearSchemas();
+            RememberSchemas(ActiveDocument);
+        }
     }
 
     [RelayCommand(CanExecute = nameof(IsXmlActive))]
@@ -374,6 +381,12 @@ internal sealed partial class MainViewModel : ObservableObject
             RecentFiles.Add(path);
         }
 
+        _schemaAssignments.Clear();
+        foreach (SchemaAssignment assignment in settings.SchemaAssignments.Where(a => _files.GetLastWriteTimeUtc(a.Document) is not null).TakeLast(MaxSchemaAssignments))
+        {
+            _schemaAssignments.Add(new SchemaAssignment { Document = assignment.Document, Schemas = assignment.Schemas.ToList() });
+        }
+
         XPath.History.Clear();
         foreach (string expression in settings.XPathHistory.Take(XPathViewModel.MaxHistory))
         {
@@ -388,6 +401,7 @@ internal sealed partial class MainViewModel : ObservableObject
         WordWrap = WordWrap,
         RecentFiles = RecentFiles.ToList(),
         XPathHistory = XPath.History.ToList(),
+        SchemaAssignments = _schemaAssignments.Select(a => new SchemaAssignment { Document = a.Document, Schemas = a.Schemas.ToList() }).ToList(),
     };
 
     /// <summary>Opens each path (command-line arguments, files dropped on the window). Paths that are not files are reported.</summary>
@@ -528,10 +542,35 @@ internal sealed partial class MainViewModel : ObservableObject
 
         DocumentViewModel document = DocumentViewModel.ForFile(fullPath, content.Text, content.Encoding, _services);
         document.DiskTimestampUtc = _files.GetLastWriteTimeUtc(fullPath);
+        SchemaAssignment? remembered = _schemaAssignments.Find(a => string.Equals(a.Document, fullPath, StringComparison.OrdinalIgnoreCase));
+        if (remembered is not null)
+        {
+            document.AssignSchemas(remembered.Schemas.ToList());
+        }
+
         Documents.Add(document);
         ActiveDocument = document;
         RememberRecent(fullPath);
         Status = "Opened " + fullPath;
+    }
+
+    // Keeps the document's chosen schemas against its file so they come back when it is opened again; a document without a file cannot be remembered.
+    private void RememberSchemas(DocumentViewModel document)
+    {
+        if (document.FilePath is null)
+        {
+            return;
+        }
+
+        _schemaAssignments.RemoveAll(a => string.Equals(a.Document, document.FilePath, StringComparison.OrdinalIgnoreCase));
+        if (document.SchemaPaths.Count > 0)
+        {
+            _schemaAssignments.Add(new SchemaAssignment { Document = document.FilePath, Schemas = document.SchemaPaths.ToList() });
+            if (_schemaAssignments.Count > MaxSchemaAssignments)
+            {
+                _schemaAssignments.RemoveAt(0);
+            }
+        }
     }
 
     private bool Save(DocumentViewModel document) =>
@@ -556,6 +595,7 @@ internal sealed partial class MainViewModel : ObservableObject
         }
 
         document.MarkSaved(path);
+        RememberSchemas(document);
         document.DiskTimestampUtc = _files.GetLastWriteTimeUtc(path);
         OnPropertyChanged(nameof(Title));
         RememberRecent(path);
