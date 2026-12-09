@@ -137,8 +137,10 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
             _copying = true;
             try
             {
-                // One Replace is one undo step.
-                Editor.Document.Replace(0, Editor.Document.TextLength, _viewModel.Text);
+                // Only the part that differs is replaced, as one undo step: the caret and folding elsewhere are left alone.
+                string current = Editor.Document.Text;
+                (int start, int oldLength, int newLength) = ChangedRange(current, _viewModel.Text);
+                Editor.Document.Replace(start, oldLength, _viewModel.Text.Substring(start, newLength));
             }
             finally
             {
@@ -147,6 +149,25 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
 
             UpdateFolding();
         }
+    }
+
+    // The middle of two texts that differ: what is left after the common start and the common end.
+    internal static (int Start, int OldLength, int NewLength) ChangedRange(string oldText, string newText)
+    {
+        int prefix = 0;
+        int shortest = Math.Min(oldText.Length, newText.Length);
+        while (prefix < shortest && oldText[prefix] == newText[prefix])
+        {
+            prefix++;
+        }
+
+        int suffix = 0;
+        while (suffix < shortest - prefix && oldText[oldText.Length - 1 - suffix] == newText[newText.Length - 1 - suffix])
+        {
+            suffix++;
+        }
+
+        return (prefix, oldText.Length - prefix - suffix, newText.Length - prefix - suffix);
     }
 
     private void OnDiagnosticsChanged(object? sender, NotifyCollectionChangedEventArgs e)

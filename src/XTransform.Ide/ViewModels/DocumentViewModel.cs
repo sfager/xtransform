@@ -139,6 +139,10 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
         return pending;
     }
 
+    /// <summary>Changes part of the text, as one edit.</summary>
+    /// <param name="edit">What to replace.</param>
+    public void ApplyEdit(TextEdit edit) => Text = XmlTextEdits.Apply(Text, edit);
+
     /// <summary>Stops any check still waiting to run.</summary>
     public void Dispose()
     {

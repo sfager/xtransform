@@ -33,6 +33,7 @@ internal sealed partial class XmlGridViewModel : ObservableObject
     private XDocument? _tree;
     private int[]? _contextPath;
     private (int Line, int Column)? _ownNavigation;
+    private string? _builtFrom;
     private bool _active;
 
     [ObservableProperty]
@@ -56,6 +57,9 @@ internal sealed partial class XmlGridViewModel : ObservableObject
 
     /// <summary>Raised when the columns have changed (the view creates its columns again).</summary>
     public event EventHandler? ColumnsChanged;
+
+    /// <summary>Raised each time the table has been rebuilt (the view puts the selection back).</summary>
+    public event EventHandler? Refreshed;
 
     /// <summary>The columns of the current table.</summary>
     public IReadOnlyList<GridColumnViewModel> Columns { get; private set; } = Array.Empty<GridColumnViewModel>();
@@ -158,12 +162,12 @@ internal sealed partial class XmlGridViewModel : ObservableObject
                 _pendingBuild = null;
                 if (_active)
                 {
-                    Apply(parsed);
+                    Apply(parsed, text);
                 }
             });
     }
 
-    private void Apply(XDocument? parsed)
+    private void Apply(XDocument? parsed, string text)
     {
         if (parsed is null)
         {
@@ -172,6 +176,7 @@ internal sealed partial class XmlGridViewModel : ObservableObject
         }
 
         _tree = parsed;
+        _builtFrom = text;
         XElement? context = ResolveContext(parsed) ?? ContextAtCaret(parsed);
         if (context is null)
         {
@@ -192,6 +197,10 @@ internal sealed partial class XmlGridViewModel : ObservableObject
         foreach (GridRowViewModel row in data.Rows)
         {
             Rows.Add(row);
+            foreach (GridCellViewModel cell in row.Cells)
+            {
+                cell.Commit = CommitCell;
+            }
         }
 
         ContextText = XmlTreeParser.PathOf(context);
@@ -202,6 +211,7 @@ internal sealed partial class XmlGridViewModel : ObservableObject
                 ? "Showing the first " + MaxRows + " of " + data.TotalRows + " rows."
                 : data.TotalRows + (data.TotalRows == 1 ? " row" : " rows");
         ColumnsChanged?.Invoke(this, EventArgs.Empty);
+        Refreshed?.Invoke(this, EventArgs.Empty);
     }
 
     private void ClearTable()
@@ -211,6 +221,51 @@ internal sealed partial class XmlGridViewModel : ObservableObject
         ContextText = string.Empty;
         CanGoUp = false;
         ColumnsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    // ── Editing ───────────────────────────────────────────────────────────────
+
+    // Turns a cell edit into a small change of the document text. The change is worked out against the text the table was built from, so
+    // it is refused when the text has moved on; the table is then rebuilt and the cell shows what the document says.
+    private bool CommitCell(GridCellViewModel cell, string value)
+    {
+        if (_tree is null || _builtFrom is null || !string.Equals(_builtFrom, _document.Text, StringComparison.Ordinal))
+        {
+            Status = "The document changed; the table is being refreshed. Edit again.";
+            ScheduleBuild(TimeSpan.Zero);
+            return false;
+        }
+
+        TextEdit? edit = EditFor(_builtFrom, cell, value);
+        if (edit is null)
+        {
+            Status = "This cell cannot be edited here; use the text view.";
+            return false;
+        }
+
+        _document.ApplyEdit(edit.Value);
+        // Show the result now rather than after the typing pause.
+        ScheduleBuild(TimeSpan.Zero);
+        return true;
+    }
+
+    private static TextEdit? EditFor(string text, GridCellViewModel cell, string value)
+    {
+        switch (cell.Kind)
+        {
+            case GridCellKind.Attribute when cell.Node is XAttribute attribute:
+                return XmlTextEdits.SetAttributeValue(text, attribute, value);
+            case GridCellKind.Element or GridCellKind.Text when cell.Node is XElement element:
+                return XmlTextEdits.SetElementText(text, element, value);
+            case GridCellKind.Missing when value.Length == 0:
+                return null;
+            case GridCellKind.Missing when cell.ColumnKey[0] == '@':
+                return XmlTextEdits.AddAttribute(text, cell.Row, cell.ColumnKey.Substring(1), value);
+            case GridCellKind.Missing when cell.ColumnKey[0] == '<':
+                return XmlTextEdits.AddChildElement(text, cell.Row, cell.ColumnKey.Substring(1), value);
+            default:
+                return null;
+        }
     }
 
     // ── Context ───────────────────────────────────────────────────────────────

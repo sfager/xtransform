@@ -106,4 +106,20 @@ The context follows the editor's caret (the nearest element around it with repea
 tree node, a Problems entry or an XPath result steers the grid too; drilling down and **Up** override it until the caret moves. The grid
 is built from the same parse as the tree (`XmlTreeParser`) on the background scheduler: immediately on switching to Grid, 500 ms after
 typing stops, and while the text is not well-formed it keeps the last good table. No grid over 5,000,000 characters; at most 5,000 rows.
-The text editor stays alive under the grid, so its undo history, caret and folding are unaffected. This first version is read-only.
+The text editor stays alive under the grid, so its undo history, caret and folding are unaffected.
+
+### Editing cells
+
+Attribute values, the text of child elements that hold only text, and an element's own text (rows of simple values) can be edited in
+place (double-click, F2, Enter or just type; Enter commits and stays on the cell, Esc cancels). A gap can be filled in: typing into an empty cell adds the attribute
+to the row's start tag or a child element at the end of the row (indented like the previous child). A count cell, an element name, text
+containing comments, processing instructions or CDATA, and gaps in a column whose names have a namespace (the prefix would be a guess)
+are read-only; use the text view for those. Empty text in a gap adds nothing.
+
+An edit is a **targeted change of the document text**, not a rewrite: `XmlTextEdits` finds the node from the line and column the parser
+recorded and replaces just the value (escaping `&`, `<`, the quote character, and line breaks and tabs in attributes). Formatting,
+comments and the rest of the document stay as they were. The change goes through `DocumentViewModel.ApplyEdit`; the editor replaces
+only the part of its text that differs, so it is one undo step (Ctrl+Z in the text view) and the caret and folding elsewhere are kept.
+The change is worked out against the text the table was built from: if the document has moved on (typing in the text view, text that is
+no longer well-formed) the edit is refused, the cell shows its old value and the status says so. After an edit the table is rebuilt at
+once and the selection returns to the cell.
