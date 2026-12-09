@@ -15,6 +15,13 @@ internal sealed class WpfFileDialogService : IFileDialogService
     }
 
     /// <inheritdoc />
+    public string? PickSchemaFile()
+    {
+        OpenFileDialog dialog = new OpenFileDialog { Filter = "XML Schema files (*.xsd)|*.xsd|All files (*.*)|*.*", CheckFileExists = true, Title = "Choose an XML Schema" };
+        return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
+    /// <inheritdoc />
     public string? PickSaveFile(string suggestedName)
     {
         SaveFileDialog dialog = new SaveFileDialog { Filter = Filter, FileName = suggestedName, OverwritePrompt = true };

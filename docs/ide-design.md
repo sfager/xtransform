@@ -25,6 +25,7 @@ graph is composed by hand in `App.xaml.cs`; there is no container.
 | --- | --- |
 | `MainViewModel` | The open documents, the active one, commands (new, open, save, close, format, cycle tabs), recent files, settings capture and restore, external-change checks. Owns the three tool view models below. |
 | `DocumentViewModel` (`Xml…`, `Xslt…`) | Text, file path, encoding, dirty flag, debounced well-formedness diagnostics, caret position, pending navigation. |
+| `IXmlValidator` / `XmlValidator` | XSD validation of a well-formed XML document (see "Schema validation" below). |
 | `TransformViewModel` | A scenario: source + stylesheet chosen from the open documents (they follow the active tab), run/cancel, auto-run, the outputs and the messages. |
 | `XPathViewModel` | Source, expression, namespace bindings, run/cancel, live evaluation, results, history. |
 | `XmlTreeViewModel` | The tree of the active document; selection and caret stay in step. |
@@ -76,5 +77,18 @@ Ctrl+Enter run the XPath expression. Key controls carry `AutomationProperties.Na
 
 ## Not in the IDE (yet)
 
-XSD validation, a grid view, a debugger or profiler, an HTML preview of output (it would need a web view
+A grid view, a debugger or profiler, an HTML preview of output (it would need a web view
 package), per-document tree state across tab switches, XSLT 3.0.
+
+## Schema validation
+
+After the well-formedness check passes for an XML document (not a stylesheet), the same background step validates it against XML
+Schema (XSD) with the framework's `XmlSchemaSet`: no new package, and the engine is not involved. The schema comes from
+`xsi:schemaLocation` / `xsi:noNamespaceSchemaLocation` on the root element (relative to the document's file) or from an inline schema;
+**XML > Assign Schema...** picks an XSD that replaces the document's hints (**Clear Schema** goes back to them; the choice is kept
+in memory only). It runs live with the other check and on demand with F8. Errors appear in the Problems list and as red squiggles,
+warnings in amber; a problem inside a schema file has no position and its message starts with the file name. The summary reads
+"Valid against ...", "N errors" or "Well-formed (no schema)".
+
+Only local files are loaded: a `http:` schema location is reported as a warning and never fetched. At most 200 problems are
+reported. The compiled set for chosen schemas is kept until a file or its write time changes.
