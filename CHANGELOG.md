@@ -16,6 +16,7 @@ versioning: see docs/decisions.md D4.
 - `XsltTransformer.TraceListener` (`IXsltTraceListener`, `XsltTraceFrame`): a listener told when each template and function body starts and ends, for profilers.
 - `XsltCompilerOptions.EnableDebugging` and `XsltTransformer.Debugger` (`IXsltDebugger`, `XsltDebugState`): a hook asked before each instruction, for debuggers.
 - IDE: a Profile option and tab show calls, total and self time per template and function of a run.
+- IDE: a debugger: breakpoints in the stylesheet, step into/over/out, call stack, variables and context item (Debug menu and tab; F6, F9, F10, F11).
 - IDE: settings that persist between runs, reload prompts for files changed elsewhere, drag-and-drop and command-line opening, Ctrl+Tab between documents, an error log for unexpected exceptions (`docs/ide-design.md`).
 - `XsltTransformer.Transform(XmlReader?, TextWriter, CancellationToken)`: a cancellable run.
 - Repository scaffold: solution, projects, build configuration, CI, design docs.

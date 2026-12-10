@@ -55,7 +55,8 @@ internal sealed record ResultDocument(string Title, string Text, string Method);
 /// <param name="StylesheetText">The stylesheet.</param>
 /// <param name="StylesheetPath">The stylesheet's file, or <see langword="null"/>; the base for <c>xsl:include</c> and <c>xsl:import</c>.</param>
 /// <param name="Profile">True to time the templates and functions of the run (it costs a little speed).</param>
-internal sealed record TransformRequest(string SourceText, string? SourcePath, string StylesheetText, string? StylesheetPath, bool Profile = false);
+/// <param name="Debugger">A debugger to run the stylesheet under (the stylesheet is then compiled for debugging), or <see langword="null"/>.</param>
+internal sealed record TransformRequest(string SourceText, string? SourcePath, string StylesheetText, string? StylesheetPath, bool Profile = false, IXsltDebugger? Debugger = null);
 
 /// <summary>The outcome of one run.</summary>
 /// <param name="Success">True when the stylesheet compiled and the run finished.</param>

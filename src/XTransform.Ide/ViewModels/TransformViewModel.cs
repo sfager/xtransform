@@ -137,7 +137,7 @@ internal sealed partial class TransformViewModel : ObservableObject
         }
     }
 
-    private void Apply(TransformResult result)
+    internal void Apply(TransformResult result)
     {
         Diagnostics.Clear();
         foreach (TransformDiagnostic diagnostic in result.Diagnostics)

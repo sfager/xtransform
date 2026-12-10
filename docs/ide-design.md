@@ -73,11 +73,31 @@ flush by hand, so no test sleeps. Long-running commands are async commands with 
 
 Ctrl+N / Ctrl+Shift+N new XML / XSLT, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S save as, Ctrl+W close,
 Ctrl+Tab / Ctrl+Shift+Tab next / previous document, Ctrl+Shift+F format, F5 run the transformation (tick Profile to time it),
+F6 start or continue debugging, F9 breakpoint, F10 / F11 / Shift+F11 step over / into / out, Shift+F6 stop,
 Ctrl+Enter run the XPath expression. Key controls carry `AutomationProperties.Name` for screen readers.
 
 ## Not in the IDE (yet)
 
-A debugger, XSLT 3.0.
+XSLT 3.0.
+
+## Debugging
+
+Click the strip left of the line numbers of a stylesheet (or press **F9**) to set a breakpoint, then **Debug > Start / Continue (F6)**.
+The IDE compiles the stylesheet with `XsltCompilerOptions.EnableDebugging` and runs it with `XsltTransformer.Debugger` (docs/interfaces.md);
+`Services/DebugSession` is the debugger. The engine asks it before every instruction on the transformation thread; it pauses (by not
+returning) at a breakpoint or at the step the user asked for, and hands a copy of the state to the UI. A pause shows the **Debug** tab
+(status, the context item, the call stack, the variables), marks the line yellow and brings that document forward.
+
+**Into** (F11) pauses at the next instruction, also inside a called template; **Over** (F10) runs called templates through and pauses
+at the next instruction at the same template depth or shallower; **Out** (Shift+F11) pauses back in the calling template; Start from
+idle with Into pauses at the first instruction. **Stop** (Shift+F6) ends the run. When the run finishes, its result is shown like that
+of a normal run.
+
+Limits: stepping is by instruction, and "depth" is the number of active template calls (a function body is part of the template that
+called it, so over and out do not distinguish function calls); the call stack lists templates only; only global variables already
+evaluated appear. The source and every stylesheet are read-only during a session, because breakpoints and the marked line are line
+numbers (they do not follow edits, and are not remembered between runs of the IDE). There are no conditions on breakpoints and no XPath
+watch expressions. Both the principal stylesheet and an included module that is open can hold breakpoints.
 
 ## Profiling
 

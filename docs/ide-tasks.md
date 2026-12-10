@@ -160,3 +160,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** `Services/Profiler` is the listener: a stack of start times, self time = elapsed minus the children's, total charged once per recursion. It takes a clock so tests drive it. The report (`ProfileReport`) travels in `TransformResult.Profile` (null unless `TransformRequest.Profile`). Per-run opt-in, no Ctrl+F5 shortcut yet. No new package or public API.
 
 **Acceptance.** Zero warnings; 430 IDE tests pass (profiler arithmetic incl. nesting and recursion on a fake clock; the real engine through `TransformService`; sorting and navigation view-model tests); the tab was rendered in the real window.
+
+## IDE-Q Debugger
+
+- [x] Done
+
+**Scope.** Breakpoints in the stylesheet (gutter and F9), Debug menu and tab: start/continue, step into/over/out, stop; call stack, variables and context item at a pause; the paused line is marked and shown. Built on the debugger hook of PR #148.
+
+**Decisions.** `Services/DebugSession` implements `IXsltDebugger` and decides when to pause (breakpoint, or the step asked for, measured by template depth); the run thread waits on a semaphore while paused and the UI gets a copy (`DebugSnapshot`) through a poster. `TransformRequest.Debugger` makes `TransformService` compile with `EnableDebugging`. `DebugViewModel` owns the session, the read-only locking and the marked line; breakpoints are line numbers kept on `XsltDocumentViewModel`. Keys: F6/F9/F10/F11 (F5 stays Run). No new package or public API. Not done: remembering breakpoints between runs of the IDE, conditions, watch expressions, stepping that distinguishes function calls.
+
+**Acceptance.** Zero warnings; 459 IDE tests pass (the real engine under a real session: breakpoints, pause at start, into/over/out, snapshots, stop; the view model: states, locking, marked line, results, errors, enabling of Continue while the start command still runs; the editor's breakpoint strip and read-only binding); the paused window was rendered.

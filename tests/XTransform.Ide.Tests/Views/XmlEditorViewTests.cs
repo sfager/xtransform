@@ -16,6 +16,8 @@ namespace XTransform.Ide.Tests.Views;
 [Apartment(ApartmentState.STA)]
 internal sealed class XmlEditorViewTests
 {
+    private static readonly int[] s_two = { 2 };
+
     private static XmlDocumentViewModel Create(string text) =>
         new XmlDocumentViewModel("Untitled 1", null, text, new UTF8Encoding(false), new DocumentServices(new XmlChecker(), new FakeWorkScheduler()));
 
@@ -27,6 +29,56 @@ internal sealed class XmlEditorViewTests
         view.Arrange(new Rect(0, 0, 800, 600));
         view.UpdateLayout();
         return view;
+    }
+
+    private static XsltDocumentViewModel CreateStylesheet(string text) =>
+        new XsltDocumentViewModel("a.xsl", null, text, new UTF8Encoding(false), new DocumentServices(new XmlChecker(), new FakeWorkScheduler()));
+
+    [Test]
+    public void BreakpointStrip_StylesheetShown_IsVisibleAndXmlIsNot()
+    {
+        // Arrange / Act
+        XmlEditorView stylesheetView = CreateView(CreateStylesheet("<xsl:stylesheet/>"));
+        XmlEditorView xmlView = CreateView(Create("<a/>"));
+
+        // Assert
+        Assert.That(stylesheetView.BreakpointStrip.Visibility, Is.EqualTo(Visibility.Visible));
+        Assert.That(xmlView.BreakpointStrip.Visibility, Is.EqualTo(Visibility.Collapsed));
+    }
+
+    [Test]
+    public void IsReadOnly_SetOnTheViewModel_LocksAndUnlocksTheEditor()
+    {
+        // Arrange
+        XsltDocumentViewModel viewModel = CreateStylesheet("<xsl:stylesheet/>");
+        XmlEditorView view = CreateView(viewModel);
+
+        // Act
+        viewModel.IsReadOnly = true;
+        bool locked = view.Editor.IsReadOnly;
+        viewModel.IsReadOnly = false;
+
+        // Assert
+        Assert.That(locked, Is.True);
+        Assert.That(view.Editor.IsReadOnly, Is.False);
+    }
+
+    [Test]
+    public void Debugging_BreakpointAndPausedLine_AreAcceptedWithoutDisturbingTheText()
+    {
+        // Arrange
+        XsltDocumentViewModel viewModel = CreateStylesheet("<a>\n<b/>\n</a>");
+        XmlEditorView view = CreateView(viewModel);
+
+        // Act
+        viewModel.ToggleBreakpoint(2);
+        viewModel.CurrentDebugLine = 2;
+        view.UpdateLayout();
+        viewModel.CurrentDebugLine = null;
+
+        // Assert
+        Assert.That(view.Editor.Text, Is.EqualTo("<a>\n<b/>\n</a>"));
+        Assert.That(viewModel.Breakpoints, Is.EqualTo(s_two));
     }
 
     [Test]

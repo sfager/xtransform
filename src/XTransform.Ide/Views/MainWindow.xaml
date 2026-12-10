@@ -16,6 +16,12 @@
         <KeyBinding Key="F" Modifiers="Ctrl+Shift" Command="{Binding PrettyPrintCommand}" />
         <KeyBinding Key="F5" Command="{Binding Transform.RunCommand}" />
         <KeyBinding Key="F8" Command="{Binding ValidateCommand}" />
+        <KeyBinding Key="F6" Command="{Binding Debug.StartOrContinueCommand}" />
+        <KeyBinding Key="F6" Modifiers="Shift" Command="{Binding Debug.StopCommand}" />
+        <KeyBinding Key="F9" Command="{Binding ToggleBreakpointCommand}" />
+        <KeyBinding Key="F10" Command="{Binding Debug.StepOverCommand}" />
+        <KeyBinding Key="F11" Command="{Binding Debug.StepIntoCommand}" />
+        <KeyBinding Key="F11" Modifiers="Shift" Command="{Binding Debug.StepOutCommand}" />
         <KeyBinding Key="G" Modifiers="Ctrl+Shift" Command="{Binding ToggleGridCommand}" />
         <KeyBinding Key="Tab" Modifiers="Ctrl" Command="{Binding NextDocumentCommand}" />
         <KeyBinding Key="Tab" Modifiers="Ctrl+Shift" Command="{Binding PreviousDocumentCommand}" />
@@ -56,6 +62,15 @@
                 <MenuItem Header="_Validate" InputGestureText="F8" Command="{Binding ValidateCommand}" />
                 <MenuItem Header="_Assign Schema..." Command="{Binding AssignSchemaCommand}" />
                 <MenuItem Header="_Clear Schema" Command="{Binding ClearSchemaCommand}" />
+            </MenuItem>
+            <MenuItem Header="_Debug">
+                <MenuItem Header="_Start / Continue" InputGestureText="F6" Command="{Binding Debug.StartOrContinueCommand}" />
+                <MenuItem Header="Step _Into" InputGestureText="F11" Command="{Binding Debug.StepIntoCommand}" />
+                <MenuItem Header="Step _Over" InputGestureText="F10" Command="{Binding Debug.StepOverCommand}" />
+                <MenuItem Header="Step O_ut" InputGestureText="Shift+F11" Command="{Binding Debug.StepOutCommand}" />
+                <MenuItem Header="S_top" InputGestureText="Shift+F6" Command="{Binding Debug.StopCommand}" />
+                <Separator />
+                <MenuItem Header="Toggle _Breakpoint" InputGestureText="F9" Command="{Binding ToggleBreakpointCommand}" />
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="_Word Wrap" IsCheckable="True" IsChecked="{Binding WordWrap, Mode=TwoWay}" />
@@ -163,7 +178,7 @@
             <GridSplitter Grid.Column="3" Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch" />
 
             <!-- Right: the tool panes (Phases F and G). -->
-            <TabControl Grid.Column="4" Margin="2">
+            <TabControl x:Name="ToolTabs" Grid.Column="4" Margin="2">
                 <TabItem Header="Transform Output">
                     <Grid DataContext="{Binding Transform}">
                         <Grid.RowDefinitions>
@@ -350,6 +365,49 @@
                                 </GridView>
                             </ListView.View>
                         </ListView>
+                    </DockPanel>
+                </TabItem>
+                <TabItem x:Name="DebugTab" Header="Debug">
+                    <DockPanel DataContext="{Binding Debug}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2">
+                            <Button Content="Start / Continue (F6)" Margin="2" Padding="6,2" Command="{Binding StartOrContinueCommand}" />
+                            <Button Content="Into (F11)" Margin="2" Padding="6,2" Command="{Binding StepIntoCommand}" />
+                            <Button Content="Over (F10)" Margin="2" Padding="6,2" Command="{Binding StepOverCommand}" />
+                            <Button Content="Out (Shift+F11)" Margin="2" Padding="6,2" Command="{Binding StepOutCommand}" />
+                            <Button Content="Stop" Margin="2" Padding="6,2" Command="{Binding StopCommand}" />
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Margin="4" Text="{Binding Status}" TextWrapping="Wrap" />
+                        <TextBlock DockPanel.Dock="Top" Margin="4,0" Text="{Binding Context, StringFormat=Context item: {0}}" TextWrapping="Wrap" FontFamily="Consolas" />
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="2*" />
+                            </Grid.RowDefinitions>
+                            <GroupBox Header="Call stack" Grid.Row="0" Margin="2">
+                                <ListView x:Name="CallStackList" AutomationProperties.Name="Call stack" ItemsSource="{Binding CallStack}" BorderThickness="0"
+                                          MouseDoubleClick="OnCallStackDoubleClick">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="Template" DisplayMemberBinding="{Binding Name}" Width="170" />
+                                            <GridViewColumn Header="Line" DisplayMemberBinding="{Binding Line}" Width="50" />
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </GroupBox>
+                            <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" />
+                            <GroupBox Header="Variables" Grid.Row="2" Margin="2">
+                                <ListView AutomationProperties.Name="Variables" ItemsSource="{Binding Variables}" BorderThickness="0">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" Width="90" />
+                                            <GridViewColumn Header="Value" DisplayMemberBinding="{Binding Value}" Width="190" />
+                                            <GridViewColumn Header="Global" DisplayMemberBinding="{Binding IsGlobal}" Width="45" />
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </GroupBox>
+                        </Grid>
                     </DockPanel>
                 </TabItem>
             </TabControl>

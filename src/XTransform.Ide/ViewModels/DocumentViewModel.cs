@@ -37,6 +37,10 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
     [ObservableProperty]
     private string _validationSummary = string.Empty;
 
+    /// <summary>True while the editor must not change the text (the debugger is paused or running).</summary>
+    [ObservableProperty]
+    private bool _isReadOnly;
+
     /// <summary>Creates a document. It starts clean: the initial text is not an edit.</summary>
     /// <param name="untitledName">The name shown while the document has no file.</param>
     /// <param name="filePath">The file the text came from, or <see langword="null"/> for a new document.</param>
