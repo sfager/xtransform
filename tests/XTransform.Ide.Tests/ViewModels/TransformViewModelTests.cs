@@ -12,6 +12,7 @@ namespace XTransform.Ide.Tests.ViewModels;
 [TestFixture]
 internal sealed class TransformViewModelTests
 {
+    private static readonly OutputViewMode[] s_previewPreviewSource = { OutputViewMode.Preview, OutputViewMode.Preview, OutputViewMode.Source };
     private static readonly string[] s_outputTitles = { "Result", "x/page.html" };
     private static readonly string[] s_rerunSources = { "<a/>", "<changed/>" };
 
@@ -257,6 +258,94 @@ internal sealed class TransformViewModelTests
 
         // Assert
         Assert.That(_service.Requests.Select(r => r.SourceText), Is.EqualTo(s_rerunSources));
+    }
+
+    // ── The Source / Preview choice ───────────────────────────────────────────
+
+    private async Task RunHtml()
+    {
+        _service.Result = new TransformResult(true, false, "<html/>", "html", new[] { new ResultDocument("p.html", "<html/>", "html"), new ResultDocument("d.xml", "<d/>", "xml") },
+            Array.Empty<TransformDiagnostic>(), TimeSpan.Zero);
+        await _transform.RunCommand.ExecuteAsync(null);
+    }
+
+    [Test]
+    public async Task Run_NothingChosenYet_HtmlResultsStartAsSource()
+    {
+        // Arrange
+        OpenPair();
+
+        // Act
+        await RunHtml();
+
+        // Assert
+        Assert.That(_transform.PreviewHtml, Is.False);
+        Assert.That(_transform.Outputs.Select(o => o.ViewMode), Is.All.EqualTo(OutputViewMode.Source));
+    }
+
+    [Test]
+    public async Task Run_AfterChoosingPreview_NextHtmlResultsStartAsPreviewButOtherMethodsDoNot()
+    {
+        // Arrange
+        OpenPair();
+        await RunHtml();
+        _transform.Outputs[0].ChooseViewMode(OutputViewMode.Preview);
+
+        // Act
+        await RunHtml();
+
+        // Assert
+        Assert.That(_transform.PreviewHtml, Is.True);
+        Assert.That(_transform.Outputs.Select(o => o.ViewMode), Is.EqualTo(s_previewPreviewSource));
+    }
+
+    [Test]
+    public async Task Run_PreviewChosenThenSourceChosen_GoesBackToSource()
+    {
+        // Arrange
+        OpenPair();
+        await RunHtml();
+        _transform.Outputs[0].ChooseViewMode(OutputViewMode.Preview);
+        await RunHtml();
+        _transform.Outputs[0].ChooseViewMode(OutputViewMode.Source);
+
+        // Act
+        await RunHtml();
+
+        // Assert
+        Assert.That(_transform.Outputs.Select(o => o.ViewMode), Is.All.EqualTo(OutputViewMode.Source));
+    }
+
+    [Test]
+    public async Task Run_PreviewFallsBackToSource_DoesNotForgetTheChoice()
+    {
+        // Arrange
+        OpenPair();
+        await RunHtml();
+        _transform.Outputs[0].ChooseViewMode(OutputViewMode.Preview);
+        await RunHtml();
+
+        // Act
+        _transform.Outputs[0].ViewMode = OutputViewMode.Source;
+
+        // Assert
+        Assert.That(_transform.PreviewHtml, Is.True);
+    }
+
+    [Test]
+    public void Settings_PreviewChoice_IsCapturedAndRestored()
+    {
+        // Arrange
+        _transform.PreviewHtml = true;
+        AppSettings captured = _main.CaptureSettings();
+        MainViewModel fresh = new MainViewModel(_files, new FakeFileDialogService(), _messages, new DocumentServices(new XmlChecker(), _scheduler), _service, _xpath);
+
+        // Act
+        fresh.ApplySettings(captured);
+
+        // Assert
+        Assert.That(captured.PreviewHtml, Is.True);
+        Assert.That(fresh.Transform.PreviewHtml, Is.True);
     }
 
     // ── Output commands and navigation (on the main view model) ───────────────

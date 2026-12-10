@@ -20,6 +20,7 @@ versioning: see docs/decisions.md D4.
 - IDE: a debugger: breakpoints in the stylesheet, step into/over/out, call stack, variables and context item (Debug menu and tab; F6, F9, F10, F11).
 - IDE: conditional breakpoints (an XPath condition per breakpoint, edited in a Breakpoints list on the Debug tab) and watch expressions evaluated at each pause.
 - IDE: breakpoints follow edits to the stylesheet: they move with their lines, and one on a deleted line is removed.
+- IDE: the Source / Preview choice for HTML results is remembered, between runs and between sessions.
 - IDE: breakpoints are remembered between runs, per file, as long as the file is unchanged.
 - IDE: settings that persist between runs, reload prompts for files changed elsewhere, drag-and-drop and command-line opening, Ctrl+Tab between documents, an error log for unexpected exceptions (`docs/ide-design.md`).
 - `XsltTransformer.Transform(XmlReader?, TextWriter, CancellationToken)`: a cancellable run.

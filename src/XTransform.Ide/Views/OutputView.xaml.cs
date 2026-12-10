@@ -79,7 +79,7 @@ internal sealed partial class OutputView : System.Windows.Controls.UserControl
     {
         if (!_updating && _output is not null)
         {
-            _output.ViewMode = mode;
+            _output.ChooseViewMode(mode);
         }
     }
 }

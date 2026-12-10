@@ -39,6 +39,7 @@ internal sealed class JsonSettingsServiceTests
         // Assert
         Assert.That(settings.RecentFiles, Is.Empty);
         Assert.That(settings.WordWrap, Is.False);
+        Assert.That(settings.PreviewHtml, Is.False);
         Assert.That(settings.Window, Is.Null);
     }
 
@@ -50,6 +51,7 @@ internal sealed class JsonSettingsServiceTests
         AppSettings settings = new AppSettings
         {
             WordWrap = true,
+            PreviewHtml = true,
             Window = new WindowSettings { Left = 10, Top = 20, Width = 900, Height = 600, Maximized = true },
         };
         settings.RecentFiles.Add("C:\a.xml");
@@ -61,6 +63,7 @@ internal sealed class JsonSettingsServiceTests
 
         // Assert
         Assert.That(loaded.WordWrap, Is.True);
+        Assert.That(loaded.PreviewHtml, Is.True);
         Assert.That(loaded.RecentFiles, Is.EqualTo(settings.RecentFiles));
         Assert.That(loaded.XPathHistory, Is.EqualTo(settings.XPathHistory));
         Assert.That((loaded.Window!.Left, loaded.Window.Top, loaded.Window.Width, loaded.Window.Height, loaded.Window.Maximized), Is.EqualTo((10d, 20d, 900d, 600d, true)));

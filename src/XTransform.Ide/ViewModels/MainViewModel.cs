@@ -442,6 +442,7 @@ internal sealed partial class MainViewModel : ObservableObject
     public void ApplySettings(AppSettings settings)
     {
         WordWrap = settings.WordWrap;
+        Transform.PreviewHtml = settings.PreviewHtml;
         RecentFiles.Clear();
         foreach (string path in settings.RecentFiles.Where(p => _files.GetLastWriteTimeUtc(p) is not null).Take(MaxRecentFiles))
         {
@@ -472,6 +473,7 @@ internal sealed partial class MainViewModel : ObservableObject
     public AppSettings CaptureSettings() => new AppSettings
     {
         WordWrap = WordWrap,
+        PreviewHtml = Transform.PreviewHtml,
         RecentFiles = RecentFiles.ToList(),
         XPathHistory = XPath.History.ToList(),
         SchemaAssignments = _schemaAssignments.Select(a => new SchemaAssignment { Document = a.Document, Schemas = a.Schemas.ToList() }).ToList(),
