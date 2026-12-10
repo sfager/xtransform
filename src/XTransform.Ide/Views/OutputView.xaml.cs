@@ -43,7 +43,7 @@ internal sealed partial class OutputView : System.Windows.Controls.UserControl
 
     private void OnOutputChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(OutputViewModel.ViewMode))
+        if (e.PropertyName is nameof(OutputViewModel.ViewMode) or nameof(OutputViewModel.AllowLocalFiles))
         {
             ShowMode();
         }
@@ -57,17 +57,27 @@ internal sealed partial class OutputView : System.Windows.Controls.UserControl
         {
             PreviewButton.IsChecked = preview;
             SourceButton.IsChecked = !preview;
+            LocalFilesBox.IsChecked = _output?.AllowLocalFiles ?? true;
         }
         finally
         {
             _updating = false;
         }
 
+        LocalFilesBox.Visibility = preview ? Visibility.Visible : Visibility.Collapsed;
         Preview.Visibility = preview ? Visibility.Visible : Visibility.Collapsed;
         Viewer.Visibility = preview ? Visibility.Collapsed : Visibility.Visible;
         if (preview && _output is not null)
         {
-            _ = Preview.ShowAsync(_output.Text);
+            _ = Preview.ShowAsync(_output.Text, _output.AllowLocalFiles ? _output.LocalFolders : null);
+        }
+    }
+
+    private void OnLocalFilesChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_updating && _output is not null)
+        {
+            _output.ChooseLocalFiles(LocalFilesBox.IsChecked == true);
         }
     }
 

@@ -10,6 +10,9 @@
                          AutomationProperties.Name="Show the result as text" />
             <RadioButton x:Name="PreviewButton" Content="Preview" GroupName="outputmode" Checked="OnPreviewChecked"
                          AutomationProperties.Name="Show the result as a web page" />
+            <CheckBox x:Name="LocalFilesBox" Content="Local files" Margin="12,0,0,0" Visibility="Collapsed" Checked="OnLocalFilesChanged" Unchecked="OnLocalFilesChanged"
+                      ToolTip="Show images, styles and fonts that the page names, from the folders of the stylesheet and the source. Nothing is loaded from the network."
+                      AutomationProperties.Name="Load local images and styles in the preview" />
         </StackPanel>
         <Grid>
             <avalon:TextEditor x:Name="Viewer" IsReadOnly="True" ShowLineNumbers="True" FontFamily="Consolas" FontSize="13"

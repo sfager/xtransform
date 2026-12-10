@@ -14,6 +14,9 @@ internal sealed class AppSettings
     /// <summary>Whether HTML results are shown as a rendered page rather than as source text.</summary>
     public bool PreviewHtml { get; set; }
 
+    /// <summary>Whether the HTML preview may read images, styles and fonts from the folders of the stylesheet and the source.</summary>
+    public bool PreviewLocalFiles { get; set; } = true;
+
     /// <summary>Expressions that evaluated in the XPath pane, most recent first.</summary>
     public List<string> XPathHistory { get; set; } = new List<string>();
 

@@ -19,17 +19,44 @@ internal sealed partial class OutputViewModel : ObservableObject
     [ObservableProperty]
     private OutputViewMode _viewMode;
 
+    [ObservableProperty]
+    private bool _allowLocalFiles = true;
+
     /// <summary>Creates an output.</summary>
     /// <param name="title">The tab title.</param>
     /// <param name="text">The text.</param>
     /// <param name="method">The output method: xml, html, xhtml or text.</param>
     /// <param name="viewMode">How to show it first; honoured only for a result that can be previewed.</param>
-    public OutputViewModel(string title, string text, string method, OutputViewMode viewMode = OutputViewMode.Source)
+    /// <param name="localFolders">The folders relative images, styles and fonts in a preview may be read from, in order.</param>
+    /// <param name="allowLocalFiles">Whether the preview may read them.</param>
+    public OutputViewModel(
+        string title,
+        string text,
+        string method,
+        OutputViewMode viewMode = OutputViewMode.Source,
+        System.Collections.Generic.IReadOnlyList<string>? localFolders = null,
+        bool allowLocalFiles = true)
     {
         Title = title;
         Text = text;
         Method = method;
         _viewMode = CanPreview ? viewMode : OutputViewMode.Source;
+        LocalFolders = localFolders ?? Array.Empty<string>();
+        _allowLocalFiles = allowLocalFiles;
+    }
+
+    /// <summary>The folders a preview may read relative images, styles and fonts from: the stylesheet's, then the source's.</summary>
+    public System.Collections.Generic.IReadOnlyList<string> LocalFolders { get; }
+
+    /// <summary>Raised when the user ticks or unticks reading local files for the preview.</summary>
+    public event EventHandler<bool>? LocalFilesChosen;
+
+    /// <summary>Allows or forbids the preview to read local files, as the user chose.</summary>
+    /// <param name="allow">Whether to allow.</param>
+    public void ChooseLocalFiles(bool allow)
+    {
+        AllowLocalFiles = allow;
+        LocalFilesChosen?.Invoke(this, allow);
     }
 
     /// <summary>Raised when the user picks Source or Preview, but not when the view falls back to Source because it cannot preview.</summary>

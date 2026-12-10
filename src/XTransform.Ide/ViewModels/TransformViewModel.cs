@@ -167,11 +167,33 @@ internal sealed partial class TransformViewModel : ObservableObject
     [ObservableProperty]
     private bool _previewHtml;
 
+    /// <summary>Whether a preview may read images, styles and fonts from the folders of the stylesheet and the source. On by default; remembered between runs of the IDE.</summary>
+    [ObservableProperty]
+    private bool _previewLocalFiles = true;
+
     private OutputViewModel NewOutput(string title, string text, string method)
     {
-        OutputViewModel output = new OutputViewModel(title, text, method, PreviewHtml ? OutputViewMode.Preview : OutputViewMode.Source);
+        OutputViewModel output = new OutputViewModel(
+            title, text, method, PreviewHtml ? OutputViewMode.Preview : OutputViewMode.Source, PreviewFolders(), PreviewLocalFiles);
         output.ViewModeChosen += (_, mode) => PreviewHtml = mode == OutputViewMode.Preview;
+        output.LocalFilesChosen += (_, allow) => PreviewLocalFiles = allow;
         return output;
+    }
+
+    // Relative addresses in a page are looked for beside the stylesheet first, then beside the source; a document without a file has no folder.
+    private List<string> PreviewFolders()
+    {
+        List<string> folders = new List<string>();
+        foreach (DocumentViewModel? document in new[] { StylesheetDocument, SourceDocument })
+        {
+            string? folder = document?.FilePath is null ? null : System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(document.FilePath));
+            if (folder is not null && System.IO.Directory.Exists(folder) && !folders.Contains(folder, StringComparer.OrdinalIgnoreCase))
+            {
+                folders.Add(folder);
+            }
+        }
+
+        return folders;
     }
 
     internal void Apply(TransformResult result)
