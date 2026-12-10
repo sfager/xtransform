@@ -72,12 +72,23 @@ flush by hand, so no test sleeps. Long-running commands are async commands with 
 ## Keyboard
 
 Ctrl+N / Ctrl+Shift+N new XML / XSLT, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S save as, Ctrl+W close,
-Ctrl+Tab / Ctrl+Shift+Tab next / previous document, Ctrl+Shift+F format, F5 run the transformation,
+Ctrl+Tab / Ctrl+Shift+Tab next / previous document, Ctrl+Shift+F format, F5 run the transformation (tick Profile to time it),
 Ctrl+Enter run the XPath expression. Key controls carry `AutomationProperties.Name` for screen readers.
 
 ## Not in the IDE (yet)
 
-A debugger or profiler, XSLT 3.0.
+A debugger, XSLT 3.0.
+
+## Profiling
+
+Tick **Profile** next to Auto-run on the Transform Output tab and run: the engine's trace listener (`XsltTransformer.TraceListener`,
+docs/interfaces.md) reports each template and function body as it starts and ends, and `Services/Profiler` times them with the
+high-resolution clock on the transformation thread. The **Profile** tab then lists, per template or function: calls, **total** time
+(including what it called; a recursive template is charged once, for its outermost call) and **self** time (its own body only), with
+self time as a share of the whole. Click a column header to sort (self time by default); double-click a row to jump to the
+declaration in the stylesheet or the included module. Profiling is off by default because each call costs a few clock reads; the
+table is cleared by a run that is not profiled or that fails. Built-in template rules are not listed (the engine does not report
+them), and time spent in XPath expressions is part of the self time of the template or function that contains them.
 
 ## Schema validation
 

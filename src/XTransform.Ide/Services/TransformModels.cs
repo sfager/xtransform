@@ -54,7 +54,8 @@ internal sealed record ResultDocument(string Title, string Text, string Method);
 /// <param name="SourcePath">The source's file, or <see langword="null"/> when it has none; the base for <c>document()</c> and <c>doc()</c>.</param>
 /// <param name="StylesheetText">The stylesheet.</param>
 /// <param name="StylesheetPath">The stylesheet's file, or <see langword="null"/>; the base for <c>xsl:include</c> and <c>xsl:import</c>.</param>
-internal sealed record TransformRequest(string SourceText, string? SourcePath, string StylesheetText, string? StylesheetPath);
+/// <param name="Profile">True to time the templates and functions of the run (it costs a little speed).</param>
+internal sealed record TransformRequest(string SourceText, string? SourcePath, string StylesheetText, string? StylesheetPath, bool Profile = false);
 
 /// <summary>The outcome of one run.</summary>
 /// <param name="Success">True when the stylesheet compiled and the run finished.</param>
@@ -64,6 +65,7 @@ internal sealed record TransformRequest(string SourceText, string? SourcePath, s
 /// <param name="ResultDocuments">The secondary results.</param>
 /// <param name="Diagnostics">Compile warnings, <c>xsl:message</c> output, run warnings and the error that stopped the run, in that order.</param>
 /// <param name="Elapsed">Compile plus run time.</param>
+/// <param name="Profile">Where the time went, when the request asked for it and the run finished; otherwise <see langword="null"/>.</param>
 internal sealed record TransformResult(
     bool Success,
     bool Cancelled,
@@ -71,4 +73,5 @@ internal sealed record TransformResult(
     string Method,
     IReadOnlyList<ResultDocument> ResultDocuments,
     IReadOnlyList<TransformDiagnostic> Diagnostics,
-    TimeSpan Elapsed);
+    TimeSpan Elapsed,
+    ProfileReport? Profile = null);

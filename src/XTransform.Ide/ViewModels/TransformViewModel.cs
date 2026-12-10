@@ -43,6 +43,9 @@ internal sealed partial class TransformViewModel : ObservableObject
     private bool _autoRun;
 
     [ObservableProperty]
+    private bool _profile;
+
+    [ObservableProperty]
     private string _status = "Choose a source document and a stylesheet.";
 
     /// <summary>Creates the scenario over the open documents.</summary>
@@ -66,6 +69,9 @@ internal sealed partial class TransformViewModel : ObservableObject
 
     /// <summary>The results of the last run: the principal result first, then any secondary documents.</summary>
     public ObservableCollection<OutputViewModel> Outputs { get; } = new ObservableCollection<OutputViewModel>();
+
+    /// <summary>Where the time of the last profiled run went.</summary>
+    public ProfileViewModel Profiling { get; } = new ProfileViewModel();
 
     /// <summary>Compile warnings, <c>xsl:message</c> output and errors from the last run.</summary>
     public ObservableCollection<TransformDiagnostic> Diagnostics { get; } = new ObservableCollection<TransformDiagnostic>();
@@ -115,7 +121,7 @@ internal sealed partial class TransformViewModel : ObservableObject
         try
         {
             result = await _service.RunAsync(
-                new TransformRequest(source.Text, source.FilePath, stylesheet.Text, stylesheet.FilePath),
+                new TransformRequest(source.Text, source.FilePath, stylesheet.Text, stylesheet.FilePath, Profile),
                 cancellationToken);
         }
         catch (OperationCanceledException)
@@ -139,6 +145,7 @@ internal sealed partial class TransformViewModel : ObservableObject
             Diagnostics.Add(diagnostic);
         }
 
+        Profiling.Show(result.Profile);
         Outputs.Clear();
         if (result.Cancelled)
         {
@@ -163,6 +170,10 @@ internal sealed partial class TransformViewModel : ObservableObject
         int messages = result.Diagnostics.Count;
         Status = "Transformed in " + ((long)result.Elapsed.TotalMilliseconds).ToString(CultureInfo.InvariantCulture) + " ms"
             + (messages == 0 ? string.Empty : ", " + messages.ToString(CultureInfo.InvariantCulture) + (messages == 1 ? " message" : " messages"));
+        if (result.Profile is not null)
+        {
+            Status += "; profile on the Profile tab";
+        }
     }
 
     // ── Keeping up with the open documents ────────────────────────────────────

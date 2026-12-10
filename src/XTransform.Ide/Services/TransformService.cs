@@ -85,6 +85,8 @@ internal sealed class TransformService : ITransformService
             message.Location.Column));
         CapturingResultDocuments resultDocuments = new CapturingResultDocuments();
         transformer.ResultDocumentHandler = resultDocuments;
+        Profiler? profiler = request.Profile ? new Profiler() : null;
+        transformer.TraceListener = profiler;
 
         StringWriter output = new StringWriter();
         try
@@ -122,7 +124,8 @@ internal sealed class TransformService : ITransformService
             executable.OutputSettings.Method,
             resultDocuments.Documents,
             diagnostics,
-            timer.Elapsed);
+            timer.Elapsed,
+            profiler?.Report(module => ModuleOf(module, stylesheetModule)));
     }
 
     private static XmlReaderSettings SourceSettings() => new XmlReaderSettings
@@ -158,14 +161,16 @@ internal sealed class TransformService : ITransformService
 
     // A position in the principal stylesheet text has no module of its own (or the module is the stylesheet's file); report those as null
     // so they point at the stylesheet being edited, and anything else as the module that was included or imported.
-    private static string? ModuleOf(SourceSpan location, string? stylesheetModule)
+    private static string? ModuleOf(SourceSpan location, string? stylesheetModule) => ModuleOf(location.ModuleUri, stylesheetModule);
+
+    private static string? ModuleOf(string? moduleUri, string? stylesheetModule)
     {
-        if (location.ModuleUri is null || SamePath(location.ModuleUri, stylesheetModule))
+        if (moduleUri is null || SamePath(moduleUri, stylesheetModule))
         {
             return null;
         }
 
-        return location.ModuleUri;
+        return moduleUri;
     }
 
     private static bool SamePath(string moduleUri, string? path)

@@ -150,3 +150,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** Targeted text changes in `XmlTextEdits` (`DeleteElement`, `DuplicateElement`, `AddEmptySiblingAfter`, `SwapElements`), one edit and so one undo step each; the element's extent comes from the parser's position plus the end tag found by reading the text. Rows on their own lines are handled as whole lines with the same indentation. The same stale-text refusal as cell edits. No new package or public API.
 
 **Acceptance.** Zero warnings; 410 IDE tests pass (the four edits on LF, CRLF and CR text, multi-line and inline rows, content between swapped rows, stale text; view-model commands, selection targets, end-of-table limits, refusals; the real buttons following the current row and keeping the selection on the duplicate).
+
+## IDE-P Profiler
+
+- [x] Done
+
+**Scope.** A **Profile** tick next to Auto-run; a **Profile** tab with calls, total and self time per template and function, sortable, double-click to find the declaration. Built on the trace listener of PR #146.
+
+**Decisions.** `Services/Profiler` is the listener: a stack of start times, self time = elapsed minus the children's, total charged once per recursion. It takes a clock so tests drive it. The report (`ProfileReport`) travels in `TransformResult.Profile` (null unless `TransformRequest.Profile`). Per-run opt-in, no Ctrl+F5 shortcut yet. No new package or public API.
+
+**Acceptance.** Zero warnings; 430 IDE tests pass (profiler arithmetic incl. nesting and recursion on a fake clock; the real engine through `TransformService`; sorting and navigation view-model tests); the tab was rendered in the real window.

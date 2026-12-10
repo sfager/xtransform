@@ -98,6 +98,35 @@ internal sealed partial class MainWindow : Window
         }
     }
 
+    private void OnProfileDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && ProfileList.SelectedItem is ProfileRowViewModel row)
+        {
+            viewModel.GoToProfileEntryCommand.Execute(row);
+        }
+    }
+
+    // Clicking a column header sorts the profile by it.
+    private void OnProfileHeaderClick(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is System.Windows.Controls.GridViewColumnHeader { Content: string header }
+            && DataContext is MainViewModel viewModel)
+        {
+            ProfileSort? sort = header switch
+            {
+                "Template or function" => ProfileSort.Name,
+                "Calls" => ProfileSort.Calls,
+                "Total ms" => ProfileSort.Total,
+                "Self ms" or "Self %" => ProfileSort.Self,
+                _ => null,
+            };
+            if (sort is { } chosen)
+            {
+                viewModel.Transform.Profiling.SortByColumnCommand.Execute(chosen);
+            }
+        }
+    }
+
     // Dropping files on the window opens them.
     private void OnDrop(object sender, DragEventArgs e)
     {

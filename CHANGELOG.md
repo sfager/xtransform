@@ -14,6 +14,7 @@ versioning: see docs/decisions.md D4.
 - IDE: HTML and XHTML results can be previewed as a web page (Source | Preview); the preview is locked down: no scripts, no navigation, no outside requests. Adds the `Microsoft.Web.WebView2` package.
 - IDE: grid row operations: add, duplicate, delete and move rows (targeted text changes, one undo step each).
 - `XsltTransformer.TraceListener` (`IXsltTraceListener`, `XsltTraceFrame`): a listener told when each template and function body starts and ends, for profilers.
+- IDE: a Profile option and tab show calls, total and self time per template and function of a run.
 - IDE: settings that persist between runs, reload prompts for files changed elsewhere, drag-and-drop and command-line opening, Ctrl+Tab between documents, an error log for unexpected exceptions (`docs/ide-design.md`).
 - `XsltTransformer.Transform(XmlReader?, TextWriter, CancellationToken)`: a cancellable run.
 - Repository scaffold: solution, projects, build configuration, CI, design docs.
