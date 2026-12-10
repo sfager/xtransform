@@ -13,6 +13,7 @@ namespace XTransform.Ide.Tests.ViewModels;
 internal sealed class TransformViewModelTests
 {
     private static readonly OutputViewMode[] s_previewPreviewSource = { OutputViewMode.Preview, OutputViewMode.Preview, OutputViewMode.Source };
+    private static readonly bool[] s_profiledThenNot = { true, false };
     private static readonly string[] s_outputTitles = { "Result", "x/page.html" };
     private static readonly string[] s_rerunSources = { "<a/>", "<changed/>" };
 
@@ -445,6 +446,140 @@ internal sealed class TransformViewModelTests
 
         // Assert
         Assert.That(_main.ActiveDocument, Is.SameAs(before));
+    }
+
+    // ── Run once with profiling (Ctrl+F5) ─────────────────────────────────────
+
+    private static ProfileReport OneEntry() =>
+        new ProfileReport(new[] { new ProfileEntry("t", false, null, 3, 1, 2, TimeSpan.FromMilliseconds(4), TimeSpan.FromMilliseconds(3)) });
+
+    [Test]
+    public void RunProfiled_CheckboxOff_ProfilesThatRunOnlyAndLeavesTheCheckbox()
+    {
+        // Arrange
+        OpenPair();
+        _service.Result = FakeTransformService.Ok("<out/>") with { Profile = OneEntry() };
+
+        // Act
+        _transform.RunProfiledCommand.Execute(null);
+        _service.Result = FakeTransformService.Ok("<out/>");
+        _transform.RunCommand.Execute(null);
+
+        // Assert
+        Assert.That(_service.Requests.Select(r => r.Profile), Is.EqualTo(s_profiledThenNot));
+        Assert.That(_transform.Profile, Is.False);
+        Assert.That(_transform.Profiling.Rows, Is.Empty, "the plain run cleared the table");
+    }
+
+    [Test]
+    public void RunProfiled_CheckboxOn_StillProfilesAndKeepsTheCheckbox()
+    {
+        // Arrange
+        OpenPair();
+        _transform.Profile = true;
+
+        // Act
+        _transform.RunProfiledCommand.Execute(null);
+        _transform.RunCommand.Execute(null);
+
+        // Assert
+        Assert.That(_service.Requests.Select(r => r.Profile), Is.All.True);
+        Assert.That(_transform.Profile, Is.True);
+    }
+
+    [Test]
+    public void RunProfiled_NothingChosen_CannotExecuteAndLeavesNoFlagBehind()
+    {
+        // Arrange / Act
+        bool before = _transform.RunProfiledCommand.CanExecute(null);
+        _transform.RunProfiledCommand.Execute(null);
+        OpenPair();
+        _transform.RunCommand.Execute(null);
+
+        // Assert
+        Assert.That(before, Is.False);
+        Assert.That(_service.Requests.Single().Profile, Is.False);
+    }
+
+    [Test]
+    public async Task RunProfiled_WhileARunIsGoing_CannotExecuteAndLeavesNoFlagBehind()
+    {
+        // Arrange
+        OpenPair();
+        _service.Gate = new TaskCompletionSource<TransformResult>();
+        Task running = _transform.RunCommand.ExecuteAsync(null);
+
+        // Act
+        bool during = _transform.RunProfiledCommand.CanExecute(null);
+        _transform.RunProfiledCommand.Execute(null);
+        _transform.RunCancelCommand.Execute(null);
+        await running;
+        _service.Gate = null;
+        _transform.RunCommand.Execute(null);
+
+        // Assert
+        Assert.That(during, Is.False);
+        Assert.That(_service.Requests.Select(r => r.Profile), Is.All.False);
+    }
+
+    [Test]
+    public void RunProfiled_AfterARunEnds_CanExecuteAgain()
+    {
+        // Arrange
+        OpenPair();
+
+        // Act / Assert
+        Assert.That(_transform.RunProfiledCommand.CanExecute(null), Is.True);
+    }
+
+    [Test]
+    public void ProfileShown_OneOffRunWithAProfile_IsRaisedOnce()
+    {
+        // Arrange
+        OpenPair();
+        _service.Result = FakeTransformService.Ok("<out/>") with { Profile = OneEntry() };
+        int raised = 0;
+        _transform.ProfileShown += (_, _) => raised++;
+
+        // Act
+        _transform.RunProfiledCommand.Execute(null);
+
+        // Assert
+        Assert.That(raised, Is.EqualTo(1));
+        Assert.That(_transform.Profiling.Rows, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void ProfileShown_NormalRunWithTheCheckboxOn_IsNotRaised()
+    {
+        // Arrange
+        OpenPair();
+        _transform.Profile = true;
+        _service.Result = FakeTransformService.Ok("<out/>") with { Profile = OneEntry() };
+        int raised = 0;
+        _transform.ProfileShown += (_, _) => raised++;
+
+        // Act
+        _transform.RunCommand.Execute(null);
+
+        // Assert
+        Assert.That(raised, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ProfileShown_OneOffRunThatFails_IsNotRaised()
+    {
+        // Arrange
+        OpenPair();
+        _service.Result = new TransformResult(false, false, string.Empty, "xml", Array.Empty<ResultDocument>(), Array.Empty<TransformDiagnostic>(), TimeSpan.Zero);
+        int raised = 0;
+        _transform.ProfileShown += (_, _) => raised++;
+
+        // Act
+        _transform.RunProfiledCommand.Execute(null);
+
+        // Assert
+        Assert.That(raised, Is.EqualTo(0));
     }
 
     // ── Profiling ─────────────────────────────────────────────────────────────

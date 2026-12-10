@@ -134,6 +134,10 @@ declaration in the stylesheet or the included module. Profiling is off by defaul
 table is cleared by a run that is not profiled or that fails. Built-in template rules are not listed (the engine does not report
 them), and time spent in XPath expressions is part of the self time of the template or function that contains them.
 
+**Ctrl+F5** (also Debug > Run with Profile, and a button beside Run) runs once with profiling on whatever the Profile box says, leaves
+the box as it was, and brings the Profile tab forward when the run produced a profile. It is the same run command as F5 (so Cancel
+and the one-run-at-a-time rule apply); the one-off flag is set only when a run really starts.
+
 ## Schema validation
 
 After the well-formedness check passes for an XML document (not a stylesheet), the same background step validates it against XML
