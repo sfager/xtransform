@@ -15,6 +15,7 @@
         <KeyBinding Key="W" Modifiers="Ctrl" Command="{Binding CloseCommand}" />
         <KeyBinding Key="F" Modifiers="Ctrl+Shift" Command="{Binding PrettyPrintCommand}" />
         <KeyBinding Key="F5" Command="{Binding Transform.RunCommand}" />
+        <KeyBinding Key="F5" Modifiers="Ctrl" Command="{Binding Transform.RunProfiledCommand}" />
         <KeyBinding Key="F8" Command="{Binding ValidateCommand}" />
         <KeyBinding Key="F6" Command="{Binding Debug.StartOrContinueCommand}" />
         <KeyBinding Key="F6" Modifiers="Shift" Command="{Binding Debug.StopCommand}" />
@@ -71,6 +72,8 @@
                 <MenuItem Header="S_top" InputGestureText="Shift+F6" Command="{Binding Debug.StopCommand}" />
                 <Separator />
                 <MenuItem Header="Toggle _Breakpoint" InputGestureText="F9" Command="{Binding ToggleBreakpointCommand}" />
+                <Separator />
+                <MenuItem Header="Run with _Profile" InputGestureText="Ctrl+F5" Command="{Binding Transform.RunProfiledCommand}" />
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="_Word Wrap" IsCheckable="True" IsChecked="{Binding WordWrap, Mode=TwoWay}" />
@@ -202,6 +205,7 @@
 
                         <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="2">
                             <Button Content="&#x25B6; Run (F5)" Margin="2" Padding="8,2" Command="{Binding RunCommand}" />
+                            <Button Content="Run with profile (Ctrl+F5)" Margin="2" Padding="8,2" Command="{Binding RunProfiledCommand}" />
                             <Button Content="Cancel" Margin="2" Padding="8,2" Command="{Binding RunCancelCommand}" />
                             <CheckBox Content="Auto-run" Margin="8,4,2,2" IsChecked="{Binding AutoRun}" />
                             <CheckBox Content="Profile" Margin="8,4,2,2" IsChecked="{Binding Profile}" AutomationProperties.Name="Time the templates and functions of each run" />
@@ -350,7 +354,7 @@
                         </GroupBox>
                     </Grid>
                 </TabItem>
-                <TabItem Header="Profile">
+                <TabItem x:Name="ProfileTab" Header="Profile">
                     <DockPanel DataContext="{Binding Transform.Profiling}">
                         <TextBlock DockPanel.Dock="Top" Margin="4" Text="{Binding Summary}" TextWrapping="Wrap" />
                         <ListView x:Name="ProfileList" AutomationProperties.Name="Profile of the last run" ItemsSource="{Binding Rows}" BorderThickness="0"

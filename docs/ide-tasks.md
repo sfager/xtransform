@@ -210,3 +210,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** One global preference (`AppSettings.PreviewHtml`, `TransformViewModel.PreviewHtml`), set only by the user's own pick (`OutputViewModel.ChooseViewMode` raising `ViewModeChosen`), not by the automatic fallback to Source when WebView2 is unavailable. It applies to results created by the next run; non-HTML results ignore it. No engine or public API change.
 
 **Acceptance.** Zero warnings; 532 IDE tests pass (default, preview then next run, back to source, fallback keeps the choice, settings round trip, the view reports the user's pick).
+
+## IDE-V Run with profile (Ctrl+F5)
+
+- [x] Done
+
+**Scope.** One keystroke runs once with profiling on and shows the Profile tab.
+
+**Decisions.** `TransformViewModel.RunProfiledCommand` sets a one-run flag and executes the existing `RunCommand` (one async run command, so cancel, `IsRunning` and the debugger's check are unchanged); the flag is set only when the run can start. The Profile checkbox is not changed. `ProfileShown` tells the window to select the Profile tab, only for a one-off run that produced a profile. No engine or public API change.
+
+**Acceptance.** Zero warnings; 542 IDE tests pass (flag does not leak, checkbox untouched, cannot run while running or without documents, event raised only for a profiled one-off run, key binding, the tab is brought forward).

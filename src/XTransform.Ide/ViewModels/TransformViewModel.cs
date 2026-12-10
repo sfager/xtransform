@@ -27,6 +27,7 @@ internal sealed partial class TransformViewModel : ObservableObject
     private readonly IWorkScheduler _scheduler;
     private IDisposable? _pendingAutoRun;
     private bool _changedDuringRun;
+    private bool _profileThisRun;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RunCommand))]
@@ -58,8 +59,12 @@ internal sealed partial class TransformViewModel : ObservableObject
         _service = service;
         _scheduler = scheduler;
         documents.CollectionChanged += OnDocumentsChanged;
+        RunCommand.CanExecuteChanged += (_, _) => RunProfiledCommand.NotifyCanExecuteChanged();
         Rebuild();
     }
+
+    /// <summary>Raised after a run started with <see cref="RunProfiledCommand"/> produced a profile, so the window can show it.</summary>
+    public event EventHandler? ProfileShown;
 
     /// <summary>The open XML documents.</summary>
     public ObservableCollection<DocumentViewModel> Sources { get; } = new ObservableCollection<DocumentViewModel>();
@@ -101,6 +106,20 @@ internal sealed partial class TransformViewModel : ObservableObject
 
     private bool CanRun() => SourceDocument is not null && StylesheetDocument is not null;
 
+    private bool CanRunProfiled() => RunCommand.CanExecute(null);
+
+    /// <summary>Runs once with profiling on, whatever <see cref="Profile"/> says, and leaves that option as it was.</summary>
+    [RelayCommand(CanExecute = nameof(CanRunProfiled))]
+    private void RunProfiled()
+    {
+        // The flag is set only when a run really starts, so it cannot leak into a later one.
+        if (RunCommand.CanExecute(null))
+        {
+            _profileThisRun = true;
+            RunCommand.Execute(null);
+        }
+    }
+
     // Runs on its own thread; the command is disabled while it runs, and RunCancelCommand stops it.
     [RelayCommand(CanExecute = nameof(CanRun), IncludeCancelCommand = true)]
     private async Task RunAsync(CancellationToken cancellationToken)
@@ -112,6 +131,8 @@ internal sealed partial class TransformViewModel : ObservableObject
             return;
         }
 
+        bool oneOffProfile = _profileThisRun;
+        _profileThisRun = false;
         _pendingAutoRun?.Dispose();
         _pendingAutoRun = null;
         _changedDuringRun = false;
@@ -121,7 +142,7 @@ internal sealed partial class TransformViewModel : ObservableObject
         try
         {
             result = await _service.RunAsync(
-                new TransformRequest(source.Text, source.FilePath, stylesheet.Text, stylesheet.FilePath, Profile),
+                new TransformRequest(source.Text, source.FilePath, stylesheet.Text, stylesheet.FilePath, Profile || oneOffProfile),
                 cancellationToken);
         }
         catch (OperationCanceledException)
@@ -131,6 +152,11 @@ internal sealed partial class TransformViewModel : ObservableObject
         }
 
         Apply(result);
+        if (oneOffProfile && result.Profile is not null)
+        {
+            ProfileShown?.Invoke(this, EventArgs.Empty);
+        }
+
         if (AutoRun && _changedDuringRun)
         {
             ScheduleAutoRun();

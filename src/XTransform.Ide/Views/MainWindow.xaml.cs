@@ -20,18 +20,23 @@ internal sealed partial class MainWindow : Window
         if (e.OldValue is MainViewModel old)
         {
             old.Debug.PauseReached -= OnPauseReached;
+            old.Transform.ProfileShown -= OnProfileShown;
             old.ExitRequested -= OnExitRequested;
         }
 
         if (e.NewValue is MainViewModel current)
         {
             current.Debug.PauseReached += OnPauseReached;
+            current.Transform.ProfileShown += OnProfileShown;
             current.ExitRequested += OnExitRequested;
         }
     }
 
     // A pause shows the Debug tab, where the call stack and variables are.
     private void OnPauseReached(object? sender, EventArgs e) => ToolTabs.SelectedItem = DebugTab;
+
+    // A run started with Ctrl+F5 shows its profile.
+    private void OnProfileShown(object? sender, EventArgs e) => ToolTabs.SelectedItem = ProfileTab;
 
     private void OnCallStackDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
