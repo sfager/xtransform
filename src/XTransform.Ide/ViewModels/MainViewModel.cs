@@ -555,6 +555,7 @@ internal sealed partial class MainViewModel : ObservableObject
         try
         {
             document.Reload(_files.Read(path).Text);
+            RememberBreakpoints(document);
             Status = "Reloaded " + path;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

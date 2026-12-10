@@ -161,6 +161,15 @@ internal abstract partial class DocumentViewModel : ObservableObject, IDisposabl
         ScheduleCheck(ValidationDelay);
     }
 
+    partial void OnTextChanged(string? oldValue, string newValue) => TextEdited(oldValue ?? string.Empty, newValue);
+
+    /// <summary>Called after the text changed, with the text before and after; lets a document keep things attached to lines in place.</summary>
+    /// <param name="oldText">The text before.</param>
+    /// <param name="newText">The text after.</param>
+    protected virtual void TextEdited(string oldText, string newText)
+    {
+    }
+
     /// <summary>Schemas the user chose for this document; they replace the document's own <c>xsi:schemaLocation</c> hints. Empty when none.</summary>
     public System.Collections.Generic.IReadOnlyList<string> SchemaPaths { get; private set; } = Array.Empty<string>();
 
