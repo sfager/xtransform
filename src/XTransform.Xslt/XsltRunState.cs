@@ -196,6 +196,9 @@ internal sealed class XsltRunState
         }
     }
 
+    /// <summary>Greater than zero while a debugger's expression is being evaluated: the debugger is not asked about the instructions that run then.</summary>
+    public int DebugSuppressDepth { get; set; }
+
     /// <summary>The variables an expression at this point can see: locals innermost first (a shadowed one is left out), then evaluated globals.</summary>
     public List<VisibleVariable> VisibleVariables()
     {

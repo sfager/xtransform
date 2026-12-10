@@ -137,6 +137,9 @@ Throwing is therefore the right model and costs nothing on the success path.
   A stylesheet compiled without the option has no steps and costs nothing; setting a debugger on one throws
   `InvalidOperationException`. The engine knows nothing of breakpoints or stepping: the host decides, from `Location` and `Depth`.
   The call stack lists templates only (a function body belongs to the template that called it).
+  `XsltDebugState.Evaluate` / `EvaluateBoolean` compile an expression against the static context of the instruction about to run
+  (its namespaces, the stylesheet's functions, the variables in scope before it) and run it in that step's dynamic context; the
+  debugger is not asked about instructions an evaluation runs (a function body), and a result is cut at 1,000 items.
 
 ## D5. Target frameworks and polyfills
 

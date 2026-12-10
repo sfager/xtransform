@@ -230,7 +230,7 @@ public sealed class XsltTransformer
         IXsltDebugger? debugger = Debugger;
         return new XsltRunHooks
         {
-            DebugStep = debugger is null ? null : (run, context, location) => debugger.BeforeInstruction(new XsltDebugState(run, context, location)) == XsltDebugAction.Continue,
+            DebugStep = debugger is null ? null : (run, context, location, staticContext) => debugger.BeforeInstruction(new XsltDebugState(run, context, location, staticContext)) == XsltDebugAction.Continue,
             TraceEntered = tracer is null ? null : e => tracer.Entered(ToFrame(e)),
             TraceLeft = tracer is null ? null : e => tracer.Left(ToFrame(e)),
             BaseOutputUri = BaseOutputUri,

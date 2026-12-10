@@ -735,6 +735,8 @@ public sealed class XsltDebugState   // valid only during the call
     public XdmItem? ContextItem { get; }
     public int ContextPosition { get; }
     public int ContextSize { get; }
+    public XdmSequence Evaluate(string xpath);                    // an XPath expression as if written at this instruction (its variables, context, namespaces, functions); at most 1000 items; throws XTransformException
+    public bool EvaluateBoolean(string xpath);                    // its effective boolean value, for breakpoint conditions
 }
 
 public sealed class XsltDebugVariable { public QName Name { get; } public XdmSequence Value { get; } public bool IsGlobal { get; } }
