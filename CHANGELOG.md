@@ -18,6 +18,7 @@ versioning: see docs/decisions.md D4.
 - `XsltDebugState.Evaluate` and `EvaluateBoolean`: evaluate an XPath expression at a paused step (watches and breakpoint conditions).
 - IDE: a Profile option and tab show calls, total and self time per template and function of a run.
 - IDE: a debugger: breakpoints in the stylesheet, step into/over/out, call stack, variables and context item (Debug menu and tab; F6, F9, F10, F11).
+- IDE: conditional breakpoints (an XPath condition per breakpoint, edited in a Breakpoints list on the Debug tab) and watch expressions evaluated at each pause.
 - IDE: breakpoints are remembered between runs, per file, as long as the file is unchanged.
 - IDE: settings that persist between runs, reload prompts for files changed elsewhere, drag-and-drop and command-line opening, Ctrl+Tab between documents, an error log for unexpected exceptions (`docs/ide-design.md`).
 - `XsltTransformer.Transform(XmlReader?, TextWriter, CancellationToken)`: a cancellable run.

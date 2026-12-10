@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
@@ -39,6 +40,7 @@ internal sealed partial class DebugViewModel : ObservableObject
     private DebugSession? _session;
     private Action? _cancelRun;
     private XsltDocumentViewModel? _marked;
+    private int _pauseId;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(StartOrContinueCommand))]
@@ -53,6 +55,10 @@ internal sealed partial class DebugViewModel : ObservableObject
 
     [ObservableProperty]
     private string? _context;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddWatchCommand))]
+    private string _newWatch = string.Empty;
 
     /// <summary>Creates the debugger for a scenario.</summary>
     /// <param name="transform">The scenario: which source and stylesheet, and where results go.</param>
@@ -73,6 +79,13 @@ internal sealed partial class DebugViewModel : ObservableObject
         _findModule = findModule;
         _activate = activate;
         transform.PropertyChanged += OnTransformChanged;
+        documents.CollectionChanged += OnDocumentsChanged;
+        foreach (XsltDocumentViewModel document in documents.OfType<XsltDocumentViewModel>())
+        {
+            document.BreakpointsChanged += OnBreakpointsChanged;
+        }
+
+        RebuildBreakpointRows();
     }
 
     /// <summary>Raised on the UI thread when a run pauses, so the window can show the Debug tab.</summary>
@@ -83,6 +96,127 @@ internal sealed partial class DebugViewModel : ObservableObject
 
     /// <summary>The variables at the pause, innermost first.</summary>
     public ObservableCollection<DebugVariable> Variables { get; } = new ObservableCollection<DebugVariable>();
+
+    /// <summary>Every breakpoint of every open stylesheet, with its condition.</summary>
+    public ObservableCollection<BreakpointRowViewModel> Breakpoints { get; } = new ObservableCollection<BreakpointRowViewModel>();
+
+    /// <summary>The expressions evaluated at every pause; they last as long as the IDE does.</summary>
+    public ObservableCollection<WatchViewModel> Watches { get; } = new ObservableCollection<WatchViewModel>();
+
+    /// <summary>Shows a breakpoint's line in its stylesheet.</summary>
+    /// <param name="row">The breakpoint.</param>
+    public void GoTo(BreakpointRowViewModel row)
+    {
+        _activate(row.Document);
+        row.Document.RequestNavigation(row.Line, 1);
+    }
+
+    private bool CanAddWatch() => !string.IsNullOrWhiteSpace(NewWatch);
+
+    /// <summary>Adds <see cref="NewWatch"/> to the watches, evaluating it at once when paused.</summary>
+    [RelayCommand(CanExecute = nameof(CanAddWatch))]
+    private void AddWatch()
+    {
+        WatchViewModel watch = new WatchViewModel(NewWatch.Trim());
+        Watches.Add(watch);
+        NewWatch = string.Empty;
+        if (State == DebugState.Paused)
+        {
+            _ = EvaluateAsync(watch, _pauseId);
+        }
+    }
+
+    /// <summary>Removes a watch.</summary>
+    /// <param name="watch">The watch.</param>
+    [RelayCommand]
+    private void RemoveWatch(WatchViewModel? watch)
+    {
+        if (watch is not null)
+        {
+            Watches.Remove(watch);
+        }
+    }
+
+    // Each result is applied only while the pause it was asked at is still the current one.
+    private async Task EvaluateAsync(WatchViewModel watch, int pauseId)
+    {
+        DebugSession? session = _session;
+        if (session is null)
+        {
+            return;
+        }
+
+        DebugEvaluation result = await session.EvaluateAsync(watch.Expression);
+        if (pauseId == _pauseId && State == DebugState.Paused)
+        {
+            watch.Value = result.Text;
+            watch.IsError = !result.Succeeded;
+        }
+    }
+
+    private void ResetWatches()
+    {
+        foreach (WatchViewModel watch in Watches)
+        {
+            watch.Value = DebugEvaluation.NotPaused.Text;
+            watch.IsError = false;
+        }
+    }
+
+    private void OnDocumentsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null)
+        {
+            foreach (XsltDocumentViewModel document in e.OldItems.OfType<XsltDocumentViewModel>())
+            {
+                document.BreakpointsChanged -= OnBreakpointsChanged;
+            }
+        }
+
+        if (e.NewItems is not null)
+        {
+            foreach (XsltDocumentViewModel document in e.NewItems.OfType<XsltDocumentViewModel>())
+            {
+                document.BreakpointsChanged += OnBreakpointsChanged;
+            }
+        }
+
+        RebuildBreakpointRows();
+    }
+
+    // Brings the rows in line with the documents, keeping the rows that are still right (one may be in the middle of being edited).
+    private void RebuildBreakpointRows()
+    {
+        List<(XsltDocumentViewModel Document, int Line)> wanted = new List<(XsltDocumentViewModel, int)>();
+        foreach (XsltDocumentViewModel document in _documents.OfType<XsltDocumentViewModel>())
+        {
+            foreach (int line in document.Breakpoints)
+            {
+                wanted.Add((document, line));
+            }
+        }
+
+        for (int i = Breakpoints.Count - 1; i >= 0; i--)
+        {
+            BreakpointRowViewModel row = Breakpoints[i];
+            if (!wanted.Contains((row.Document, row.Line)))
+            {
+                Breakpoints.RemoveAt(i);
+            }
+        }
+
+        for (int i = 0; i < wanted.Count; i++)
+        {
+            if (i < Breakpoints.Count && ReferenceEquals(Breakpoints[i].Document, wanted[i].Document) && Breakpoints[i].Line == wanted[i].Line)
+            {
+                Breakpoints[i].Refresh();
+            }
+            else
+            {
+                Breakpoints.Insert(i, new BreakpointRowViewModel(wanted[i].Document, wanted[i].Line));
+            }
+        }
+    }
 
     private bool CanStart() => State == DebugState.Idle
         ? _transform.SourceDocument is not null && _transform.StylesheetDocument is not null && !_transform.RunCommand.IsRunning
@@ -139,10 +273,6 @@ internal sealed partial class DebugViewModel : ObservableObject
         _cancelRun = cancel.Cancel;
         SetLocked(true);
         SyncBreakpoints();
-        foreach (XsltDocumentViewModel document in _documents.OfType<XsltDocumentViewModel>())
-        {
-            document.BreakpointsChanged += OnBreakpointsChanged;
-        }
 
         State = DebugState.Running;
         Status = "Running to a breakpoint...";
@@ -159,11 +289,6 @@ internal sealed partial class DebugViewModel : ObservableObject
         }
         finally
         {
-            foreach (XsltDocumentViewModel document in _documents.OfType<XsltDocumentViewModel>())
-            {
-                document.BreakpointsChanged -= OnBreakpointsChanged;
-            }
-
             session.Paused -= OnPaused;
             session.Resumed -= OnResumed;
             ClearPause();
@@ -172,6 +297,7 @@ internal sealed partial class DebugViewModel : ObservableObject
             _cancelRun = null;
             session.Dispose();
             State = DebugState.Idle;
+            ResetWatches();
         }
 
         if (result is null || result.Cancelled)
@@ -202,7 +328,14 @@ internal sealed partial class DebugViewModel : ObservableObject
         MarkCurrentLine(snapshot);
         State = DebugState.Paused;
         Status = "Paused at line " + snapshot.Line.ToString(CultureInfo.InvariantCulture)
-            + (snapshot.ModuleUri is null ? string.Empty : " of " + System.IO.Path.GetFileName(snapshot.ModuleUri));
+            + (snapshot.ModuleUri is null ? string.Empty : " of " + System.IO.Path.GetFileName(snapshot.ModuleUri))
+            + (snapshot.Note is null ? string.Empty : ". " + snapshot.Note);
+        int pauseId = ++_pauseId;
+        foreach (WatchViewModel watch in Watches.ToList())
+        {
+            _ = EvaluateAsync(watch, pauseId);
+        }
+
         PauseReached?.Invoke(this, EventArgs.Empty);
     }
 
@@ -211,6 +344,8 @@ internal sealed partial class DebugViewModel : ObservableObject
         ClearMark();
         State = DebugState.Running;
         Status = "Running...";
+        _pauseId++;
+        ResetWatches();
     }
 
     private void ClearPause()
@@ -255,7 +390,11 @@ internal sealed partial class DebugViewModel : ObservableObject
         }
     }
 
-    private void OnBreakpointsChanged(object? sender, EventArgs e) => SyncBreakpoints();
+    private void OnBreakpointsChanged(object? sender, EventArgs e)
+    {
+        SyncBreakpoints();
+        RebuildBreakpointRows();
+    }
 
     private void SyncBreakpoints()
     {
@@ -268,11 +407,11 @@ internal sealed partial class DebugViewModel : ObservableObject
         {
             if (ReferenceEquals(document, _transform.StylesheetDocument))
             {
-                _session.SetBreakpoints(string.Empty, document.BreakpointLines());
+                _session.SetBreakpoints(string.Empty, document.BreakpointConditions());
             }
             else if (document.FilePath is not null)
             {
-                _session.SetBreakpoints(System.IO.Path.GetFullPath(document.FilePath), document.BreakpointLines());
+                _session.SetBreakpoints(System.IO.Path.GetFullPath(document.FilePath), document.BreakpointConditions());
             }
         }
     }

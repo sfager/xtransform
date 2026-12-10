@@ -10,7 +10,8 @@ namespace XTransform.Ide.ViewModels;
 /// <summary>An XSLT stylesheet.</summary>
 internal sealed partial class XsltDocumentViewModel : DocumentViewModel
 {
-    private readonly SortedSet<int> _breakpoints = new SortedSet<int>();
+    // Line -> condition (an XPath expression; null for none).
+    private readonly SortedDictionary<int, string?> _breakpoints = new SortedDictionary<int, string?>();
 
     /// <summary>The line the debugger is paused at in this document, or <see langword="null"/>.</summary>
     [ObservableProperty]
@@ -34,7 +35,34 @@ internal sealed partial class XsltDocumentViewModel : DocumentViewModel
     public override DocumentKind Kind => DocumentKind.Xslt;
 
     /// <summary>The lines with a breakpoint, in order. They are line numbers: editing the text does not move them.</summary>
-    public IReadOnlyCollection<int> Breakpoints => _breakpoints;
+    public IReadOnlyCollection<int> Breakpoints => _breakpoints.Keys;
+
+    /// <summary>The lines whose breakpoint has a condition.</summary>
+    public IReadOnlyCollection<int> ConditionalBreakpoints => _breakpoints.Where(b => b.Value is not null).Select(b => b.Key).ToList();
+
+    /// <summary>The condition of the breakpoint on <paramref name="line"/>.</summary>
+    /// <param name="line">The 1-based line.</param>
+    /// <returns>The XPath expression, or <see langword="null"/> when there is no breakpoint or it has no condition.</returns>
+    public string? ConditionOf(int line) => _breakpoints.TryGetValue(line, out string? condition) ? condition : null;
+
+    /// <summary>Gives the breakpoint on <paramref name="line"/> a condition, or removes it (blank text).</summary>
+    /// <param name="line">The 1-based line; nothing happens when there is no breakpoint on it.</param>
+    /// <param name="condition">An XPath expression the debugger evaluates when the line is reached; the run pauses only when its effective boolean value is true.</param>
+    public void SetCondition(int line, string? condition)
+    {
+        string? normalized = string.IsNullOrWhiteSpace(condition) ? null : condition!.Trim();
+        if (!_breakpoints.TryGetValue(line, out string? current) || string.Equals(current, normalized, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _breakpoints[line] = normalized;
+        BreakpointsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Every breakpoint with its condition, for the debugger.</summary>
+    /// <returns>Line to condition (null for none).</returns>
+    public Dictionary<int, string?> BreakpointConditions() => new Dictionary<int, string?>(_breakpoints);
 
     /// <summary>Sets a breakpoint on <paramref name="line"/>, or clears it when there is one.</summary>
     /// <param name="line">The 1-based line.</param>
@@ -47,7 +75,7 @@ internal sealed partial class XsltDocumentViewModel : DocumentViewModel
 
         if (!_breakpoints.Remove(line))
         {
-            _breakpoints.Add(line);
+            _breakpoints.Add(line, null);
         }
 
         BreakpointsChanged?.Invoke(this, EventArgs.Empty);
@@ -55,12 +83,19 @@ internal sealed partial class XsltDocumentViewModel : DocumentViewModel
 
     /// <summary>Replaces the breakpoints, for restoring remembered ones; does not raise <see cref="BreakpointsChanged"/>.</summary>
     /// <param name="lines">The 1-based lines.</param>
-    public void RestoreBreakpoints(IEnumerable<int> lines)
+    /// <param name="conditions">Conditions by line; may be <see langword="null"/>.</param>
+    public void RestoreBreakpoints(IEnumerable<int> lines, IReadOnlyDictionary<int, string>? conditions = null)
     {
         _breakpoints.Clear();
         foreach (int line in lines.Where(l => l >= 1))
         {
-            _breakpoints.Add(line);
+            string? condition = null;
+            if (conditions is not null && conditions.TryGetValue(line, out string? text) && !string.IsNullOrWhiteSpace(text))
+            {
+                condition = text.Trim();
+            }
+
+            _breakpoints[line] = condition;
         }
     }
 
@@ -78,5 +113,5 @@ internal sealed partial class XsltDocumentViewModel : DocumentViewModel
 
     /// <summary>The breakpoints as a list, for tests and the debugger.</summary>
     /// <returns>The lines.</returns>
-    public List<int> BreakpointLines() => _breakpoints.ToList();
+    public List<int> BreakpointLines() => _breakpoints.Keys.ToList();
 }

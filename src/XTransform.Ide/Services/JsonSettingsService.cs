@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.IO;
 using System.Text.Json;
 
@@ -48,6 +49,11 @@ internal sealed class JsonSettingsService : ISettingsService
             foreach (BreakpointSet set in settings.BreakpointSets)
             {
                 set.Lines.RemoveAll(line => line < 1);
+                set.Conditions ??= new System.Collections.Generic.Dictionary<int, string>();
+                foreach (int line in set.Conditions.Where(c => string.IsNullOrWhiteSpace(c.Value) || !set.Lines.Contains(c.Key)).Select(c => c.Key).ToList())
+                {
+                    set.Conditions.Remove(line);
+                }
             }
 
             settings.BreakpointSets.RemoveAll(b => b.Lines.Count == 0);

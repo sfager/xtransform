@@ -382,9 +382,25 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
-                                <RowDefinition Height="2*" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <GroupBox Header="Call stack" Grid.Row="0" Margin="2">
+                            <GroupBox Header="Breakpoints" ToolTip="A condition is an XPath expression; the run pauses there only when it is true." Grid.Row="0" Margin="2">
+                                <DataGrid x:Name="BreakpointGrid" AutomationProperties.Name="Breakpoints" ItemsSource="{Binding Breakpoints}"
+                                          AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column"
+                                          BorderThickness="0" SelectionMode="Single" MouseDoubleClick="OnBreakpointDoubleClick" KeyDown="OnBreakpointKeyDown">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="File" Binding="{Binding File, Mode=OneWay}" IsReadOnly="True" Width="90" />
+                                        <DataGridTextColumn Header="Line" Binding="{Binding Line, Mode=OneWay}" IsReadOnly="True" Width="45" />
+                                        <DataGridTextColumn Header="Condition (XPath)" Binding="{Binding Condition, UpdateSourceTrigger=LostFocus}" Width="*" MinWidth="120" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </GroupBox>
+                            <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" />
+                            <GroupBox Header="Call stack" Grid.Row="2" Margin="2">
                                 <ListView x:Name="CallStackList" AutomationProperties.Name="Call stack" ItemsSource="{Binding CallStack}" BorderThickness="0"
                                           MouseDoubleClick="OnCallStackDoubleClick">
                                     <ListView.View>
@@ -395,8 +411,8 @@
                                     </ListView.View>
                                 </ListView>
                             </GroupBox>
-                            <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" />
-                            <GroupBox Header="Variables" Grid.Row="2" Margin="2">
+                            <GridSplitter Grid.Row="3" Height="4" HorizontalAlignment="Stretch" />
+                            <GroupBox Header="Variables" Grid.Row="4" Margin="2">
                                 <ListView AutomationProperties.Name="Variables" ItemsSource="{Binding Variables}" BorderThickness="0">
                                     <ListView.View>
                                         <GridView>
@@ -406,6 +422,41 @@
                                         </GridView>
                                     </ListView.View>
                                 </ListView>
+                            </GroupBox>
+                            <GridSplitter Grid.Row="5" Height="4" HorizontalAlignment="Stretch" />
+                            <GroupBox Header="Watches (evaluated at each pause)" Grid.Row="6" Margin="2">
+                                <DockPanel>
+                                    <TextBox DockPanel.Dock="Top" x:Name="NewWatchBox" AutomationProperties.Name="New watch expression"
+                                             Text="{Binding NewWatch, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,2" FontFamily="Consolas">
+                                        <TextBox.InputBindings>
+                                            <KeyBinding Key="Return" Command="{Binding AddWatchCommand}" />
+                                        </TextBox.InputBindings>
+                                    </TextBox>
+                                    <ListView x:Name="WatchList" AutomationProperties.Name="Watches" ItemsSource="{Binding Watches}" BorderThickness="0" KeyDown="OnWatchKeyDown">
+                                        <ListView.View>
+                                            <GridView>
+                                                <GridViewColumn Header="Expression" DisplayMemberBinding="{Binding Expression}" Width="130" />
+                                                <GridViewColumn Header="Value" Width="200">
+                                                    <GridViewColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding Value}" FontFamily="Consolas">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                                                <Setter Property="Foreground" Value="#C83232" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </DataTemplate>
+                                                    </GridViewColumn.CellTemplate>
+                                                </GridViewColumn>
+                                            </GridView>
+                                        </ListView.View>
+                                    </ListView>
+                                </DockPanel>
                             </GroupBox>
                         </Grid>
                     </DockPanel>

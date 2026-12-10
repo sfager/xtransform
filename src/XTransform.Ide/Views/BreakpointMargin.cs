@@ -15,7 +15,10 @@ internal sealed class BreakpointMargin : AbstractMargin
 
     private static readonly SolidColorBrush s_dot = CreateBrush(Color.FromRgb(0xC8, 0x32, 0x32));
 
+    private static readonly Pen s_ring = CreatePen(Color.FromRgb(0xC8, 0x32, 0x32));
+
     private IReadOnlyCollection<int> _lines = Array.Empty<int>();
+    private IReadOnlyCollection<int> _conditional = Array.Empty<int>();
     private TextView? _subscribed;
 
     /// <summary>Raised with the 1-based line the user clicked.</summary>
@@ -23,9 +26,11 @@ internal sealed class BreakpointMargin : AbstractMargin
 
     /// <summary>Sets the lines to mark and redraws.</summary>
     /// <param name="lines">The lines with a breakpoint.</param>
-    public void SetLines(IReadOnlyCollection<int> lines)
+    /// <param name="conditional">Those among them that have a condition: drawn as a ring with a dot.</param>
+    public void SetLines(IReadOnlyCollection<int> lines, IReadOnlyCollection<int>? conditional = null)
     {
         _lines = lines;
+        _conditional = conditional ?? Array.Empty<int>();
         InvalidateVisual();
     }
 
@@ -62,7 +67,8 @@ internal sealed class BreakpointMargin : AbstractMargin
 
         foreach (VisualLine visual in textView.VisualLines)
         {
-            if (!ContainsLine(visual.FirstDocumentLine.LineNumber))
+            int number = visual.FirstDocumentLine.LineNumber;
+            if (!ContainsLine(_lines, number))
             {
                 continue;
             }
@@ -70,13 +76,22 @@ internal sealed class BreakpointMargin : AbstractMargin
             double top = visual.GetTextLineVisualYPosition(visual.TextLines[0], VisualYPosition.LineTop) - textView.VerticalOffset;
             double height = textView.DefaultLineHeight;
             double diameter = Math.Min(height - 4, MarginWidth - 4);
-            drawingContext.DrawEllipse(s_dot, null, new Point(MarginWidth / 2, top + height / 2), diameter / 2, diameter / 2);
+            Point centre = new Point(MarginWidth / 2, top + height / 2);
+            if (ContainsLine(_conditional, number))
+            {
+                drawingContext.DrawEllipse(null, s_ring, centre, diameter / 2 - 0.5, diameter / 2 - 0.5);
+                drawingContext.DrawEllipse(s_dot, null, centre, diameter / 5, diameter / 5);
+            }
+            else
+            {
+                drawingContext.DrawEllipse(s_dot, null, centre, diameter / 2, diameter / 2);
+            }
         }
     }
 
-    private bool ContainsLine(int line)
+    private static bool ContainsLine(IReadOnlyCollection<int> lines, int line)
     {
-        foreach (int candidate in _lines)
+        foreach (int candidate in lines)
         {
             if (candidate == line)
             {
@@ -103,6 +118,13 @@ internal sealed class BreakpointMargin : AbstractMargin
             LineClicked?.Invoke(visual.FirstDocumentLine.LineNumber);
             e.Handled = true;
         }
+    }
+
+    private static Pen CreatePen(Color color)
+    {
+        Pen pen = new Pen(CreateBrush(color), 1.5);
+        pen.Freeze();
+        return pen;
     }
 
     private static SolidColorBrush CreateBrush(Color color)

@@ -39,6 +39,7 @@ internal sealed record DebugVariable(string Name, string Value, bool IsGlobal);
 /// <param name="Frames">The call stack, outermost first.</param>
 /// <param name="Variables">The visible variables, innermost first.</param>
 /// <param name="Context">A rendering of the context item, or <see langword="null"/> when there is none.</param>
+/// <param name="Note">Why the run paused when that is not obvious (a breakpoint condition that failed), or <see langword="null"/>.</param>
 internal sealed record DebugSnapshot(
     string? ModuleUri,
     int Line,
@@ -46,4 +47,14 @@ internal sealed record DebugSnapshot(
     int Depth,
     IReadOnlyList<DebugFrame> Frames,
     IReadOnlyList<DebugVariable> Variables,
-    string? Context);
+    string? Context,
+    string? Note = null);
+
+/// <summary>The outcome of evaluating a watch expression at a pause.</summary>
+/// <param name="Succeeded">True when <paramref name="Text"/> is the value; false when it is an error message or the run was not paused.</param>
+/// <param name="Text">The value rendered as text, or what went wrong (the error code and message).</param>
+internal sealed record DebugEvaluation(bool Succeeded, string Text)
+{
+    /// <summary>The result for an expression that arrived when the run was not paused.</summary>
+    public static DebugEvaluation NotPaused { get; } = new DebugEvaluation(false, "(not paused)");
+}

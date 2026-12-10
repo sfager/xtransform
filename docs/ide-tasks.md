@@ -180,3 +180,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** `AppSettings.BreakpointSets` (file, lines, hash of the text), kept like the schema assignments: remembered when a breakpoint changes (a dirty document waits for its save), restored on open only when the file's text hashes the same, repaired on load, capped at 100 files, dropped when the file is gone. The hash keeps line numbers from pointing at the wrong instructions after the file was edited elsewhere. Breakpoints still do not follow edits made in the IDE. No new package or public API.
 
 **Acceptance.** Zero warnings; 467 IDE tests pass (recording, restoring, changed file, unsaved changes, cleared, missing file, bad lines, repair of a hand-edited settings file).
+
+## IDE-S Conditional breakpoints and watches
+
+- [x] Done
+
+**Scope.** A breakpoint can have an XPath condition; the Debug tab lists breakpoints (conditions editable) and watch expressions evaluated at each pause.
+
+**Decisions.** Built on `XsltDebugState.Evaluate` / `EvaluateBoolean` (docs/interfaces.md). `DebugSession` keeps the parked run thread in a work loop so the UI can have expressions evaluated on it; evaluations still queued when the run resumes or stops complete as "not paused". A condition that fails pauses, with a note. Conditions are saved per file with the breakpoints (same text-hash rule). Watches are kept for the life of the IDE only. A ring in the strip marks a conditional breakpoint.
+
+**Acceptance.** Zero warnings; 489 IDE tests pass (the real engine under a real session: condition true/false/failing, evaluation values and errors, not-paused, queued evaluations released; the view model: watches refreshed at each pause, added while paused, removed, breakpoint rows and editing; persistence and repair of conditions); the Debug tab was rendered.
