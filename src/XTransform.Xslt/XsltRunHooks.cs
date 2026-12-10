@@ -27,6 +27,9 @@ internal sealed class XsltRunHooks
     /// <summary>Opens the destination of a secondary result document; its output is discarded (with a warning) when null.</summary>
     public Func<Uri, Stream>? OpenResultDocument { get; init; }
 
+    /// <summary>Asked before each instruction runs in a stylesheet compiled for debugging; returns false to stop the run.</summary>
+    public Func<XsltRunState, XTransform.XPath.DynamicContext, SourceSpan, bool>? DebugStep { get; init; }
+
     /// <summary>Called when a template or function body is about to run; null when nobody is tracing.</summary>
     public Action<XsltTraceEvent>? TraceEntered { get; init; }
 

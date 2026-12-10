@@ -20,7 +20,23 @@ internal static class StylesheetCompiler
     /// </summary>
     public static CompiledStylesheet Compile(
         StylesheetAssembly assembly,
-        System.Action<XsltFunctionLibrary>? configureFunctions = null)
+        System.Action<XsltFunctionLibrary>? configureFunctions = null,
+        bool debugSteps = false)
+    {
+        InstructionCompiler.EmitDebugSteps = debugSteps;
+        try
+        {
+            return CompileCore(assembly, configureFunctions);
+        }
+        finally
+        {
+            InstructionCompiler.EmitDebugSteps = false;
+        }
+    }
+
+    private static CompiledStylesheet CompileCore(
+        StylesheetAssembly assembly,
+        System.Action<XsltFunctionLibrary>? configureFunctions)
     {
 #pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
         if (assembly is null)

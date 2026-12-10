@@ -131,7 +131,12 @@ Throwing is therefore the right model and costs nothing on the success path.
   start and end of every declared template and stylesheet function body, for profilers and
   debuggers. It is the only engine hook for tools: with no listener set there is one null check per
   call, the engine reads no clock (a listener times itself), and built-in template rules are not
-  reported. A debugger hook, if added, joins the same family.
+  reported.
+- **Debugger hook.** `XsltCompilerOptions.EnableDebugging` makes the compiler wrap each instruction (except literal text) in a
+  step; `XsltTransformer.Debugger` (`IXsltDebugger.BeforeInstruction`) is asked before each one and pauses the run by not returning.
+  A stylesheet compiled without the option has no steps and costs nothing; setting a debugger on one throws
+  `InvalidOperationException`. The engine knows nothing of breakpoints or stepping: the host decides, from `Location` and `Depth`.
+  The call stack lists templates only (a function body belongs to the template that called it).
 
 ## D5. Target frameworks and polyfills
 

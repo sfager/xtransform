@@ -196,6 +196,30 @@ internal sealed class XsltRunState
         }
     }
 
+    /// <summary>The variables an expression at this point can see: locals innermost first (a shadowed one is left out), then evaluated globals.</summary>
+    public List<VisibleVariable> VisibleVariables()
+    {
+        List<VisibleVariable> result = new List<VisibleVariable>();
+        HashSet<QName> seen = new HashSet<QName>();
+        for (int i = _variableStack.Count - 1; i >= _variableFloor; i--)
+        {
+            if (seen.Add(_variableStack[i].Key))
+            {
+                result.Add(new VisibleVariable(_variableStack[i].Key, _variableStack[i].Value, false));
+            }
+        }
+
+        foreach (KeyValuePair<QName, XdmSequence> global in Globals)
+        {
+            if (seen.Add(global.Key))
+            {
+                result.Add(new VisibleVariable(global.Key, global.Value, true));
+            }
+        }
+
+        return result;
+    }
+
     /// <summary>Lazily-cached global variable values, keyed by expanded name.</summary>
     public Dictionary<QName, XdmSequence> Globals { get; } = new Dictionary<QName, XdmSequence>();
 
@@ -469,4 +493,25 @@ internal readonly struct TemplateFrame
 
     /// <summary>Source location of the <c>apply-templates</c> / <c>call-template</c> that invoked it.</summary>
     public SourceSpan CallSite { get; }
+}
+
+/// <summary>A variable an expression can see at a point of the run, for a debugger.</summary>
+internal readonly struct VisibleVariable
+{
+    /// <summary>Initializes a variable.</summary>
+    public VisibleVariable(QName name, XdmSequence value, bool isGlobal)
+    {
+        Name = name;
+        Value = value;
+        IsGlobal = isGlobal;
+    }
+
+    /// <summary>The variable name.</summary>
+    public QName Name { get; }
+
+    /// <summary>Its value.</summary>
+    public XdmSequence Value { get; }
+
+    /// <summary>True for a global variable or parameter, false for a local one.</summary>
+    public bool IsGlobal { get; }
 }

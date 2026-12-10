@@ -102,7 +102,7 @@ public sealed class XsltCompiler
         try
         {
             StylesheetAssembly assembly = link();
-            compiled = StylesheetCompiler.Compile(assembly, ConfigureFunctions());
+            compiled = StylesheetCompiler.Compile(assembly, ConfigureFunctions(), _options.EnableDebugging);
         }
         catch (XmlException ex)
         {
@@ -129,7 +129,7 @@ public sealed class XsltCompiler
             throw new XsltStaticException(errors);
         }
 
-        return new XsltExecutable(compiled, resolver);
+        return new XsltExecutable(compiled, resolver, _options.EnableDebugging);
     }
 
     private IResourceResolver ResolverOrDefault() =>

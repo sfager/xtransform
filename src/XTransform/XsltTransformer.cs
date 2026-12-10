@@ -21,8 +21,11 @@ public sealed class XsltTransformer
     private readonly IResourceResolver _resolver;
     private readonly Dictionary<QName, XdmSequence> _parameters = new Dictionary<QName, XdmSequence>();
 
-    internal XsltTransformer(CompiledStylesheet compiled, IResourceResolver resolver)
+    private readonly bool _debugging;
+
+    internal XsltTransformer(CompiledStylesheet compiled, IResourceResolver resolver, bool debugging = false)
     {
+        _debugging = debugging;
         _compiled = compiled;
         _resolver = resolver;
     }
@@ -44,6 +47,10 @@ public sealed class XsltTransformer
 
     /// <summary>Told when each template and function body starts and ends; nothing is traced when <see langword="null"/>. Called on the thread that runs the transformation.</summary>
     public IXsltTraceListener? TraceListener { get; set; }
+
+    /// <summary>Asked before each instruction runs, so a host can pause, inspect and step; only for a stylesheet compiled with <see cref="XsltCompilerOptions.EnableDebugging"/>. Called on the thread that runs the transformation.</summary>
+    /// <exception cref="InvalidOperationException">A run was started with a debugger but the stylesheet was not compiled with debugging enabled.</exception>
+    public IXsltDebugger? Debugger { get; set; }
 
     /// <summary>Destination for the secondary result documents of <c>xsl:result-document</c>; without one they are discarded and a warning is added to <see cref="Warnings"/>.</summary>
     public IResultDocumentHandler? ResultDocumentHandler { get; set; }
@@ -165,6 +172,11 @@ public sealed class XsltTransformer
             throw new InvalidOperationException("Supply an input document or set InitialTemplate before transforming");
         }
 
+        if (Debugger is not null && !_debugging)
+        {
+            throw new InvalidOperationException("Compile the stylesheet with XsltCompilerOptions.EnableDebugging to run it under a debugger");
+        }
+
         Warnings = Array.Empty<Diagnostic>();
         NamePool pool = new NamePool();
         XdmNode? document = input is null ? null : XsltInput.Load(input, pool, _compiled.Declarations.Whitespace);
@@ -215,8 +227,10 @@ public sealed class XsltTransformer
         Action<XsltMessage>? listener = MessageListener;
         IResultDocumentHandler? handler = ResultDocumentHandler;
         IXsltTraceListener? tracer = TraceListener;
+        IXsltDebugger? debugger = Debugger;
         return new XsltRunHooks
         {
+            DebugStep = debugger is null ? null : (run, context, location) => debugger.BeforeInstruction(new XsltDebugState(run, context, location)) == XsltDebugAction.Continue,
             TraceEntered = tracer is null ? null : e => tracer.Entered(ToFrame(e)),
             TraceLeft = tracer is null ? null : e => tracer.Left(ToFrame(e)),
             BaseOutputUri = BaseOutputUri,
