@@ -127,6 +127,11 @@ Throwing is therefore the right model and costs nothing on the success path.
 - Keep the public surface small: types are `internal` unless the public API section of the
   design or interfaces.md names them. `InternalsVisibleTo` already covers the test,
   conformance and benchmark projects.
+- **Trace API.** `XsltTransformer.TraceListener` (`IXsltTraceListener`, `XsltTraceFrame`) reports the
+  start and end of every declared template and stylesheet function body, for profilers and
+  debuggers. It is the only engine hook for tools: with no listener set there is one null check per
+  call, the engine reads no clock (a listener times itself), and built-in template rules are not
+  reported. A debugger hook, if added, joins the same family.
 
 ## D5. Target frameworks and polyfills
 

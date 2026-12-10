@@ -43,3 +43,18 @@ static XTransform.XPathExpression.Compile(string! expression, XTransform.XPathEv
 static XTransform.XPathExpression.LoadDocument(System.Xml.XmlReader! source, XTransform.XPathEvaluatorOptions? options = null) -> XTransform.Xdm.XdmNode!
 override XTransform.XPathResultItem.ToString() -> string!
 XTransform.XsltTransformer.Transform(System.Xml.XmlReader? input, System.IO.TextWriter! output, System.Threading.CancellationToken cancellationToken) -> void
+XTransform.IXsltTraceListener
+XTransform.IXsltTraceListener.Entered(XTransform.XsltTraceFrame! frame) -> void
+XTransform.IXsltTraceListener.Left(XTransform.XsltTraceFrame! frame) -> void
+XTransform.XsltTraceFrame
+XTransform.XsltTraceFrame.CallSite.get -> XTransform.Xdm.SourceSpan
+XTransform.XsltTraceFrame.Depth.get -> int
+XTransform.XsltTraceFrame.Kind.get -> XTransform.XsltTraceFrameKind
+XTransform.XsltTraceFrame.Location.get -> XTransform.Xdm.SourceSpan
+XTransform.XsltTraceFrame.Match.get -> string?
+XTransform.XsltTraceFrame.Name.get -> XTransform.Xdm.QName?
+XTransform.XsltTraceFrameKind
+XTransform.XsltTraceFrameKind.Function = 1 -> XTransform.XsltTraceFrameKind
+XTransform.XsltTraceFrameKind.Template = 0 -> XTransform.XsltTraceFrameKind
+XTransform.XsltTransformer.TraceListener.get -> XTransform.IXsltTraceListener?
+XTransform.XsltTransformer.TraceListener.set -> void

@@ -27,6 +27,12 @@ internal sealed class XsltRunHooks
     /// <summary>Opens the destination of a secondary result document; its output is discarded (with a warning) when null.</summary>
     public Func<Uri, Stream>? OpenResultDocument { get; init; }
 
+    /// <summary>Called when a template or function body is about to run; null when nobody is tracing.</summary>
+    public Action<XsltTraceEvent>? TraceEntered { get; init; }
+
+    /// <summary>Called when a template or function body has finished, also when it ended with an error.</summary>
+    public Action<XsltTraceEvent>? TraceLeft { get; init; }
+
     /// <summary>Called when a secondary result document has been written to the stream <see cref="OpenResultDocument"/> returned.</summary>
     public Action<Uri, Stream>? CloseResultDocument { get; init; }
 }

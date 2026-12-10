@@ -42,6 +42,9 @@ public sealed class XsltTransformer
     /// <summary>Receives the output of <c>xsl:message</c>; messages are discarded when <see langword="null"/>. A message with <c>terminate="yes"</c> is delivered before the run ends with <c>XTMM9000</c>.</summary>
     public Action<XsltMessage>? MessageListener { get; set; }
 
+    /// <summary>Told when each template and function body starts and ends; nothing is traced when <see langword="null"/>. Called on the thread that runs the transformation.</summary>
+    public IXsltTraceListener? TraceListener { get; set; }
+
     /// <summary>Destination for the secondary result documents of <c>xsl:result-document</c>; without one they are discarded and a warning is added to <see cref="Warnings"/>.</summary>
     public IResultDocumentHandler? ResultDocumentHandler { get; set; }
 
@@ -211,8 +214,11 @@ public sealed class XsltTransformer
     {
         Action<XsltMessage>? listener = MessageListener;
         IResultDocumentHandler? handler = ResultDocumentHandler;
+        IXsltTraceListener? tracer = TraceListener;
         return new XsltRunHooks
         {
+            TraceEntered = tracer is null ? null : e => tracer.Entered(ToFrame(e)),
+            TraceLeft = tracer is null ? null : e => tracer.Left(ToFrame(e)),
             BaseOutputUri = BaseOutputUri,
             RawOutput = serializing,
             ChangePrincipalSettings = principal.TryChangeSettings,
@@ -223,6 +229,9 @@ public sealed class XsltTransformer
             CloseResultDocument = handler is null ? null : handler.Close,
         };
     }
+
+    private static XsltTraceFrame ToFrame(XsltTraceEvent e) =>
+        new XsltTraceFrame(e.Kind == XsltTraceKind.Function ? XsltTraceFrameKind.Function : XsltTraceFrameKind.Template, e.Name, e.Match, e.Location, e.CallSite, e.Depth);
 
     private static void Require(object? value, string name)
     {
