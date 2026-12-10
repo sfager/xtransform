@@ -96,14 +96,25 @@ of a normal run.
 Limits: stepping is by instruction, and "depth" is the number of active template calls (a function body is part of the template that
 called it, so over and out do not distinguish function calls); the call stack lists templates only; only global variables already
 evaluated appear. The source and every stylesheet are read-only during a session, because breakpoints and the marked line are line
-numbers (they do not follow edits). There are no conditions on breakpoints and no XPath
-watch expressions. Both the principal stylesheet and an included module that is open can hold breakpoints.
+numbers (they do not follow edits). Both the principal stylesheet and an included module that is open can hold breakpoints.
+
+The **Breakpoints** list at the top of the Debug tab shows every breakpoint of every open stylesheet; double-click a row to go to its
+line, press Delete to remove it, and type an XPath expression in its **Condition** cell to make it conditional: the engine
+evaluates it at that instruction (`XsltDebugState.EvaluateBoolean`, with that point's variables, context item, namespaces and the
+stylesheet's functions) and the run pauses only when it is true. A condition that cannot be evaluated (a static error, or a value with
+no effective boolean value) pauses anyway and the status line says why. A conditional breakpoint is drawn as a ring with a dot in the
+strip. The **Watches** list evaluates its expressions (`XsltDebugState.Evaluate`, shown as text, at most 1,000 items) at every pause,
+on the thread that is waiting; a watch added while paused shows its value at once, an error shows its code and message in red, and
+when the run is not paused the value reads "(not paused)". Watches last as long as the IDE is open; they are not saved. Evaluating
+an expression does not step through the stylesheet functions it calls. Conditions evaluate on the transformation thread at every
+hit, so a slow one slows the run.
 
 Breakpoints are remembered between runs of the IDE, per file (`BreakpointSets` in the settings, like the assigned schemas), together
 with a hash of the text they were set in: they come back when the file is opened with exactly that text, and not when it was changed
 elsewhere in the meantime (the line numbers would point at the wrong instructions). A document with unsaved changes is remembered once
 it is saved, because its file does not yet hold the text the lines belong to. The list is capped at 100 files, and files that no longer
 exist are dropped.
+The conditions are saved with them (`Conditions` beside `Lines`) and are restored under the same rule.
 
 ## Profiling
 

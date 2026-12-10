@@ -11,6 +11,7 @@ namespace XTransform.Ide.Tests.ViewModels;
 internal sealed class BreakpointPersistenceTests
 {
     private static readonly int[] s_two = { 2 };
+    private static readonly int[] s_five = { 5 };
     private static readonly int[] s_mixed = { 0, 4, -2, 4, 1 };
     private static readonly int[] s_oneAndFour = { 1, 4 };
     private static readonly int[] s_threeAndFive = { 3, 5 };
@@ -136,6 +137,80 @@ internal sealed class BreakpointPersistenceTests
 
         // Assert
         Assert.That(fresh.CaptureSettings().BreakpointSets, Is.Empty);
+    }
+
+    [Test]
+    public void OpenFile_AfterApplyingSettings_RestoresTheConditions()
+    {
+        // Arrange
+        XsltDocumentViewModel sheet = OpenSheet(_main);
+        sheet.ToggleBreakpoint(3);
+        sheet.ToggleBreakpoint(5);
+        sheet.SetCondition(5, " position() = 2 ");
+        AppSettings captured = _main.CaptureSettings();
+        MainViewModel fresh = Create();
+        fresh.ApplySettings(captured);
+
+        // Act
+        XsltDocumentViewModel reopened = OpenSheet(fresh);
+
+        // Assert
+        Assert.That(captured.BreakpointSets.Single().Conditions, Has.Count.EqualTo(1));
+        Assert.That(reopened.ConditionOf(5), Is.EqualTo("position() = 2"));
+        Assert.That(reopened.ConditionOf(3), Is.Null);
+        Assert.That(reopened.ConditionalBreakpoints, Is.EqualTo(s_five));
+    }
+
+    [Test]
+    public void SetCondition_Breakpoint_ChangesItOnceAndRaisesTheEvent()
+    {
+        // Arrange
+        XsltDocumentViewModel sheet = OpenSheet(_main);
+        sheet.ToggleBreakpoint(2);
+        int raised = 0;
+        sheet.BreakpointsChanged += (_, _) => raised++;
+
+        // Act
+        sheet.SetCondition(2, "a");
+        sheet.SetCondition(2, " a ");
+        sheet.SetCondition(3, "ignored");
+
+        // Assert
+        Assert.That(sheet.ConditionOf(2), Is.EqualTo("a"));
+        Assert.That(sheet.ConditionOf(3), Is.Null);
+        Assert.That(raised, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void SetCondition_BlankText_RemovesTheConditionButKeepsTheBreakpoint()
+    {
+        // Arrange
+        XsltDocumentViewModel sheet = OpenSheet(_main);
+        sheet.ToggleBreakpoint(2);
+        sheet.SetCondition(2, "a");
+
+        // Act
+        sheet.SetCondition(2, "  ");
+
+        // Assert
+        Assert.That(sheet.ConditionOf(2), Is.Null);
+        Assert.That(sheet.Breakpoints, Is.EqualTo(s_two));
+    }
+
+    [Test]
+    public void ToggleBreakpoint_ClearedAndSetAgain_HasNoConditionLeft()
+    {
+        // Arrange
+        XsltDocumentViewModel sheet = OpenSheet(_main);
+        sheet.ToggleBreakpoint(2);
+        sheet.SetCondition(2, "a");
+
+        // Act
+        sheet.ToggleBreakpoint(2);
+        sheet.ToggleBreakpoint(2);
+
+        // Assert
+        Assert.That(sheet.ConditionOf(2), Is.Null);
     }
 
     [Test]

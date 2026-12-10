@@ -62,6 +62,9 @@ internal sealed class BreakpointSet
     /// <summary>The 1-based lines with a breakpoint.</summary>
     public List<int> Lines { get; set; } = new List<int>();
 
+    /// <summary>The conditions (XPath expressions) of some of those lines, by line.</summary>
+    public Dictionary<int, string> Conditions { get; set; } = new Dictionary<int, string>();
+
     /// <summary>A hash of the text the lines were set in; the lines are used again only when the file still has that text.</summary>
     public string TextHash { get; set; } = string.Empty;
 }

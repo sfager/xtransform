@@ -41,6 +41,33 @@ internal sealed partial class MainWindow : Window
         }
     }
 
+    private void OnBreakpointDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && BreakpointGrid.SelectedItem is BreakpointRowViewModel row && e.OriginalSource is not System.Windows.Controls.TextBox)
+        {
+            viewModel.Debug.GoTo(row);
+        }
+    }
+
+    // Delete removes the breakpoint, but not while its condition is being typed.
+    private void OnBreakpointKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Delete && e.OriginalSource is not System.Windows.Controls.TextBox && BreakpointGrid.SelectedItem is BreakpointRowViewModel row)
+        {
+            row.Document.ToggleBreakpoint(row.Line);
+            e.Handled = true;
+        }
+    }
+
+    private void OnWatchKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Delete && DataContext is MainViewModel viewModel && WatchList.SelectedItem is WatchViewModel watch)
+        {
+            viewModel.Debug.RemoveWatchCommand.Execute(watch);
+            e.Handled = true;
+        }
+    }
+
     // The view model has already dealt with unsaved documents, so closing now must not ask again.
     private void OnExitRequested(object? sender, EventArgs e)
     {

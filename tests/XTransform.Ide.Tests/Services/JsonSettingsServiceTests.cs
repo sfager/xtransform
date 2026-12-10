@@ -149,6 +149,25 @@ internal sealed class JsonSettingsServiceTests
     }
 
     [Test]
+    public void Load_BreakpointConditions_AreRepaired()
+    {
+        // Arrange
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        File.WriteAllText(
+            _path,
+            "{\"BreakpointSets\": [{\"Document\": \"a.xsl\", \"Lines\": [7, 8], \"TextHash\": \"h\", \"Conditions\": {\"7\": \"a = 1\", \"8\": \"  \", \"9\": \"b\"}}, " +
+            "{\"Document\": \"b.xsl\", \"Lines\": [1], \"TextHash\": \"h\", \"Conditions\": null}]}");
+
+        // Act
+        AppSettings settings = new JsonSettingsService(_path).Load();
+
+        // Assert
+        Assert.That(settings.BreakpointSets[0].Conditions, Has.Count.EqualTo(1));
+        Assert.That(settings.BreakpointSets[0].Conditions[7], Is.EqualTo("a = 1"));
+        Assert.That(settings.BreakpointSets[1].Conditions, Is.Empty);
+    }
+
+    [Test]
     public void Save_UnwritableLocation_DoesNotThrow()
     {
         // Arrange: a file where the folder should be

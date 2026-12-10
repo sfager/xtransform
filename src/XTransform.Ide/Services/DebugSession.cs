@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using XTransform.Xdm;
 
 namespace XTransform.Ide.Services;
@@ -20,8 +22,13 @@ internal sealed class DebugSession : IXsltDebugger, IDisposable
     private readonly string? _stylesheetPath;
     private readonly Action<Action> _post;
     private readonly object _lock = new object();
-    private readonly Dictionary<string, HashSet<int>> _breakpoints = new Dictionary<string, HashSet<int>>(StringComparer.OrdinalIgnoreCase);
-    private readonly SemaphoreSlim _resume = new SemaphoreSlim(0);
+    private readonly Dictionary<string, Dictionary<int, string?>> _breakpoints = new Dictionary<string, Dictionary<int, string?>>(StringComparer.OrdinalIgnoreCase);
+
+    // What the parked run thread is asked to do while paused: evaluate an expression, or leave the pause.
+    private readonly ConcurrentQueue<Action<XsltDebugState?>> _work = new ConcurrentQueue<Action<XsltDebugState?>>();
+    private readonly SemaphoreSlim _wake = new SemaphoreSlim(0);
+    private bool _leave;
+    private string? _note;
     private DebugStepKind _mode;
     private int _depthLimit;
     private volatile bool _stopRequested;
@@ -57,35 +64,91 @@ internal sealed class DebugSession : IXsltDebugger, IDisposable
 
     /// <summary>Replaces the breakpoints of one module.</summary>
     /// <param name="moduleKey">The key from <see cref="StylesheetModules.KeyOf"/>: empty for the principal stylesheet, else the module's full path.</param>
-    /// <param name="lines">The 1-based lines.</param>
-    public void SetBreakpoints(string moduleKey, IEnumerable<int> lines)
+    /// <param name="lines">The 1-based lines, each with a condition (an XPath expression) or <see langword="null"/>.</param>
+    public void SetBreakpoints(string moduleKey, IReadOnlyDictionary<int, string?> lines)
     {
         lock (_lock)
         {
-            _breakpoints[moduleKey] = new HashSet<int>(lines);
+            _breakpoints[moduleKey] = new Dictionary<int, string?>(lines);
         }
     }
+
+    /// <summary>Replaces the breakpoints of one module with unconditional ones.</summary>
+    /// <param name="moduleKey">The module key.</param>
+    /// <param name="lines">The 1-based lines.</param>
+    public void SetBreakpoints(string moduleKey, IEnumerable<int> lines) =>
+        SetBreakpoints(moduleKey, lines.Distinct().ToDictionary(line => line, _ => (string?)null));
 
     /// <summary>Lets a paused run go on.</summary>
     /// <param name="kind">How far.</param>
     public void Resume(DebugStepKind kind)
     {
-        if (!_paused)
+        lock (_lock)
         {
-            return;
+            if (!_paused)
+            {
+                return;
+            }
+
+            _mode = kind;
+            Enqueue(_ => _leave = true);
+        }
+    }
+
+    /// <summary>Evaluates an XPath expression at the pause, on the thread running the transformation.</summary>
+    /// <param name="xpath">The expression.</param>
+    /// <returns>Its value as text, or the error; "not paused" when the run is not waiting for the user (or stops waiting before the expression is reached).</returns>
+    public Task<DebugEvaluation> EvaluateAsync(string xpath)
+    {
+        TaskCompletionSource<DebugEvaluation> completion = new TaskCompletionSource<DebugEvaluation>(TaskCreationOptions.RunContinuationsAsynchronously);
+        lock (_lock)
+        {
+            if (!_paused)
+            {
+                completion.SetResult(DebugEvaluation.NotPaused);
+                return completion.Task;
+            }
+
+            Enqueue(state => completion.TrySetResult(Evaluate(state, xpath)));
         }
 
-        _mode = kind;
-        _resume.Release();
+        return completion.Task;
+    }
+
+    // Called with the lock held.
+    private void Enqueue(Action<XsltDebugState?> work)
+    {
+        _work.Enqueue(work);
+        _wake.Release();
+    }
+
+    private static DebugEvaluation Evaluate(XsltDebugState? state, string xpath)
+    {
+        if (state is null)
+        {
+            return DebugEvaluation.NotPaused;
+        }
+
+        try
+        {
+            return new DebugEvaluation(true, Render(state.Evaluate(xpath)));
+        }
+        catch (XTransformException ex)
+        {
+            return new DebugEvaluation(false, ex.ErrorCode.LocalName + ": " + ex.Message);
+        }
     }
 
     /// <summary>Ends the run: a paused one wakes up and stops, a running one stops at its next instruction.</summary>
     public void Stop()
     {
         _stopRequested = true;
-        if (_paused)
+        lock (_lock)
         {
-            _resume.Release();
+            if (_paused)
+            {
+                Enqueue(_ => _leave = true);
+            }
         }
     }
 
@@ -103,10 +166,15 @@ internal sealed class DebugSession : IXsltDebugger, IDisposable
         }
 
         DebugSnapshot snapshot = Snapshot(state);
-        _paused = true;
+        _note = null;
+        _leave = false;
+        lock (_lock)
+        {
+            _paused = true;
+        }
+
         _post(() => Paused?.Invoke(snapshot));
-        _resume.Wait();
-        _paused = false;
+        WaitWhilePaused(state);
         _post(() => Resumed?.Invoke());
         if (_stopRequested)
         {
@@ -119,7 +187,30 @@ internal sealed class DebugSession : IXsltDebugger, IDisposable
     }
 
     /// <inheritdoc />
-    public void Dispose() => _resume.Dispose();
+    public void Dispose() => _wake.Dispose();
+
+    // The run thread waits here, doing the evaluations it is asked for, until it is told to leave.
+    private void WaitWhilePaused(XsltDebugState state)
+    {
+        while (!_leave)
+        {
+            _wake.Wait();
+            while (!_leave && _work.TryDequeue(out Action<XsltDebugState?>? work))
+            {
+                work(state);
+            }
+        }
+
+        // Whatever is still queued will never get its turn.
+        lock (_lock)
+        {
+            _paused = false;
+            while (_work.TryDequeue(out Action<XsltDebugState?>? work))
+            {
+                work(null);
+            }
+        }
+    }
 
     private bool ShouldPause(XsltDebugState state)
     {
@@ -130,11 +221,13 @@ internal sealed class DebugSession : IXsltDebugger, IDisposable
             DebugStepKind.StepOut => state.Depth < _depthLimit,
             _ => false,
         };
-        return stepped || HasBreakpoint(state);
+        return stepped || BreakpointHit(state);
     }
 
-    private bool HasBreakpoint(XsltDebugState state)
+    // A breakpoint on the line pauses the run unless it has a condition that is false; a condition that cannot be evaluated pauses too, with a note saying why.
+    private bool BreakpointHit(XsltDebugState state)
     {
+        string? condition;
         lock (_lock)
         {
             if (_breakpoints.Count == 0)
@@ -143,7 +236,25 @@ internal sealed class DebugSession : IXsltDebugger, IDisposable
             }
 
             string key = StylesheetModules.KeyOf(state.Location.ModuleUri, _stylesheetPath);
-            return _breakpoints.TryGetValue(key, out HashSet<int>? lines) && lines.Contains(state.Location.Line);
+            if (!_breakpoints.TryGetValue(key, out Dictionary<int, string?>? lines) || !lines.TryGetValue(state.Location.Line, out condition))
+            {
+                return false;
+            }
+        }
+
+        if (condition is null)
+        {
+            return true;
+        }
+
+        try
+        {
+            return state.EvaluateBoolean(condition);
+        }
+        catch (XTransformException ex)
+        {
+            _note = "The condition could not be evaluated: " + ex.ErrorCode.LocalName + ": " + ex.Message;
+            return true;
         }
     }
 
@@ -169,7 +280,8 @@ internal sealed class DebugSession : IXsltDebugger, IDisposable
             state.Depth,
             frames,
             variables,
-            context);
+            context,
+            _note);
     }
 
     private static string NameOf(XsltTraceFrame frame) =>

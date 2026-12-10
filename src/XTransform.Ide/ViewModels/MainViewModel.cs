@@ -457,7 +457,7 @@ internal sealed partial class MainViewModel : ObservableObject
         _breakpointSets.Clear();
         foreach (BreakpointSet set in settings.BreakpointSets.Where(b => _files.GetLastWriteTimeUtc(b.Document) is not null).TakeLast(MaxBreakpointSets))
         {
-            _breakpointSets.Add(new BreakpointSet { Document = set.Document, Lines = set.Lines.ToList(), TextHash = set.TextHash });
+            _breakpointSets.Add(new BreakpointSet { Document = set.Document, Lines = set.Lines.ToList(), Conditions = new System.Collections.Generic.Dictionary<int, string>(set.Conditions), TextHash = set.TextHash });
         }
 
         XPath.History.Clear();
@@ -475,7 +475,7 @@ internal sealed partial class MainViewModel : ObservableObject
         RecentFiles = RecentFiles.ToList(),
         XPathHistory = XPath.History.ToList(),
         SchemaAssignments = _schemaAssignments.Select(a => new SchemaAssignment { Document = a.Document, Schemas = a.Schemas.ToList() }).ToList(),
-        BreakpointSets = _breakpointSets.Select(b => new BreakpointSet { Document = b.Document, Lines = b.Lines.ToList(), TextHash = b.TextHash }).ToList(),
+        BreakpointSets = _breakpointSets.Select(b => new BreakpointSet { Document = b.Document, Lines = b.Lines.ToList(), Conditions = new System.Collections.Generic.Dictionary<int, string>(b.Conditions), TextHash = b.TextHash }).ToList(),
     };
 
     /// <summary>Opens each path (command-line arguments, files dropped on the window). Paths that are not files are reported.</summary>
@@ -627,7 +627,7 @@ internal sealed partial class MainViewModel : ObservableObject
             BreakpointSet? breakpoints = _breakpointSets.Find(b => string.Equals(b.Document, fullPath, StringComparison.OrdinalIgnoreCase));
             if (breakpoints is not null && string.Equals(breakpoints.TextHash, HashOf(stylesheet.Text), StringComparison.Ordinal))
             {
-                stylesheet.RestoreBreakpoints(breakpoints.Lines);
+                stylesheet.RestoreBreakpoints(breakpoints.Lines, breakpoints.Conditions);
             }
         }
 
@@ -668,12 +668,26 @@ internal sealed partial class MainViewModel : ObservableObject
         _breakpointSets.RemoveAll(b => string.Equals(b.Document, stylesheet.FilePath, StringComparison.OrdinalIgnoreCase));
         if (stylesheet.Breakpoints.Count > 0)
         {
-            _breakpointSets.Add(new BreakpointSet { Document = stylesheet.FilePath, Lines = stylesheet.BreakpointLines(), TextHash = HashOf(stylesheet.Text) });
+            _breakpointSets.Add(new BreakpointSet { Document = stylesheet.FilePath, Lines = stylesheet.BreakpointLines(), Conditions = ConditionsOf(stylesheet), TextHash = HashOf(stylesheet.Text) });
             if (_breakpointSets.Count > MaxBreakpointSets)
             {
                 _breakpointSets.RemoveAt(0);
             }
         }
+    }
+
+    private static Dictionary<int, string> ConditionsOf(XsltDocumentViewModel stylesheet)
+    {
+        Dictionary<int, string> conditions = new Dictionary<int, string>();
+        foreach (KeyValuePair<int, string?> breakpoint in stylesheet.BreakpointConditions())
+        {
+            if (breakpoint.Value is not null)
+            {
+                conditions[breakpoint.Key] = breakpoint.Value;
+            }
+        }
+
+        return conditions;
     }
 
     private static string HashOf(string text)

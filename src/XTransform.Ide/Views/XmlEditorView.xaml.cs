@@ -73,7 +73,7 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
         if (viewModel is XsltDocumentViewModel stylesheet)
         {
             _breakpointMargin.Visibility = Visibility.Visible;
-            _breakpointMargin.SetLines(stylesheet.Breakpoints);
+            _breakpointMargin.SetLines(stylesheet.Breakpoints, stylesheet.ConditionalBreakpoints);
             _debugLine.SetLine(stylesheet.CurrentDebugLine);
             stylesheet.BreakpointsChanged += OnBreakpointsChanged;
         }
@@ -192,7 +192,7 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
     {
         if (_viewModel is XsltDocumentViewModel stylesheet)
         {
-            _breakpointMargin.SetLines(stylesheet.Breakpoints);
+            _breakpointMargin.SetLines(stylesheet.Breakpoints, stylesheet.ConditionalBreakpoints);
         }
     }
 
