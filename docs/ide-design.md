@@ -183,7 +183,10 @@ once and the selection returns to the cell.
 A result whose output method is `html` or `xhtml` has a **Source | Preview** switch above its text; Preview renders the page with the
 WebView2 control (the Edge engine). The browser is created the first time Preview is chosen, with its data in
 `%LocalAppData%\XTransform.Ide\WebView2`. If the WebView2 runtime is not installed, or the result is over 1,000,000 characters, the tab
-says why and goes back to the source view.
+says why and goes back to the source view (for that result only: the saved choice is not changed).
+
+The Source / Preview choice is remembered (`PreviewHtml` in the settings): HTML results of later runs, and of the next run of the IDE,
+start the way it was last picked by the user. Results of other output methods are not affected.
 
 A result may come from a stylesheet the user did not write, so the preview is locked down (`HtmlPreviewPolicy`): scripts are off, the page
 cannot navigate away (a clicked link is refused and shown in a bar with an **Open in browser** button for `http` and `https` addresses),

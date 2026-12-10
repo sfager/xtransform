@@ -137,6 +137,17 @@ internal sealed partial class TransformViewModel : ObservableObject
         }
     }
 
+    /// <summary>True when the user last chose to see HTML results as a rendered page; later results start that way. Remembered between runs of the IDE.</summary>
+    [ObservableProperty]
+    private bool _previewHtml;
+
+    private OutputViewModel NewOutput(string title, string text, string method)
+    {
+        OutputViewModel output = new OutputViewModel(title, text, method, PreviewHtml ? OutputViewMode.Preview : OutputViewMode.Source);
+        output.ViewModeChosen += (_, mode) => PreviewHtml = mode == OutputViewMode.Preview;
+        return output;
+    }
+
     internal void Apply(TransformResult result)
     {
         Diagnostics.Clear();
@@ -160,10 +171,10 @@ internal sealed partial class TransformViewModel : ObservableObject
             return;
         }
 
-        Outputs.Add(new OutputViewModel("Result", result.Output, result.Method));
+        Outputs.Add(NewOutput("Result", result.Output, result.Method));
         foreach (ResultDocument document in result.ResultDocuments)
         {
-            Outputs.Add(new OutputViewModel(document.Title, document.Text, document.Method));
+            Outputs.Add(NewOutput(document.Title, document.Text, document.Method));
         }
 
         SelectedOutput = Outputs[0];

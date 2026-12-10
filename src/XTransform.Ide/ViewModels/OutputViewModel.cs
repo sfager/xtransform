@@ -1,3 +1,4 @@
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace XTransform.Ide.ViewModels;
@@ -22,11 +23,24 @@ internal sealed partial class OutputViewModel : ObservableObject
     /// <param name="title">The tab title.</param>
     /// <param name="text">The text.</param>
     /// <param name="method">The output method: xml, html, xhtml or text.</param>
-    public OutputViewModel(string title, string text, string method)
+    /// <param name="viewMode">How to show it first; honoured only for a result that can be previewed.</param>
+    public OutputViewModel(string title, string text, string method, OutputViewMode viewMode = OutputViewMode.Source)
     {
         Title = title;
         Text = text;
         Method = method;
+        _viewMode = CanPreview ? viewMode : OutputViewMode.Source;
+    }
+
+    /// <summary>Raised when the user picks Source or Preview, but not when the view falls back to Source because it cannot preview.</summary>
+    public event EventHandler<OutputViewMode>? ViewModeChosen;
+
+    /// <summary>Shows the result the way the user picked.</summary>
+    /// <param name="mode">Source or preview.</param>
+    public void ChooseViewMode(OutputViewMode mode)
+    {
+        ViewMode = mode;
+        ViewModeChosen?.Invoke(this, mode);
     }
 
     /// <summary>The tab title.</summary>

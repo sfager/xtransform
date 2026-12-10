@@ -11,6 +11,9 @@ internal sealed class AppSettings
     /// <summary>Whether editors wrap long lines.</summary>
     public bool WordWrap { get; set; }
 
+    /// <summary>Whether HTML results are shown as a rendered page rather than as source text.</summary>
+    public bool PreviewHtml { get; set; }
+
     /// <summary>Expressions that evaluated in the XPath pane, most recent first.</summary>
     public List<string> XPathHistory { get; set; } = new List<string>();
 
