@@ -666,6 +666,7 @@ public sealed class XsltTransformer
     public Uri? BaseOutputUri { get; set; }                         // base for xsl:result-document href; current directory when null
     public Action<XsltMessage>? MessageListener { get; set; }
     public IResultDocumentHandler? ResultDocumentHandler { get; set; }   // null: result documents are discarded with a warning
+    public IXsltTraceListener? TraceListener { get; set; }          // told when each template / function body starts and ends; no tracing when null
     public IReadOnlyList<Diagnostic> Warnings { get; }              // non-fatal diagnostics of the last run
     public int MaxRecursionDepth { get; set; }                      // default 10_000
 
@@ -705,6 +706,25 @@ public sealed class XsltMessage
     public XdmSequence Content { get; }
     public bool Terminate { get; }
     public SourceSpan Location { get; }
+}
+
+/// <summary>Observes template and function calls (for profilers and debuggers); called on the thread running the transformation.</summary>
+public interface IXsltTraceListener
+{
+    void Entered(XsltTraceFrame frame);   // a template or function body is about to run
+    void Left(XsltTraceFrame frame);      // it has finished, also when it ended with an error; calls nest
+}
+
+public enum XsltTraceFrameKind { Template, Function }
+
+public sealed class XsltTraceFrame
+{
+    public XsltTraceFrameKind Kind { get; }
+    public QName? Name { get; }          // null for a template with only a match pattern
+    public string? Match { get; }
+    public SourceSpan Location { get; }  // where it is declared
+    public SourceSpan CallSite { get; }  // where it was called from; empty for a function
+    public int Depth { get; }            // template calls active including this one; functions are not counted
 }
 ```
 

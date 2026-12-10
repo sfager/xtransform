@@ -248,7 +248,7 @@ internal static class InstructionCompiler
                 return null;
             }
 
-            return new UserFunctionBody(paramNames, body, paramTypes, resultType, decl.Location);
+            return new UserFunctionBody(paramNames, body, paramTypes, resultType, decl.Location, decl.Name);
         }
         finally
         {

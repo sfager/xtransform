@@ -16,14 +16,19 @@ internal sealed class UserFunctionBody
         XsltInstruction body,
         IReadOnlyList<SequenceType?>? paramTypes = null,
         SequenceType? resultType = null,
-        SourceSpan location = default)
+        SourceSpan location = default,
+        QName? name = null)
     {
         ParamNames = paramNames;
         Body = body;
         ParamTypes = paramTypes;
         ResultType = resultType;
         Location = location;
+        Name = name;
     }
+
+    /// <summary>The function name, or null when not known.</summary>
+    public QName? Name { get; }
 
     /// <summary>Parameter names in declaration order.</summary>
     public IReadOnlyList<QName> ParamNames { get; }
@@ -65,6 +70,14 @@ internal sealed class UserFunctionBody
         // XSLT 2.0 §15.2: the captured substrings are an empty sequence while a function body runs.
         System.Text.RegularExpressions.Match? outerMatch = run.CurrentRegexMatch;
         run.CurrentRegexMatch = null;
+        XsltTraceEvent trace = default;
+        bool traced = run.Hooks.TraceEntered is not null || run.Hooks.TraceLeft is not null;
+        if (traced)
+        {
+            trace = new XsltTraceEvent(XsltTraceKind.Function, Name, null, Location, SourceSpan.None, run.Depth);
+            run.Hooks.TraceEntered?.Invoke(trace);
+        }
+
         try
         {
             for (int i = 0; i < ParamNames.Count; i++)
@@ -96,6 +109,11 @@ internal sealed class UserFunctionBody
         }
         finally
         {
+            if (traced)
+            {
+                run.Hooks.TraceLeft?.Invoke(trace);
+            }
+
             run.CurrentRegexMatch = outerMatch;
             run.RestoreVariablesTo(marker);
             run.RestoreLocalVariables(previousFloor);

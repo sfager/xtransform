@@ -30,6 +30,14 @@ internal static class TemplateInvoker
         run.EnterTemplate(source, callSite);
         int varMarker = run.VariableScopeMarker;
         int previousFloor = run.VariableFloor;
+        XsltTraceEvent trace = default;
+        bool traced = run.Hooks.TraceEntered is not null || run.Hooks.TraceLeft is not null;
+        if (traced)
+        {
+            trace = new XsltTraceEvent(XsltTraceKind.Template, source.Name, source.MatchPattern, source.Location, callSite, run.Depth);
+            run.Hooks.TraceEntered?.Invoke(trace);
+        }
+
         try
         {
             BindParameters(context, run, compiled, withParams, tunnel, callSite);
@@ -52,6 +60,11 @@ internal static class TemplateInvoker
         }
         finally
         {
+            if (traced)
+            {
+                run.Hooks.TraceLeft?.Invoke(trace);
+            }
+
             run.RestoreVariablesTo(varMarker);
             run.RestoreLocalVariables(previousFloor);
             run.TunnelParameters = savedTunnel;
