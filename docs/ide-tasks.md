@@ -170,3 +170,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** `Services/DebugSession` implements `IXsltDebugger` and decides when to pause (breakpoint, or the step asked for, measured by template depth); the run thread waits on a semaphore while paused and the UI gets a copy (`DebugSnapshot`) through a poster. `TransformRequest.Debugger` makes `TransformService` compile with `EnableDebugging`. `DebugViewModel` owns the session, the read-only locking and the marked line; breakpoints are line numbers kept on `XsltDocumentViewModel`. Keys: F6/F9/F10/F11 (F5 stays Run). No new package or public API. Not done: remembering breakpoints between runs of the IDE, conditions, watch expressions, stepping that distinguishes function calls.
 
 **Acceptance.** Zero warnings; 459 IDE tests pass (the real engine under a real session: breakpoints, pause at start, into/over/out, snapshots, stop; the view model: states, locking, marked line, results, errors, enabling of Continue while the start command still runs; the editor's breakpoint strip and read-only binding); the paused window was rendered.
+
+## IDE-R Remember breakpoints
+
+- [x] Done
+
+**Scope.** Breakpoints set in a stylesheet come back the next time the IDE opens that file.
+
+**Decisions.** `AppSettings.BreakpointSets` (file, lines, hash of the text), kept like the schema assignments: remembered when a breakpoint changes (a dirty document waits for its save), restored on open only when the file's text hashes the same, repaired on load, capped at 100 files, dropped when the file is gone. The hash keeps line numbers from pointing at the wrong instructions after the file was edited elsewhere. Breakpoints still do not follow edits made in the IDE. No new package or public API.
+
+**Acceptance.** Zero warnings; 467 IDE tests pass (recording, restoring, changed file, unsaved changes, cleared, missing file, bad lines, repair of a hand-edited settings file).

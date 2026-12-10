@@ -43,6 +43,14 @@ internal sealed class JsonSettingsService : ISettingsService
             }
 
             settings.SchemaAssignments.RemoveAll(a => a.Schemas.Count == 0);
+            settings.BreakpointSets ??= new System.Collections.Generic.List<BreakpointSet>();
+            settings.BreakpointSets.RemoveAll(b => b is null || string.IsNullOrWhiteSpace(b.Document) || string.IsNullOrEmpty(b.TextHash) || b.Lines is null);
+            foreach (BreakpointSet set in settings.BreakpointSets)
+            {
+                set.Lines.RemoveAll(line => line < 1);
+            }
+
+            settings.BreakpointSets.RemoveAll(b => b.Lines.Count == 0);
             settings.RecentFiles.RemoveAll(string.IsNullOrWhiteSpace);
             settings.XPathHistory.RemoveAll(string.IsNullOrWhiteSpace);
             return settings;

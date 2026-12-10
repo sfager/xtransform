@@ -53,6 +53,17 @@ internal sealed partial class XsltDocumentViewModel : DocumentViewModel
         BreakpointsChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Replaces the breakpoints, for restoring remembered ones; does not raise <see cref="BreakpointsChanged"/>.</summary>
+    /// <param name="lines">The 1-based lines.</param>
+    public void RestoreBreakpoints(IEnumerable<int> lines)
+    {
+        _breakpoints.Clear();
+        foreach (int line in lines.Where(l => l >= 1))
+        {
+            _breakpoints.Add(line);
+        }
+    }
+
     /// <summary>Clears every breakpoint.</summary>
     public void ClearBreakpoints()
     {

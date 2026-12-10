@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using XTransform.Ide.Services;
 
@@ -126,6 +127,25 @@ internal sealed class JsonSettingsServiceTests
         Assert.That(settings.SchemaAssignments, Has.Count.EqualTo(1));
         Assert.That(settings.SchemaAssignments[0].Document, Is.EqualTo("e.xml"));
         Assert.That(settings.SchemaAssignments[0].Schemas, Is.EqualTo(s_onlyB));
+    }
+
+    [Test]
+    public void Load_BrokenBreakpointSets_AreRepaired()
+    {
+        // Arrange
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        File.WriteAllText(
+            _path,
+            "{\"BreakpointSets\": [null, {\"Document\": \"\", \"Lines\": [1], \"TextHash\": \"h\"}, {\"Document\": \"a.xsl\", \"Lines\": null, \"TextHash\": \"h\"}, " +
+            "{\"Document\": \"b.xsl\", \"Lines\": [1], \"TextHash\": \"\"}, {\"Document\": \"c.xsl\", \"Lines\": [0, -3], \"TextHash\": \"h\"}, {\"Document\": \"d.xsl\", \"Lines\": [0, 7], \"TextHash\": \"h\"}]}");
+
+        // Act
+        AppSettings settings = new JsonSettingsService(_path).Load();
+
+        // Assert
+        Assert.That(settings.BreakpointSets, Has.Count.EqualTo(1));
+        Assert.That(settings.BreakpointSets[0].Document, Is.EqualTo("d.xsl"));
+        Assert.That(settings.BreakpointSets[0].Lines, Is.EqualTo(Enumerable.Repeat(7, 1)));
     }
 
     [Test]

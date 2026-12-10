@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -16,6 +17,7 @@ internal sealed partial class MainViewModel : ObservableObject
 {
     private const int MaxRecentFiles = 10;
     private const int MaxSchemaAssignments = 100;
+    private const int MaxBreakpointSets = 100;
 
     private const string XmlTemplate = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<root>\r\n</root>";
 
@@ -35,6 +37,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private readonly ITransformService _transformService;
     private int _untitledCount;
     private readonly System.Collections.Generic.List<SchemaAssignment> _schemaAssignments = new System.Collections.Generic.List<SchemaAssignment>();
+    private readonly System.Collections.Generic.List<BreakpointSet> _breakpointSets = new System.Collections.Generic.List<BreakpointSet>();
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
@@ -69,6 +72,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Debug = new DebugViewModel(Transform, transformService, Documents, FindOpenModule, document => ActiveDocument = document);
         XPath = new XPathViewModel(Documents, xpathService, services.Scheduler);
         Tree = new XmlTreeViewModel(services.Scheduler);
+        Documents.CollectionChanged += OnDocumentsChangedForBreakpoints;
     }
 
     /// <summary>Raised when the user asks to exit and every document has been dealt with.</summary>
@@ -450,6 +454,12 @@ internal sealed partial class MainViewModel : ObservableObject
             _schemaAssignments.Add(new SchemaAssignment { Document = assignment.Document, Schemas = assignment.Schemas.ToList() });
         }
 
+        _breakpointSets.Clear();
+        foreach (BreakpointSet set in settings.BreakpointSets.Where(b => _files.GetLastWriteTimeUtc(b.Document) is not null).TakeLast(MaxBreakpointSets))
+        {
+            _breakpointSets.Add(new BreakpointSet { Document = set.Document, Lines = set.Lines.ToList(), TextHash = set.TextHash });
+        }
+
         XPath.History.Clear();
         foreach (string expression in settings.XPathHistory.Take(XPathViewModel.MaxHistory))
         {
@@ -465,6 +475,7 @@ internal sealed partial class MainViewModel : ObservableObject
         RecentFiles = RecentFiles.ToList(),
         XPathHistory = XPath.History.ToList(),
         SchemaAssignments = _schemaAssignments.Select(a => new SchemaAssignment { Document = a.Document, Schemas = a.Schemas.ToList() }).ToList(),
+        BreakpointSets = _breakpointSets.Select(b => new BreakpointSet { Document = b.Document, Lines = b.Lines.ToList(), TextHash = b.TextHash }).ToList(),
     };
 
     /// <summary>Opens each path (command-line arguments, files dropped on the window). Paths that are not files are reported.</summary>
@@ -611,6 +622,15 @@ internal sealed partial class MainViewModel : ObservableObject
             document.AssignSchemas(remembered.Schemas.ToList());
         }
 
+        if (document is XsltDocumentViewModel stylesheet)
+        {
+            BreakpointSet? breakpoints = _breakpointSets.Find(b => string.Equals(b.Document, fullPath, StringComparison.OrdinalIgnoreCase));
+            if (breakpoints is not null && string.Equals(breakpoints.TextHash, HashOf(stylesheet.Text), StringComparison.Ordinal))
+            {
+                stylesheet.RestoreBreakpoints(breakpoints.Lines);
+            }
+        }
+
         Documents.Add(document);
         ActiveDocument = document;
         RememberRecent(fullPath);
@@ -633,6 +653,58 @@ internal sealed partial class MainViewModel : ObservableObject
             {
                 _schemaAssignments.RemoveAt(0);
             }
+        }
+    }
+
+    // Breakpoints are line numbers, so they are remembered with a hash of the text they were set in and come back only for that text.
+    // A document with unsaved changes waits until it is saved: its file does not hold the text the lines belong to.
+    private void RememberBreakpoints(DocumentViewModel document)
+    {
+        if (document is not XsltDocumentViewModel stylesheet || stylesheet.FilePath is null || stylesheet.IsDirty)
+        {
+            return;
+        }
+
+        _breakpointSets.RemoveAll(b => string.Equals(b.Document, stylesheet.FilePath, StringComparison.OrdinalIgnoreCase));
+        if (stylesheet.Breakpoints.Count > 0)
+        {
+            _breakpointSets.Add(new BreakpointSet { Document = stylesheet.FilePath, Lines = stylesheet.BreakpointLines(), TextHash = HashOf(stylesheet.Text) });
+            if (_breakpointSets.Count > MaxBreakpointSets)
+            {
+                _breakpointSets.RemoveAt(0);
+            }
+        }
+    }
+
+    private static string HashOf(string text)
+    {
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+    }
+
+    private void OnDocumentsChangedForBreakpoints(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null)
+        {
+            foreach (XsltDocumentViewModel old in e.OldItems.OfType<XsltDocumentViewModel>())
+            {
+                old.BreakpointsChanged -= OnBreakpointsChanged;
+            }
+        }
+
+        if (e.NewItems is not null)
+        {
+            foreach (XsltDocumentViewModel added in e.NewItems.OfType<XsltDocumentViewModel>())
+            {
+                added.BreakpointsChanged += OnBreakpointsChanged;
+            }
+        }
+    }
+
+    private void OnBreakpointsChanged(object? sender, EventArgs e)
+    {
+        if (sender is DocumentViewModel document)
+        {
+            RememberBreakpoints(document);
         }
     }
 
@@ -659,6 +731,7 @@ internal sealed partial class MainViewModel : ObservableObject
 
         document.MarkSaved(path);
         RememberSchemas(document);
+        RememberBreakpoints(document);
         document.DiskTimestampUtc = _files.GetLastWriteTimeUtc(path);
         OnPropertyChanged(nameof(Title));
         RememberRecent(path);
