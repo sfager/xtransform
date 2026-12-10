@@ -21,6 +21,8 @@ internal sealed class XmlEditorViewTests
     private static XmlDocumentViewModel Create(string text) =>
         new XmlDocumentViewModel("Untitled 1", null, text, new UTF8Encoding(false), new DocumentServices(new XmlChecker(), new FakeWorkScheduler()));
 
+    private static readonly int[] s_three = { 3 };
+
     private static XmlEditorView CreateView(DocumentViewModel viewModel)
     {
         _ = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };

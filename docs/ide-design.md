@@ -96,7 +96,7 @@ of a normal run.
 Limits: stepping is by instruction, and "depth" is the number of active template calls (a function body is part of the template that
 called it, so over and out do not distinguish function calls); the call stack lists templates only; only global variables already
 evaluated appear. The source and every stylesheet are read-only during a session, because breakpoints and the marked line are line
-numbers (they do not follow edits). Both the principal stylesheet and an included module that is open can hold breakpoints.
+numbers, and the Debug tab is locked from editing them. Both the principal stylesheet and an included module that is open can hold breakpoints.
 
 The **Breakpoints** list at the top of the Debug tab shows every breakpoint of every open stylesheet; double-click a row to go to its
 line, press Delete to remove it, and type an XPath expression in its **Condition** cell to make it conditional: the engine
@@ -115,6 +115,13 @@ elsewhere in the meantime (the line numbers would point at the wrong instruction
 it is saved, because its file does not yet hold the text the lines belong to. The list is capped at 100 files, and files that no longer
 exist are dropped.
 The conditions are saved with them (`Conditions` beside `Lines`) and are restored under the same rule.
+
+Breakpoints follow edits made in the IDE (and a reload from disk): `Services/LineMapper` compares the text before and after each edit,
+finds the one replaced region, and moves each breakpoint with its line, condition included. Lines inserted or deleted above move it;
+typing in its line, Enter in the middle of it (it stays on the first half) and lines inserted below leave it; deleting its line, or
+joining it into the line above, removes it. Cut and paste of a block is a delete plus an insert, so the breakpoints in it are lost, and
+undo restores the text but not a breakpoint that was removed. An edit that is ambiguous (inserting a line identical to its neighbour)
+may leave the breakpoint on the twin.
 
 ## Profiling
 

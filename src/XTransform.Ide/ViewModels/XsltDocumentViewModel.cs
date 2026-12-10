@@ -99,6 +99,40 @@ internal sealed partial class XsltDocumentViewModel : DocumentViewModel
         }
     }
 
+    // Breakpoints stay on the line of code they were set on: they move with the lines, and one whose line was removed goes (with its condition).
+    /// <inheritdoc />
+    protected override void TextEdited(string oldText, string newText)
+    {
+        if (_breakpoints.Count == 0)
+        {
+            return;
+        }
+
+        Dictionary<int, int> moved = LineMapper.Map(oldText, newText, _breakpoints.Keys.ToList());
+        bool changed = moved.Count != _breakpoints.Count || moved.Any(m => m.Key != m.Value);
+        if (!changed)
+        {
+            return;
+        }
+
+        SortedDictionary<int, string?> follow = new SortedDictionary<int, string?>();
+        foreach (KeyValuePair<int, string?> breakpoint in _breakpoints)
+        {
+            if (moved.TryGetValue(breakpoint.Key, out int line))
+            {
+                follow[line] = breakpoint.Value;
+            }
+        }
+
+        _breakpoints.Clear();
+        foreach (KeyValuePair<int, string?> breakpoint in follow)
+        {
+            _breakpoints.Add(breakpoint.Key, breakpoint.Value);
+        }
+
+        BreakpointsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Clears every breakpoint.</summary>
     public void ClearBreakpoints()
     {

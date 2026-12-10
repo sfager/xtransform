@@ -190,3 +190,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** Built on `XsltDebugState.Evaluate` / `EvaluateBoolean` (docs/interfaces.md). `DebugSession` keeps the parked run thread in a work loop so the UI can have expressions evaluated on it; evaluations still queued when the run resumes or stops complete as "not paused". A condition that fails pauses, with a note. Conditions are saved per file with the breakpoints (same text-hash rule). Watches are kept for the life of the IDE only. A ring in the strip marks a conditional breakpoint.
 
 **Acceptance.** Zero warnings; 489 IDE tests pass (the real engine under a real session: condition true/false/failing, evaluation values and errors, not-paused, queued evaluations released; the view model: watches refreshed at each pause, added while paused, removed, breakpoint rows and editing; persistence and repair of conditions); the Debug tab was rendered.
+
+## IDE-T Breakpoints follow edits
+
+- [x] Done
+
+**Scope.** A breakpoint stays on its line of code when the stylesheet is edited in the IDE or reloaded from disk.
+
+**Decisions.** A pure text comparison in the view model (`Services/LineMapper`, called from `XsltDocumentViewModel.TextEdited`) rather than editor anchors: it works for every open document, without WPF, and for reloads. Whole-line edits drop the breakpoints of removed lines; other edits keep the i-th touched line the i-th line. Conditions move with their breakpoints; a reload refreshes the remembered set. The debugger session still locks the documents. No engine or public API change.
+
+**Acceptance.** Zero warnings; 525 IDE tests pass (27 mapping cases, the view model: moves, removal, repeated edits, events, reload, remembered set, restore not shifted; the editor view).
