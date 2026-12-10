@@ -10,11 +10,15 @@ namespace XTransform.Xslt.Instructions;
 internal sealed class DebugStepInstruction : XsltInstruction
 {
     /// <summary>Wraps <paramref name="inner"/>.</summary>
-    public DebugStepInstruction(XsltInstruction inner)
+    public DebugStepInstruction(XsltInstruction inner, DebugStaticContext staticContext)
         : base(inner.Location)
     {
         Inner = inner;
+        StaticContext = staticContext;
     }
+
+    /// <summary>What a debugger's expressions are compiled against at this step.</summary>
+    public DebugStaticContext StaticContext { get; }
 
     /// <summary>The instruction that runs after the debugger has been asked.</summary>
     public XsltInstruction Inner { get; }
@@ -23,7 +27,7 @@ internal sealed class DebugStepInstruction : XsltInstruction
     public override void Execute(DynamicContext context, IResultReceiver receiver, XsltRunState run)
     {
         context.CheckCancellation();
-        if (run.Hooks.DebugStep is { } step && !step(run, context, Location))
+        if (run.DebugSuppressDepth == 0 && run.Hooks.DebugStep is { } step && !step(run, context, Location, StaticContext))
         {
             // The debugger asked to stop: end the run as a cancellation, the same way a cancelled token does.
             throw new System.OperationCanceledException("The debugger stopped the transformation");

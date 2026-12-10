@@ -38,6 +38,14 @@ public sealed class XsltDebuggerTests
     private static readonly (string?, int)[] s_loopContexts = { ("a", 1), ("b", 2) };
 
     private static readonly string[] s_innerStack = { "/", "inner" };
+    private static readonly string[] s_scopeResults = { "17", "text", "1", "1" };
+    private static readonly string[] s_forty2 = { "42" };
+    private static readonly string[] s_errorCodes = { "XPST0008", "XPST0003", "FOAR0001", "XPST0017" };
+    private static readonly string[] s_unknownVariable = { "XPST0008" };
+    private static readonly string[] s_one = { "1" };
+    private static readonly string[] s_bigCounts = { "5000", "5000" };
+    private static readonly int[] s_cut = { 1000 };
+    private static readonly string[] s_twoTwice = { "2", "2" };
 
     private const string Head = "<xsl:stylesheet version='2.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:my='urn:my'>\n<xsl:output omit-xml-declaration='yes'/>\n";
 
@@ -185,6 +193,223 @@ public sealed class XsltDebuggerTests
 
         // Assert
         Assert.That(debuggable, Is.EqualTo(plain));
+    }
+
+    // ── Evaluating an expression at a step ────────────────────────────────────
+
+    // Runs the stylesheet and, at the first step on the given line, evaluates each expression; returns what each gave (a value or an error code).
+    private static (List<string> Results, int Steps, int StepsAfter) EvaluateAt(string body, int line, params string[] expressions)
+    {
+        List<string> results = new List<string>();
+        int steps = 0;
+        int stepsBefore = 0;
+        int stepsAfter = 0;
+        bool done = false;
+        XsltTransformer transformer = Make(body, debugging: true);
+        transformer.Debugger = new Probe(state =>
+        {
+            steps++;
+            if (!done && state.Location.Line == line)
+            {
+                done = true;
+                stepsBefore = steps;
+                foreach (string expression in expressions)
+                {
+                    try
+                    {
+                        results.Add(string.Join(",", state.Evaluate(expression).Select(i => i.GetStringValue())));
+                    }
+                    catch (XTransformException ex)
+                    {
+                        results.Add(ex.ErrorCode.LocalName);
+                    }
+                }
+
+                stepsAfter = steps;
+            }
+        });
+        Transform(transformer, "<d>text</d>");
+        return (results, stepsBefore, stepsAfter);
+    }
+
+    private sealed class Probe : IXsltDebugger
+    {
+        private readonly Action<XsltDebugState> _onStep;
+
+        public Probe(Action<XsltDebugState> onStep) => _onStep = onStep;
+
+        public XsltDebugAction BeforeInstruction(XsltDebugState state)
+        {
+            _onStep(state);
+            return XsltDebugAction.Continue;
+        }
+    }
+
+    [Test]
+    public void Evaluate_AtAStep_SeesVariablesParametersGlobalsAndTheContext()
+    {
+        // Arrange: line 3 global, 4 template, 5 param, 6 variable, 7 the instruction we stop at
+        string body =
+            "<xsl:variable name='g' select='10'/>\n" +
+            "<xsl:template match='/' name='t'>\n" +
+            "<xsl:param name='p' select='2'/>\n" +
+            "<xsl:variable name='x' select='5'/>\n" +
+            "<xsl:value-of select='$x'/>\n" +
+            "</xsl:template>\n";
+
+        // Act
+        var (results, _, _) = EvaluateAt(body, 7, "$x + $p + $g", "string(.)", "position()", "count(d)");
+
+        // Assert
+        Assert.That(results, Is.EqualTo(s_scopeResults));
+    }
+
+    [Test]
+    public void Evaluate_UsesTheInstructionsNamespacesAndTheStylesheetsFunctions()
+    {
+        // Arrange
+        string body =
+            "<xsl:function name='my:twice'><xsl:param name='n'/><xsl:sequence select='$n * 2'/></xsl:function>\n" +
+            "<xsl:template match='/'>\n" +
+            "<xsl:value-of select='1'/>\n" +
+            "</xsl:template>\n";
+
+        // Act
+        var (results, _, _) = EvaluateAt(body, 5, "my:twice(21)");
+
+        // Assert
+        Assert.That(results, Is.EqualTo(s_forty2));
+    }
+
+    [Test]
+    public void Evaluate_CallingAStylesheetFunction_DoesNotAskTheDebuggerAboutTheFunctionsInstructions()
+    {
+        // Arrange
+        string body =
+            "<xsl:function name='my:twice'><xsl:param name='n'/><xsl:variable name='m' select='$n'/><xsl:sequence select='$m * 2'/></xsl:function>\n" +
+            "<xsl:template match='/'>\n" +
+            "<xsl:value-of select='1'/>\n" +
+            "</xsl:template>\n";
+
+        // Act
+        var (_, steps, stepsAfter) = EvaluateAt(body, 5, "my:twice(1)", "my:twice(2)");
+
+        // Assert
+        Assert.That(steps, Is.EqualTo(stepsAfter), "the debugger was not asked about anything while the expressions ran");
+    }
+
+    [Test]
+    public void Evaluate_Errors_ReportTheExactCodes()
+    {
+        // Arrange
+        string body = "<xsl:template match='/'>\n<xsl:value-of select='1'/>\n</xsl:template>\n";
+
+        // Act
+        var (results, _, _) = EvaluateAt(body, 4, "$nope", "1 +", "1 div 0", "nofunction()");
+
+        // Assert
+        Assert.That(results, Is.EqualTo(s_errorCodes));
+    }
+
+    [Test]
+    public void Evaluate_AVariableDeclaredByTheInstructionItself_IsNotInScopeBeforeItRuns()
+    {
+        // Arrange
+        string body = "<xsl:template match='/'>\n<xsl:variable name='v' select='1'/>\n<xsl:value-of select='$v'/>\n</xsl:template>\n";
+
+        // Act
+        var (beforeDeclaration, _, _) = EvaluateAt(body, 4, "$v");
+        var (afterDeclaration, _, _) = EvaluateAt(body, 5, "$v");
+
+        // Assert
+        Assert.That(beforeDeclaration, Is.EqualTo(s_unknownVariable));
+        Assert.That(afterDeclaration, Is.EqualTo(s_one));
+    }
+
+    [Test]
+    public void Evaluate_ManyItems_IsCutAtOneThousand()
+    {
+        // Arrange
+        string body = "<xsl:template match='/'>\n<xsl:value-of select='1'/>\n</xsl:template>\n";
+
+        // Act
+        var (results, _, _) = EvaluateAt(body, 4, "count(1 to 5000)", "(1 to 5000)[last()]");
+        List<int> counts = new List<int>();
+        XsltTransformer transformer = Make(body, debugging: true);
+        transformer.Debugger = new Probe(state =>
+        {
+            if (state.Location.Line == 4)
+            {
+                counts.Add(state.Evaluate("1 to 5000").Count);
+            }
+        });
+        Transform(transformer);
+
+        // Assert
+        Assert.That(results, Is.EqualTo(s_bigCounts));
+        Assert.That(counts, Is.EqualTo(s_cut));
+    }
+
+    [TestCase("()", false)]
+    [TestCase("'a'", true)]
+    [TestCase("''", false)]
+    [TestCase("0", false)]
+    [TestCase("2", true)]
+    [TestCase("d", true)]
+    [TestCase("d/nothing", false)]
+    [TestCase("1 = 2", false)]
+    public void EvaluateBoolean_Expression_GivesTheEffectiveBooleanValue(string expression, bool expected)
+    {
+        // Arrange
+        bool? actual = null;
+        XsltTransformer transformer = Make("<xsl:template match='/'>\n<xsl:value-of select='1'/>\n</xsl:template>\n", debugging: true);
+        transformer.Debugger = new Probe(state =>
+        {
+            if (state.Location.Line == 4)
+            {
+                actual = state.EvaluateBoolean(expression);
+            }
+        });
+
+        // Act
+        Transform(transformer, "<d>text</d>");
+
+        // Assert
+        Assert.That(actual, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void EvaluateBoolean_NoEffectiveBooleanValue_RaisesFORG0006()
+    {
+        // Arrange
+        XTransformException? caught = null;
+        XsltTransformer transformer = Make("<xsl:template match='/'>\n<xsl:value-of select='1'/>\n</xsl:template>\n", debugging: true);
+        transformer.Debugger = new Probe(state =>
+        {
+            if (state.Location.Line == 4)
+            {
+                caught = Assert.Catch<XTransformException>(() => state.EvaluateBoolean("(1, 2)"));
+            }
+        });
+
+        // Act
+        Transform(transformer);
+
+        // Assert
+        Assert.That(caught!.ErrorCode, Is.EqualTo(XPathErrors.FORG0006));
+    }
+
+    [Test]
+    public void Evaluate_SameExpressionTwice_GivesTheSameValue()
+    {
+        // Arrange
+        string body = "<xsl:template match='/'>\n<xsl:value-of select='1'/>\n</xsl:template>\n";
+
+        // Act
+        var (results, _, _) = EvaluateAt(body, 4, "1 + 1", "1 + 1");
+
+        // Assert
+        Assert.That(results, Is.EqualTo(s_twoTwice));
     }
 
     [Test]

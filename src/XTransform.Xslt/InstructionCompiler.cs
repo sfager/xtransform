@@ -9,6 +9,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using XTransform.Xdm;
 using XTransform.Xslt.Instructions;
 using XTransform.XPath;
@@ -337,10 +338,17 @@ internal static class InstructionCompiler
         XsltCompileScope scope,
         DiagnosticBag bag)
     {
+        // The variables in scope before the instruction runs: one it declares itself is not bound yet when a debugger stops before it.
+        QName[]? before = s_emitDebugSteps && node is StylesheetElement ? scope.Names.ToArray() : null;
         XsltInstruction? compiled = CompileNodeCore(node, scope, bag);
 
         // Literal text is not a step; everything else is, when the stylesheet is compiled for debugging.
-        return s_emitDebugSteps && compiled is not null and not TextInstruction ? new DebugStepInstruction(compiled) : compiled;
+        if (before is not null && compiled is not null and not TextInstruction && s_functions is not null)
+        {
+            return new DebugStepInstruction(compiled, new DebugStaticContext((StylesheetElement)node, s_functions, before));
+        }
+
+        return compiled;
     }
 
     private static XsltInstruction? CompileNodeCore(

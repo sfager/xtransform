@@ -15,6 +15,7 @@ versioning: see docs/decisions.md D4.
 - IDE: grid row operations: add, duplicate, delete and move rows (targeted text changes, one undo step each).
 - `XsltTransformer.TraceListener` (`IXsltTraceListener`, `XsltTraceFrame`): a listener told when each template and function body starts and ends, for profilers.
 - `XsltCompilerOptions.EnableDebugging` and `XsltTransformer.Debugger` (`IXsltDebugger`, `XsltDebugState`): a hook asked before each instruction, for debuggers.
+- `XsltDebugState.Evaluate` and `EvaluateBoolean`: evaluate an XPath expression at a paused step (watches and breakpoint conditions).
 - IDE: a Profile option and tab show calls, total and self time per template and function of a run.
 - IDE: a debugger: breakpoints in the stylesheet, step into/over/out, call stack, variables and context item (Debug menu and tab; F6, F9, F10, F11).
 - IDE: breakpoints are remembered between runs, per file, as long as the file is unchanged.

@@ -53,13 +53,15 @@ public sealed class XsltDebugState
 {
     private readonly XsltRunState _run;
     private readonly DynamicContext _context;
+    private readonly DebugStaticContext _static;
     private IReadOnlyList<XsltTraceFrame>? _callStack;
     private IReadOnlyList<XsltDebugVariable>? _variables;
 
-    internal XsltDebugState(XsltRunState run, DynamicContext context, SourceSpan location)
+    internal XsltDebugState(XsltRunState run, DynamicContext context, SourceSpan location, DebugStaticContext staticContext)
     {
         _run = run;
         _context = context;
+        _static = staticContext;
         Location = location;
     }
 
@@ -83,6 +85,52 @@ public sealed class XsltDebugState
 
     /// <summary>The context size, or 0 when there is no context item.</summary>
     public int ContextSize => _context.ContextItem is null ? 0 : _context.ContextSize;
+
+    /// <summary>Evaluates an XPath 2.0 expression as if it were written at the instruction about to run: it sees the variables in scope, the context item, the namespaces and the stylesheet's functions. Only during the <see cref="IXsltDebugger.BeforeInstruction"/> call this state was given to; the debugger is not asked about instructions the expression runs (a function body).</summary>
+    /// <param name="xpath">The expression.</param>
+    /// <returns>Its value, truncated to 1,000 items.</returns>
+    /// <exception cref="XTransformException">The expression has a static error (XPST0003, XPST0008, XPST0017, ...) or fails when evaluated.</exception>
+    public XdmSequence Evaluate(string xpath)
+    {
+        Require(xpath);
+        _run.DebugSuppressDepth++;
+        try
+        {
+            return _static.Evaluate(xpath, _context, _run);
+        }
+        finally
+        {
+            _run.DebugSuppressDepth--;
+        }
+    }
+
+    /// <summary>Evaluates an expression as <see cref="Evaluate"/> does and takes its effective boolean value (XPath 2.0 section 2.4.3), for a breakpoint condition.</summary>
+    /// <param name="xpath">The expression.</param>
+    /// <returns>The effective boolean value.</returns>
+    /// <exception cref="XTransformException">The expression has a static error, fails when evaluated, or has no effective boolean value (FORG0006).</exception>
+    public bool EvaluateBoolean(string xpath)
+    {
+        Require(xpath);
+        _run.DebugSuppressDepth++;
+        try
+        {
+            return _static.EvaluateBoolean(xpath, _context, _run);
+        }
+        finally
+        {
+            _run.DebugSuppressDepth--;
+        }
+    }
+
+    private static void Require(string xpath)
+    {
+#pragma warning disable CA1510 // ArgumentNullException.ThrowIfNull not available on netstandard2.0
+        if (xpath is null)
+        {
+            throw new System.ArgumentNullException(nameof(xpath));
+        }
+#pragma warning restore CA1510
+    }
 
     private List<XsltTraceFrame> BuildCallStack()
     {

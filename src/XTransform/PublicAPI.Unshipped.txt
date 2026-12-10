@@ -79,3 +79,5 @@ XTransform.XsltDebugVariable.Name.get -> XTransform.Xdm.QName
 XTransform.XsltDebugVariable.Value.get -> XTransform.Xdm.XdmSequence!
 XTransform.XsltTransformer.Debugger.get -> XTransform.IXsltDebugger?
 XTransform.XsltTransformer.Debugger.set -> void
+XTransform.XsltDebugState.Evaluate(string! xpath) -> XTransform.Xdm.XdmSequence!
+XTransform.XsltDebugState.EvaluateBoolean(string! xpath) -> bool
