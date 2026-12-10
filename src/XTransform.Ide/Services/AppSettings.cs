@@ -17,6 +17,9 @@ internal sealed class AppSettings
     /// <summary>Schemas chosen with XML > Assign Schema, per file, most recently assigned last.</summary>
     public List<SchemaAssignment> SchemaAssignments { get; set; } = new List<SchemaAssignment>();
 
+    /// <summary>Breakpoints set in stylesheets, per file, most recently changed last.</summary>
+    public List<BreakpointSet> BreakpointSets { get; set; } = new List<BreakpointSet>();
+
     /// <summary>Where the main window was, or <see langword="null"/> for the default.</summary>
     public WindowSettings? Window { get; set; }
 }
@@ -48,4 +51,17 @@ internal sealed class SchemaAssignment
 
     /// <summary>The XSD files chosen for it.</summary>
     public List<string> Schemas { get; set; } = new List<string>();
+}
+
+/// <summary>The breakpoints of one stylesheet file.</summary>
+internal sealed class BreakpointSet
+{
+    /// <summary>The stylesheet's full path.</summary>
+    public string Document { get; set; } = string.Empty;
+
+    /// <summary>The 1-based lines with a breakpoint.</summary>
+    public List<int> Lines { get; set; } = new List<int>();
+
+    /// <summary>A hash of the text the lines were set in; the lines are used again only when the file still has that text.</summary>
+    public string TextHash { get; set; } = string.Empty;
 }

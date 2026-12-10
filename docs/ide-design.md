@@ -96,8 +96,14 @@ of a normal run.
 Limits: stepping is by instruction, and "depth" is the number of active template calls (a function body is part of the template that
 called it, so over and out do not distinguish function calls); the call stack lists templates only; only global variables already
 evaluated appear. The source and every stylesheet are read-only during a session, because breakpoints and the marked line are line
-numbers (they do not follow edits, and are not remembered between runs of the IDE). There are no conditions on breakpoints and no XPath
+numbers (they do not follow edits). There are no conditions on breakpoints and no XPath
 watch expressions. Both the principal stylesheet and an included module that is open can hold breakpoints.
+
+Breakpoints are remembered between runs of the IDE, per file (`BreakpointSets` in the settings, like the assigned schemas), together
+with a hash of the text they were set in: they come back when the file is opened with exactly that text, and not when it was changed
+elsewhere in the meantime (the line numbers would point at the wrong instructions). A document with unsaved changes is remembered once
+it is saved, because its file does not yet hold the text the lines belong to. The list is capped at 100 files, and files that no longer
+exist are dropped.
 
 ## Profiling
 
