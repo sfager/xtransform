@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -36,7 +37,7 @@ internal sealed class HtmlPreviewViewTests
         return false;
     }
 
-    private HtmlPreviewView Show(string html, out string? unavailable)
+    private HtmlPreviewView Show(string html, out string? unavailable, System.Collections.Generic.IReadOnlyList<string>? folders = null)
     {
         _ = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
@@ -45,7 +46,7 @@ internal sealed class HtmlPreviewViewTests
         view.Unavailable += (_, message) => reason = message;
         _window = new Window { Content = view, Width = 600, Height = 400 };
         _window.Show();
-        Task task = view.ShowAsync(html);
+        Task task = view.ShowAsync(html, folders);
         Pump(() => task.IsCompleted || reason is not null);
         unavailable = reason;
         return view;
@@ -65,6 +66,72 @@ internal sealed class HtmlPreviewViewTests
         Assert.That(Pump(() => view.DocumentTitle == "Hello preview"), Is.True);
     }
 
+
+    private static string MakeAssets()
+    {
+        string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "xt-prev-" + System.IO.Path.GetRandomFileName());
+        System.IO.Directory.CreateDirectory(folder);
+        System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "site.css"), "body { background: #eef; }");
+        System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, "logo.png"), System.Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="));
+        return folder;
+    }
+
+    private const string PageWithAssets =
+        "<html><head><title>assets</title><link rel=\"stylesheet\" href=\"site.css\"/></head><body><img src=\"logo.png\"/>" +
+        "<img src=\"../outside/secret.png\"/><img src=\"http://example.com/x.png\"/></body></html>";
+
+    [Test]
+    public void ShowAsync_RelativeImageAndStyle_AreLoadedFromTheFolder()
+    {
+        // Arrange
+        string folder = MakeAssets();
+        try
+        {
+            // Act
+            HtmlPreviewView view = Show(PageWithAssets, out string? unavailable, new[] { folder });
+            if (unavailable is not null)
+            {
+                Assert.Ignore("WebView2 runtime not available: " + unavailable);
+            }
+
+            // Assert
+            Assert.That(Pump(() => view.ServedForTest.Count(s => s.StartsWith("200 ", StringComparison.Ordinal)) >= 2), Is.True);
+            Assert.That(view.ServedForTest, Has.Some.EndsWith("/logo.png").And.StartsWith("200"));
+            Assert.That(view.ServedForTest, Has.Some.EndsWith("/site.css").And.StartsWith("200"));
+            Assert.That(view.ServedForTest.Where(s => s.Contains("secret", StringComparison.Ordinal)), Is.All.StartsWith("404"));
+            Assert.That(view.ServedForTest, Has.None.Contain("example.com"));
+        }
+        finally
+        {
+            _window?.Close();
+            System.IO.Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Test]
+    public void ShowAsync_NoFolders_ServesNoFiles()
+    {
+        // Arrange
+        string folder = MakeAssets();
+        try
+        {
+            // Act
+            HtmlPreviewView view = Show(PageWithAssets, out string? unavailable);
+            if (unavailable is not null)
+            {
+                Assert.Ignore("WebView2 runtime not available: " + unavailable);
+            }
+
+            // Assert
+            Assert.That(Pump(() => view.ServedForTest.Count >= 2), Is.True);
+            Assert.That(view.ServedForTest, Is.All.StartsWith("404"));
+        }
+        finally
+        {
+            _window?.Close();
+            System.IO.Directory.Delete(folder, recursive: true);
+        }
+    }
 
     [Test]
     public void ShowAsync_PageWithAScript_DoesNotRunIt()

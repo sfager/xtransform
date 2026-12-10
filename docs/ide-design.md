@@ -195,7 +195,17 @@ start the way it was last picked by the user. Results of other output methods ar
 A result may come from a stylesheet the user did not write, so the preview is locked down (`HtmlPreviewPolicy`): scripts are off, the page
 cannot navigate away (a clicked link is refused and shown in a bar with an **Open in browser** button for `http` and `https` addresses),
 new windows and every outside request (images, styles, frames) are blocked, and the dev tools, context menu, accelerator keys and host
-objects are off. Images and styles have to be inline (`data:` URIs) to show. The package is `Microsoft.Web.WebView2` (decisions.md D7).
+objects are off. The package is `Microsoft.Web.WebView2` (decisions.md D7).
+
+The page is served from a private address (`https://xtransform-preview.invalid/`, answered by the program and never looked up on the
+network), so that relative addresses in it resolve. **Local files** (a checkbox beside Source | Preview, on by default and remembered
+as `PreviewLocalFiles`) lets the page load images (`png jpg gif webp bmp ico svg`), style sheets (`css`) and fonts (`woff woff2 ttf otf`)
+named by a relative address from the folder of the stylesheet that was run, and failing that the folder of the source document (an
+unsaved document has no folder). Nothing else is read: no other file types, nothing outside those folders (`..`, drive and network
+paths are refused, and so is a link that points outside), no file over 10 MB, and `http`, `https` and `file` addresses stay blocked, so
+a page can show a local picture but cannot send anything anywhere. Style sheets that `` or use `url()` follow the same rules.
+Inline (`data:`) images and styles work as before. Local files are read when the preview is shown; the preview is not refreshed when a
+file changes, only on the next run.
 
 ### Row operations
 

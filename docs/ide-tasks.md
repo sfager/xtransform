@@ -220,3 +220,13 @@ zero warnings on all target frameworks. No parser or evaluator behaviour changed
 **Decisions.** `TransformViewModel.RunProfiledCommand` sets a one-run flag and executes the existing `RunCommand` (one async run command, so cancel, `IsRunning` and the debugger's check are unchanged); the flag is set only when the run can start. The Profile checkbox is not changed. `ProfileShown` tells the window to select the Profile tab, only for a one-off run that produced a profile. No engine or public API change.
 
 **Acceptance.** Zero warnings; 542 IDE tests pass (flag does not leak, checkbox untouched, cannot run while running or without documents, event raised only for a profiled one-off run, key binding, the tab is brought forward).
+
+## IDE-W Local images and CSS in the preview
+
+- [x] Done
+
+**Scope.** Relative images, style sheets and fonts in an HTML result load from disk in the preview.
+
+**Decisions.** The page is served from a private origin (`HtmlPreviewPolicy.PageUrl`) through the existing `WebResourceRequested` handler, so relative addresses resolve without rewriting the HTML; `HtmlPreviewPolicy.ResolveLocalFile` is the one place that decides what may be read (allow-listed kinds, below the stylesheet's then the source's folder, no escapes or outside links, 10 MB). Network addresses stay blocked. On by default with a remembered **Local files** checkbox (`AppSettings.PreviewLocalFiles`, `OutputViewModel.ChooseLocalFiles`). No engine or public API change.
+
+**Acceptance.** Zero warnings; 598 IDE tests pass (51 policy cases incl. traversal, encodings, kinds, size, links; the real web control loads an image and a style from a folder, serves nothing without folders or outside it, and blocks network images; folders per output, the remembered choice, settings). The web control is a separate window, so the window render cannot show the loaded page; the served-resource log is the evidence.

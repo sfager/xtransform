@@ -448,6 +448,67 @@ internal sealed class TransformViewModelTests
         Assert.That(_main.ActiveDocument, Is.SameAs(before));
     }
 
+    // ── Local files in the preview ────────────────────────────────────────────
+
+    [Test]
+    public async Task Run_SavedDocuments_OutputsGetTheStylesheetFolderThenTheSourceFolder()
+    {
+        // Arrange
+        string temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "xt-vm-" + System.IO.Path.GetRandomFileName());
+        string xml = System.IO.Path.Combine(temp, "src-dir", "in.xml");
+        string xsl = System.IO.Path.Combine(temp, "xsl-dir", "t.xsl");
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(xml)!);
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(xsl)!);
+        _files.ChangeExternally(xml, "<a/>");
+        _files.ChangeExternally(xsl, "<xsl:stylesheet/>");
+        _main.OpenRecentCommand.Execute(xml);
+        _main.OpenRecentCommand.Execute(xsl);
+
+        // Act
+        await _transform.RunCommand.ExecuteAsync(null);
+
+        System.IO.Directory.Delete(temp, recursive: true);
+
+        // Assert
+        Assert.That(_transform.Outputs[0].LocalFolders, Is.EqualTo(new[] { System.IO.Path.GetDirectoryName(xsl), System.IO.Path.GetDirectoryName(xml) }));
+    }
+
+    [Test]
+    public async Task Run_UnsavedDocuments_HaveNoFolders()
+    {
+        // Arrange
+        OpenPair();
+
+        // Act
+        await _transform.RunCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(_transform.Outputs[0].LocalFolders, Is.Empty);
+    }
+
+    [Test]
+    public async Task Run_LocalFilesUnticked_NextOutputsForbidThemAndTheChoiceIsRemembered()
+    {
+        // Arrange
+        OpenPair();
+        await _transform.RunCommand.ExecuteAsync(null);
+        bool initially = _transform.PreviewLocalFiles;
+        _transform.Outputs[0].ChooseLocalFiles(false);
+
+        // Act
+        await _transform.RunCommand.ExecuteAsync(null);
+        AppSettings captured = _main.CaptureSettings();
+        MainViewModel fresh = new MainViewModel(_files, new FakeFileDialogService(), _messages, new DocumentServices(new XmlChecker(), _scheduler), _service, _xpath);
+        fresh.ApplySettings(captured);
+
+        // Assert
+        Assert.That(initially, Is.True);
+        Assert.That(_transform.PreviewLocalFiles, Is.False);
+        Assert.That(_transform.Outputs[0].AllowLocalFiles, Is.False);
+        Assert.That(captured.PreviewLocalFiles, Is.False);
+        Assert.That(fresh.Transform.PreviewLocalFiles, Is.False);
+    }
+
     // ── Run once with profiling (Ctrl+F5) ─────────────────────────────────────
 
     private static ProfileReport OneEntry() =>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
@@ -20,6 +21,9 @@ internal sealed partial class HtmlPreviewView : System.Windows.Controls.UserCont
     private static Task<CoreWebView2Environment>? s_environment;
 
     private string? _blockedLink;
+    private string _html = string.Empty;
+    private IReadOnlyList<string> _folders = Array.Empty<string>();
+    private readonly List<string> _servedLog = new List<string>();
 
     /// <summary>Initializes the view.</summary>
     public HtmlPreviewView()
@@ -44,6 +48,9 @@ internal sealed partial class HtmlPreviewView : System.Windows.Controls.UserCont
     /// <summary>Whether the page has been handed to the web control and has finished loading.</summary>
     public bool IsLoaded2 { get; private set; }
 
+    /// <summary>What the page asked for from the private address and the status it got (<c>200 path</c>, <c>404 path</c>); for tests.</summary>
+    internal IReadOnlyList<string> ServedForTest => _servedLog.ToArray();
+
     /// <summary>The link the preview last refused to follow and may open externally; for tests.</summary>
     internal string? BlockedLinkForTest => _blockedLink;
 
@@ -56,10 +63,14 @@ internal sealed partial class HtmlPreviewView : System.Windows.Controls.UserCont
 
     /// <summary>Shows a page.</summary>
     /// <param name="html">The serialized HTML.</param>
+    /// <param name="localFolders">The folders relative images, styles and fonts may be read from, in order; none to load nothing from disk.</param>
     /// <returns>A task that completes when the page has been handed to the browser, or the preview was reported unavailable.</returns>
-    public async Task ShowAsync(string html)
+    public async Task ShowAsync(string html, IReadOnlyList<string>? localFolders = null)
     {
         IsLoaded2 = false;
+        _servedLog.Clear();
+        _html = html;
+        _folders = localFolders ?? Array.Empty<string>();
         LinkBar.Visibility = Visibility.Collapsed;
         if (html.Length > HtmlPreviewPolicy.MaxPreviewCharacters)
         {
@@ -80,7 +91,8 @@ internal sealed partial class HtmlPreviewView : System.Windows.Controls.UserCont
             }
 
             Message.Visibility = Visibility.Collapsed;
-            web.NavigateToString(html);
+            // The page comes from a private address (served in Lock) so that its relative addresses have something to resolve against.
+            web.CoreWebView2.Navigate(HtmlPreviewPolicy.PageUrl);
             IsLoaded2 = true;
         }
         catch (ObjectDisposedException)
@@ -134,11 +146,48 @@ internal sealed partial class HtmlPreviewView : System.Windows.Controls.UserCont
         core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
         core.WebResourceRequested += (_, e) =>
         {
-            if (!HtmlPreviewPolicy.IsResourceAllowed(e.Request.Uri))
+            if (IsPrivateAddress(e.Request.Uri))
+            {
+                e.Response = Serve(core, e.Request.Uri);
+            }
+            else if (!HtmlPreviewPolicy.IsResourceAllowed(e.Request.Uri))
             {
                 e.Response = core.Environment.CreateWebResourceResponse(null, 403, "Blocked", string.Empty);
             }
         };
+    }
+
+    private static bool IsPrivateAddress(string uri) =>
+        Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed) && string.Equals(parsed.Host, HtmlPreviewPolicy.PageHost, StringComparison.OrdinalIgnoreCase);
+
+    // The page itself, or a local file it names; nothing else lives at the private address.
+    private CoreWebView2WebResourceResponse Serve(CoreWebView2 core, string uri)
+    {
+        if (string.Equals(uri, HtmlPreviewPolicy.PageUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            return core.Environment.CreateWebResourceResponse(
+                new MemoryStream(System.Text.Encoding.UTF8.GetBytes(_html)), 200, "OK", "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store");
+        }
+
+        string? path = HtmlPreviewPolicy.ResolveLocalFile(_folders, uri);
+        string? type = path is null ? null : HtmlPreviewPolicy.MimeTypeOf(path);
+        if (path is null || type is null)
+        {
+            _servedLog.Add("404 " + uri);
+            return core.Environment.CreateWebResourceResponse(null, 404, "Not found", string.Empty);
+        }
+
+        try
+        {
+            Stream content = new MemoryStream(File.ReadAllBytes(path));
+            _servedLog.Add("200 " + uri);
+            return core.Environment.CreateWebResourceResponse(content, 200, "OK", "Content-Type: " + type + "\r\nCache-Control: no-store");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _servedLog.Add("404 " + uri);
+            return core.Environment.CreateWebResourceResponse(null, 404, "Not found", string.Empty);
+        }
     }
 
     private void OfferLink(string uri)

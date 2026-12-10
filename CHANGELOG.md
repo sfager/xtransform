@@ -22,6 +22,7 @@ versioning: see docs/decisions.md D4.
 - IDE: breakpoints follow edits to the stylesheet: they move with their lines, and one on a deleted line is removed.
 - IDE: the Source / Preview choice for HTML results is remembered, between runs and between sessions.
 - IDE: Ctrl+F5 runs once with the profiler on and shows the Profile tab.
+- IDE: the HTML preview loads relative images, style sheets and fonts from the stylesheet's and the source's folders (Local files option, on by default); nothing else is read and no network address is allowed.
 - IDE: breakpoints are remembered between runs, per file, as long as the file is unchanged.
 - IDE: settings that persist between runs, reload prompts for files changed elsewhere, drag-and-drop and command-line opening, Ctrl+Tab between documents, an error log for unexpected exceptions (`docs/ide-design.md`).
 - `XsltTransformer.Transform(XmlReader?, TextWriter, CancellationToken)`: a cancellable run.
