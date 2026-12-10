@@ -189,6 +189,7 @@
                             <Button Content="&#x25B6; Run (F5)" Margin="2" Padding="8,2" Command="{Binding RunCommand}" />
                             <Button Content="Cancel" Margin="2" Padding="8,2" Command="{Binding RunCancelCommand}" />
                             <CheckBox Content="Auto-run" Margin="8,4,2,2" IsChecked="{Binding AutoRun}" />
+                            <CheckBox Content="Profile" Margin="8,4,2,2" IsChecked="{Binding Profile}" AutomationProperties.Name="Time the templates and functions of each run" />
                             <Button Content="Open in new tab" Margin="8,2,2,2" Padding="8,2"
                                     Command="{Binding DataContext.OpenOutputInNewTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     CommandParameter="{Binding SelectedOutput}" />
@@ -333,6 +334,23 @@
                             </ListView>
                         </GroupBox>
                     </Grid>
+                </TabItem>
+                <TabItem Header="Profile">
+                    <DockPanel DataContext="{Binding Transform.Profiling}">
+                        <TextBlock DockPanel.Dock="Top" Margin="4" Text="{Binding Summary}" TextWrapping="Wrap" />
+                        <ListView x:Name="ProfileList" AutomationProperties.Name="Profile of the last run" ItemsSource="{Binding Rows}" BorderThickness="0"
+                                  GridViewColumnHeader.Click="OnProfileHeaderClick" MouseDoubleClick="OnProfileDoubleClick">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Template or function" Width="140" DisplayMemberBinding="{Binding Name}" />
+                                    <GridViewColumn Header="Calls" Width="45" DisplayMemberBinding="{Binding Calls}" />
+                                    <GridViewColumn Header="Total ms" Width="65" DisplayMemberBinding="{Binding Total}" />
+                                    <GridViewColumn Header="Self ms" Width="65" DisplayMemberBinding="{Binding Self}" />
+                                    <GridViewColumn Header="Self %" Width="50" DisplayMemberBinding="{Binding Share}" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </DockPanel>
                 </TabItem>
             </TabControl>
         </Grid>

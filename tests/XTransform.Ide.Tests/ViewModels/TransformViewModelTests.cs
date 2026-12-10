@@ -357,4 +357,72 @@ internal sealed class TransformViewModelTests
         // Assert
         Assert.That(_main.ActiveDocument, Is.SameAs(before));
     }
+
+    // ── Profiling ─────────────────────────────────────────────────────────────
+
+    [Test]
+    public async Task Run_ProfileTicked_AsksForAProfileAndShowsIt()
+    {
+        // Arrange
+        OpenPair();
+        _transform.Profile = true;
+        ProfileReport report = new ProfileReport(new[] { new ProfileEntry("t", false, null, 3, 1, 2, TimeSpan.FromMilliseconds(4), TimeSpan.FromMilliseconds(3)) });
+        _service.Result = FakeTransformService.Ok("<out/>") with { Profile = report };
+
+        // Act
+        await _transform.RunCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(_service.Requests.Single().Profile, Is.True);
+        Assert.That(_transform.Profiling.Rows.Single().Calls, Is.EqualTo(2));
+        Assert.That(_transform.Status, Does.Contain("Profile tab"));
+    }
+
+    [Test]
+    public async Task Run_ProfileNotTicked_SendsNoProfileRequestAndClearsTheOldTable()
+    {
+        // Arrange
+        OpenPair();
+        _transform.Profiling.Show(new ProfileReport(new[] { new ProfileEntry("t", false, null, 3, 1, 2, TimeSpan.Zero, TimeSpan.Zero) }));
+
+        // Act
+        await _transform.RunCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(_service.Requests.Single().Profile, Is.False);
+        Assert.That(_transform.Profiling.Rows, Is.Empty);
+    }
+
+    [Test]
+    public void GoToProfileEntry_Template_ActivatesTheStylesheetAtItsDeclaration()
+    {
+        // Arrange
+        OpenPair();
+        DocumentViewModel stylesheet = _transform.StylesheetDocument!;
+        _main.ActiveDocument = _main.Documents[0];
+        ProfileRowViewModel row = new ProfileRowViewModel(new ProfileEntry("t", false, null, 6, 4, 1, TimeSpan.Zero, TimeSpan.Zero), TimeSpan.Zero);
+
+        // Act
+        _main.GoToProfileEntryCommand.Execute(row);
+
+        // Assert
+        Assert.That(_main.ActiveDocument, Is.SameAs(stylesheet));
+        Assert.That(stylesheet.TryTakePendingNavigation(out int line, out int column), Is.True);
+        Assert.That((line, column), Is.EqualTo((6, 4)));
+    }
+
+    [Test]
+    public void GoToProfileEntry_ModuleNotOpen_DoesNothing()
+    {
+        // Arrange
+        OpenPair();
+        DocumentViewModel before = _main.ActiveDocument!;
+        ProfileRowViewModel row = new ProfileRowViewModel(new ProfileEntry("t", false, "file:///nowhere/lib.xsl", 6, 4, 1, TimeSpan.Zero, TimeSpan.Zero), TimeSpan.Zero);
+
+        // Act
+        _main.GoToProfileEntryCommand.Execute(row);
+
+        // Assert
+        Assert.That(_main.ActiveDocument, Is.SameAs(before));
+    }
 }

@@ -372,6 +372,25 @@ internal sealed partial class MainViewModel : ObservableObject
         target.RequestNavigation(diagnostic.Line, Math.Max(diagnostic.Column, 1));
     }
 
+    // A template or function in the profile: show its declaration in the stylesheet (or the module it is in).
+    [RelayCommand]
+    private void GoToProfileEntry(ProfileRowViewModel? row)
+    {
+        if (row is null || row.Entry.Line <= 0)
+        {
+            return;
+        }
+
+        DocumentViewModel? target = row.Entry.ModuleUri is null ? Transform.StylesheetDocument : FindOpenModule(row.Entry.ModuleUri);
+        if (target is null)
+        {
+            return;
+        }
+
+        ActiveDocument = target;
+        target.RequestNavigation(row.Entry.Line, Math.Max(row.Entry.Column, 1));
+    }
+
     private DocumentViewModel? FindOpenModule(string moduleUri)
     {
         string path = Uri.TryCreate(moduleUri, UriKind.Absolute, out Uri? uri) && uri.IsFile ? uri.LocalPath : moduleUri;

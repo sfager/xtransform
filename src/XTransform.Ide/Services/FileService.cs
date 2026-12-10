@@ -27,27 +27,27 @@ internal sealed class FileService : IFileService
 
     private static Encoding Detect(byte[] bytes)
     {
-        if (bytes.Length >= 4 && bytes[0] == 0xFF && bytes[1] == 0xFE && bytes[2] == 0 && bytes[3] == 0)
+        if (bytes is [0xFF, 0xFE, 0, 0, ..])
         {
             return new UTF32Encoding(bigEndian: false, byteOrderMark: true);
         }
 
-        if (bytes.Length >= 4 && bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0xFE && bytes[3] == 0xFF)
+        if (bytes is [0, 0, 0xFE, 0xFF, ..])
         {
             return new UTF32Encoding(bigEndian: true, byteOrderMark: true);
         }
 
-        if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+        if (bytes is [0xEF, 0xBB, 0xBF, ..])
         {
             return new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
         }
 
-        if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
+        if (bytes is [0xFF, 0xFE, ..])
         {
             return new UnicodeEncoding(bigEndian: false, byteOrderMark: true);
         }
 
-        if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
+        if (bytes is [0xFE, 0xFF, ..])
         {
             return new UnicodeEncoding(bigEndian: true, byteOrderMark: true);
         }

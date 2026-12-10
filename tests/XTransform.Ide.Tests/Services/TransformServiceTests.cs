@@ -49,6 +49,42 @@ internal sealed class TransformServiceTests
     }
 
     [Test]
+    public void RunAsync_ProfileRequested_ReportsTemplatesAndFunctionsWithTheirPositions()
+    {
+        // Arrange
+        string stylesheet = "<xsl:stylesheet version=\"2.0\" " + Xsl + " xmlns:my=\"urn:my\">\n<xsl:output omit-xml-declaration=\"yes\"/>\n" +
+            "<xsl:template match=\"/\"><xsl:apply-templates select=\"//i\"/></xsl:template>\n" +
+            "<xsl:template match=\"i\"><xsl:value-of select=\"my:f()\"/></xsl:template>\n" +
+            "<xsl:function name=\"my:f\"><xsl:sequence select=\"1\"/></xsl:function></xsl:stylesheet>";
+
+        // Act
+        TransformResult result = new TransformService().RunAsync(
+            new TransformRequest("<a><i/><i/></a>", null, stylesheet, null, Profile: true), CancellationToken.None).GetAwaiter().GetResult();
+
+        // Assert
+        Assert.That(result.Success, Is.True);
+        ProfileEntry item = result.Profile!.Entries.Single(e => e.Name == "match=\"i\"");
+        Assert.That(item.Calls, Is.EqualTo(2));
+        Assert.That(item.Line, Is.EqualTo(4));
+        Assert.That(item.ModuleUri, Is.Null, "the principal stylesheet has no module of its own");
+        ProfileEntry function = result.Profile.Entries.Single(e => e.IsFunction);
+        Assert.That((function.Calls, function.Line), Is.EqualTo((2, 5)));
+    }
+
+    [Test]
+    public void RunAsync_ProfileNotRequested_ReportsNoProfile()
+    {
+        // Arrange
+        string stylesheet = "<xsl:stylesheet version=\"2.0\" " + Xsl + "><xsl:template match=\"/\"/></xsl:stylesheet>";
+
+        // Act
+        TransformResult result = Run("<a/>", stylesheet);
+
+        // Assert
+        Assert.That(result.Profile, Is.Null);
+    }
+
+    [Test]
     public void RunAsync_TextMethod_ReportsTextMethod()
     {
         // Arrange
