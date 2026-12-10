@@ -28,6 +28,16 @@ internal static class InstructionCompiler
     [System.ThreadStatic]
     private static FunctionLibrary? s_functions;
 
+    [System.ThreadStatic]
+    private static bool s_emitDebugSteps;
+
+    /// <summary>True while compiling a stylesheet whose instructions are to be wrapped so a debugger can step through them.</summary>
+    internal static bool EmitDebugSteps
+    {
+        get => s_emitDebugSteps;
+        set => s_emitDebugSteps = value;
+    }
+
     /// <summary>Thread-local table receiving the compiled predicates of patterns met while compiling.</summary>
     [System.ThreadStatic]
     private static PatternPredicateTable? s_patterns;
@@ -323,6 +333,17 @@ internal static class InstructionCompiler
     }
 
     private static XsltInstruction? CompileNode(
+        StylesheetNode node,
+        XsltCompileScope scope,
+        DiagnosticBag bag)
+    {
+        XsltInstruction? compiled = CompileNodeCore(node, scope, bag);
+
+        // Literal text is not a step; everything else is, when the stylesheet is compiled for debugging.
+        return s_emitDebugSteps && compiled is not null and not TextInstruction ? new DebugStepInstruction(compiled) : compiled;
+    }
+
+    private static XsltInstruction? CompileNodeCore(
         StylesheetNode node,
         XsltCompileScope scope,
         DiagnosticBag bag)

@@ -58,3 +58,24 @@ XTransform.XsltTraceFrameKind.Function = 1 -> XTransform.XsltTraceFrameKind
 XTransform.XsltTraceFrameKind.Template = 0 -> XTransform.XsltTraceFrameKind
 XTransform.XsltTransformer.TraceListener.get -> XTransform.IXsltTraceListener?
 XTransform.XsltTransformer.TraceListener.set -> void
+XTransform.IXsltDebugger
+XTransform.IXsltDebugger.BeforeInstruction(XTransform.XsltDebugState! state) -> XTransform.XsltDebugAction
+XTransform.XsltCompilerOptions.EnableDebugging.get -> bool
+XTransform.XsltCompilerOptions.EnableDebugging.init -> void
+XTransform.XsltDebugAction
+XTransform.XsltDebugAction.Continue = 0 -> XTransform.XsltDebugAction
+XTransform.XsltDebugAction.Stop = 1 -> XTransform.XsltDebugAction
+XTransform.XsltDebugState
+XTransform.XsltDebugState.CallStack.get -> System.Collections.Generic.IReadOnlyList<XTransform.XsltTraceFrame!>!
+XTransform.XsltDebugState.ContextItem.get -> XTransform.Xdm.XdmItem?
+XTransform.XsltDebugState.ContextPosition.get -> int
+XTransform.XsltDebugState.ContextSize.get -> int
+XTransform.XsltDebugState.Depth.get -> int
+XTransform.XsltDebugState.Location.get -> XTransform.Xdm.SourceSpan
+XTransform.XsltDebugState.Variables.get -> System.Collections.Generic.IReadOnlyList<XTransform.XsltDebugVariable!>!
+XTransform.XsltDebugVariable
+XTransform.XsltDebugVariable.IsGlobal.get -> bool
+XTransform.XsltDebugVariable.Name.get -> XTransform.Xdm.QName
+XTransform.XsltDebugVariable.Value.get -> XTransform.Xdm.XdmSequence!
+XTransform.XsltTransformer.Debugger.get -> XTransform.IXsltDebugger?
+XTransform.XsltTransformer.Debugger.set -> void

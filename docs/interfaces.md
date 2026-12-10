@@ -667,6 +667,7 @@ public sealed class XsltTransformer
     public Action<XsltMessage>? MessageListener { get; set; }
     public IResultDocumentHandler? ResultDocumentHandler { get; set; }   // null: result documents are discarded with a warning
     public IXsltTraceListener? TraceListener { get; set; }          // told when each template / function body starts and ends; no tracing when null
+    public IXsltDebugger? Debugger { get; set; }                    // asked before each instruction; needs XsltCompilerOptions.EnableDebugging, else the run throws InvalidOperationException
     public IReadOnlyList<Diagnostic> Warnings { get; }              // non-fatal diagnostics of the last run
     public int MaxRecursionDepth { get; set; }                      // default 10_000
 
@@ -716,6 +717,27 @@ public interface IXsltTraceListener
 }
 
 public enum XsltTraceFrameKind { Template, Function }
+
+public enum XsltDebugAction { Continue, Stop }   // Stop ends the run with OperationCanceledException
+
+/// <summary>Called on the run thread before each instruction of a stylesheet compiled with EnableDebugging; not returning pauses the run.</summary>
+public interface IXsltDebugger
+{
+    XsltDebugAction BeforeInstruction(XsltDebugState state);
+}
+
+public sealed class XsltDebugState   // valid only during the call
+{
+    public SourceSpan Location { get; }                           // the instruction about to run
+    public int Depth { get; }                                     // template calls active
+    public IReadOnlyList<XsltTraceFrame> CallStack { get; }       // templates, outermost first
+    public IReadOnlyList<XsltDebugVariable> Variables { get; }    // visible, innermost first; evaluated globals only
+    public XdmItem? ContextItem { get; }
+    public int ContextPosition { get; }
+    public int ContextSize { get; }
+}
+
+public sealed class XsltDebugVariable { public QName Name { get; } public XdmSequence Value { get; } public bool IsGlobal { get; } }
 
 public sealed class XsltTraceFrame
 {

@@ -10,9 +10,11 @@ public sealed class XsltExecutable
 {
     private readonly CompiledStylesheet _compiled;
     private readonly IResourceResolver _resolver;
+    private readonly bool _debugging;
 
-    internal XsltExecutable(CompiledStylesheet compiled, IResourceResolver resolver)
+    internal XsltExecutable(CompiledStylesheet compiled, IResourceResolver resolver, bool debugging = false)
     {
+        _debugging = debugging;
         _compiled = compiled;
         _resolver = resolver;
         GlobalParameters = compiled.Declarations.GlobalVariables.Values
@@ -23,7 +25,7 @@ public sealed class XsltExecutable
 
     /// <summary>Creates a transformer for one run. Cheap; a transformer is not thread-safe.</summary>
     /// <returns>A new transformer.</returns>
-    public XsltTransformer CreateTransformer() => new XsltTransformer(_compiled, _resolver);
+    public XsltTransformer CreateTransformer() => new XsltTransformer(_compiled, _resolver, _debugging);
 
     /// <summary>The names of the stylesheet's global <c>xsl:param</c> declarations.</summary>
     public IReadOnlyCollection<QName> GlobalParameters { get; }
