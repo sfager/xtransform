@@ -86,6 +86,55 @@ internal sealed class XmlGridViewTests
         target.RaiseEvent(args);
     }
 
+
+    private Button ButtonNamed(string automationName)
+    {
+        Button? found = null;
+        void Search(DependencyObject root)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root) && found is null; i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(root, i);
+                if (child is Button b && System.Windows.Automation.AutomationProperties.GetName(b) == automationName)
+                {
+                    found = b;
+                }
+                else
+                {
+                    Search(child);
+                }
+            }
+        }
+
+        Search(_window);
+        return found!;
+    }
+
+    [Test]
+    public void RowButtons_FollowTheCurrentRow_AndDuplicateKeepsTheSelectionOnTheNewRow()
+    {
+        // Arrange
+        SelectCell(0, 0);
+        Pump();
+        Button duplicate = ButtonNamed("Duplicate the current row");
+        Button up = ButtonNamed("Move the current row up");
+        Button down = ButtonNamed("Move the current row down");
+
+        // Assert: the first row cannot move up, the last cannot move down.
+        Assert.That(duplicate.IsEnabled, Is.True);
+        Assert.That(up.IsEnabled, Is.False);
+        Assert.That(down.IsEnabled, Is.True);
+
+        // Act
+        duplicate.Command.Execute(duplicate.CommandParameter);
+        _scheduler.Flush();
+        Pump();
+        Pump();
+
+        // Assert
+        Assert.That(_document.Text, Does.Contain("<item id=\"1\"><name>A</name></item>\n  <item id=\"1\"><name>A</name></item>"));
+        Assert.That(_table.Items.IndexOf(_table.CurrentCell.Item), Is.EqualTo(1));
+    }
     [Test]
     public void Enter_OnACell_StartsEditingAndEnterAgainCommitsIntoTheDocument()
     {

@@ -222,6 +222,172 @@ internal sealed class XmlGridViewModelTests
         Assert.That(_main.ToggleGridCommand.CanExecute(null), Is.False);
     }
 
+    // ── Row operations ────────────────────────────────────────────────────────
+
+    private const string Three = "<inv>\n  <item id=\"1\"/>\n  <item id=\"2\"/>\n  <item id=\"3\"/>\n</inv>";
+
+    private static string Ids(string text) => string.Join(",", System.Xml.Linq.XDocument.Parse(text).Root!.Elements("item").Select(e => (string?)e.Attribute("id") ?? "-"));
+
+    [Test]
+    public void DeleteRow_MiddleRow_RemovesItAndSelectsTheNextOne()
+    {
+        // Arrange
+        ShowRecords(Three);
+
+        // Act
+        Grid.DeleteRowCommand.Execute(Grid.Rows[1]);
+
+        // Assert
+        Assert.That(_document.Text, Is.EqualTo("<inv>\n  <item id=\"1\"/>\n  <item id=\"3\"/>\n</inv>"));
+        Assert.That(Grid.PendingRowSelection, Is.EqualTo(1));
+        _scheduler.Flush();
+        Assert.That(Grid.Rows, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public void DeleteRow_LastRow_SelectsThePreviousOne()
+    {
+        // Arrange
+        ShowRecords(Three);
+
+        // Act
+        Grid.DeleteRowCommand.Execute(Grid.Rows[2]);
+
+        // Assert
+        Assert.That(Ids(_document.Text), Is.EqualTo("1,2"));
+        Assert.That(Grid.PendingRowSelection, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void DuplicateRow_FirstRow_AddsACopyBelowItAndSelectsIt()
+    {
+        // Arrange
+        ShowRecords(Three);
+
+        // Act
+        Grid.DuplicateRowCommand.Execute(Grid.Rows[0]);
+        _scheduler.Flush();
+
+        // Assert
+        Assert.That(Ids(_document.Text), Is.EqualTo("1,1,2,3"));
+        Assert.That(Grid.PendingRowSelection, Is.EqualTo(1));
+        Assert.That(Grid.Rows, Has.Count.EqualTo(4));
+    }
+
+    [Test]
+    public void AddRow_AfterARow_AddsAnEmptyElementOfTheSameName()
+    {
+        // Arrange
+        ShowRecords(Three);
+
+        // Act
+        Grid.AddRowCommand.Execute(Grid.Rows[1]);
+
+        // Assert
+        Assert.That(Ids(_document.Text), Is.EqualTo("1,2,-,3"));
+        Assert.That(Grid.PendingRowSelection, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void AddRow_NoRowChosen_GoesAfterTheLastRow()
+    {
+        // Arrange
+        ShowRecords(Three);
+
+        // Act
+        Grid.AddRowCommand.Execute(null);
+
+        // Assert
+        Assert.That(Ids(_document.Text), Is.EqualTo("1,2,3,-"));
+    }
+
+    [Test]
+    public void MoveRowUp_SecondRow_SwapsItWithTheFirst()
+    {
+        // Arrange
+        ShowRecords(Three);
+
+        // Act
+        Grid.MoveRowUpCommand.Execute(Grid.Rows[1]);
+
+        // Assert
+        Assert.That(_document.Text, Is.EqualTo("<inv>\n  <item id=\"2\"/>\n  <item id=\"1\"/>\n  <item id=\"3\"/>\n</inv>"));
+        Assert.That(Grid.PendingRowSelection, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void MoveRowDown_SecondRow_SwapsItWithTheThird()
+    {
+        // Arrange
+        ShowRecords(Three);
+
+        // Act
+        Grid.MoveRowDownCommand.Execute(Grid.Rows[1]);
+
+        // Assert
+        Assert.That(Ids(_document.Text), Is.EqualTo("1,3,2"));
+        Assert.That(Grid.PendingRowSelection, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void MoveRow_AtTheEnds_CannotExecute()
+    {
+        // Arrange
+        ShowRecords(Three);
+
+        // Act / Assert
+        Assert.That(Grid.MoveRowUpCommand.CanExecute(Grid.Rows[0]), Is.False);
+        Assert.That(Grid.MoveRowDownCommand.CanExecute(Grid.Rows[2]), Is.False);
+        Assert.That(Grid.MoveRowUpCommand.CanExecute(Grid.Rows[2]), Is.True);
+        Assert.That(Grid.MoveRowDownCommand.CanExecute(Grid.Rows[0]), Is.True);
+        Assert.That(Grid.DeleteRowCommand.CanExecute(null), Is.False);
+    }
+
+    [Test]
+    public void MoveRow_RowsWithOtherElementsBetween_LeavesThoseWhereTheyWere()
+    {
+        // Arrange
+        ShowRecords("<inv>\n  <item id=\"1\"/>\n  <other/>\n  <item id=\"2\"/>\n</inv>");
+
+        // Act
+        Grid.MoveRowDownCommand.Execute(Grid.Rows[0]);
+
+        // Assert
+        Assert.That(_document.Text, Is.EqualTo("<inv>\n  <item id=\"2\"/>\n  <other/>\n  <item id=\"1\"/>\n</inv>"));
+    }
+
+    [Test]
+    public void RowCommands_TextChangedSinceTheGridWasBuilt_AreRefused()
+    {
+        // Arrange
+        ShowRecords(Three);
+        GridRowViewModel row = Grid.Rows[0];
+        _document.Text = Three + "\n";
+
+        // Act
+        Grid.DeleteRowCommand.Execute(row);
+
+        // Assert
+        Assert.That(_document.Text, Is.EqualTo(Three + "\n"));
+        Assert.That(Grid.PendingRowSelection, Is.Null);
+        Assert.That(Grid.Status, Does.Contain("changed"));
+    }
+
+    [Test]
+    public void RowCommands_EditedRows_AreOneChangeOfTheTextEach()
+    {
+        // Arrange
+        ShowRecords(Three);
+        int changes = 0;
+        _document.PropertyChanged += (_, e) => changes += e.PropertyName == nameof(DocumentViewModel.Text) ? 1 : 0;
+
+        // Act
+        Grid.DuplicateRowCommand.Execute(Grid.Rows[0]);
+
+        // Assert
+        Assert.That(changes, Is.EqualTo(1));
+    }
+
     [Test]
     public void Choose_NoRepeatsAnywhere_FallsBackToTheNearestElementWithChildren()
     {

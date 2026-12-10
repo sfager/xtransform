@@ -5,7 +5,20 @@
         <DockPanel DockPanel.Dock="Top" Margin="2">
             <Button Content="Up" DockPanel.Dock="Left" Padding="8,0" Margin="0,0,6,0" Command="{Binding UpCommand}"
                     AutomationProperties.Name="Show the parent element" />
-            <TextBlock Text="{Binding ContextText}" VerticalAlignment="Center" FontFamily="Consolas"
+            <!-- Row operations act on the row that holds the current cell. -->
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Add row" Padding="8,0" Margin="2,0" Command="{Binding AddRowCommand}"
+                        CommandParameter="{Binding CurrentItem, ElementName=Table}" AutomationProperties.Name="Add an empty row after the current one" />
+                <Button Content="Duplicate" Padding="8,0" Margin="2,0" Command="{Binding DuplicateRowCommand}"
+                        CommandParameter="{Binding CurrentItem, ElementName=Table}" AutomationProperties.Name="Duplicate the current row" />
+                <Button Content="Delete" Padding="8,0" Margin="2,0" Command="{Binding DeleteRowCommand}"
+                        CommandParameter="{Binding CurrentItem, ElementName=Table}" AutomationProperties.Name="Delete the current row" />
+                <Button Content="Move up" Padding="8,0" Margin="2,0" Command="{Binding MoveRowUpCommand}"
+                        CommandParameter="{Binding CurrentItem, ElementName=Table}" AutomationProperties.Name="Move the current row up" />
+                <Button Content="Move down" Padding="8,0" Margin="2,0" Command="{Binding MoveRowDownCommand}"
+                        CommandParameter="{Binding CurrentItem, ElementName=Table}" AutomationProperties.Name="Move the current row down" />
+            </StackPanel>
+            <TextBlock Text="{Binding ContextText}" VerticalAlignment="Center" FontFamily="Consolas" TextTrimming="CharacterEllipsis"
                        AutomationProperties.Name="Element shown as a table" />
         </DockPanel>
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Margin="4,2" Foreground="DimGray" />
@@ -14,6 +27,17 @@
                   GridLinesVisibility="All" SelectionUnit="Cell" SelectionMode="Single"
                   AutomationProperties.Name="Table of repeating elements"
                   BeginningEdit="OnBeginningEdit" CellEditEnding="OnCellEditEnding" PreviewKeyDown="OnTablePreviewKeyDown"
-                  MouseDoubleClick="OnTableDoubleClick" />
+                  CurrentCellChanged="OnCurrentCellChanged" MouseDoubleClick="OnTableDoubleClick">
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Add row" Command="{Binding AddRowCommand}" CommandParameter="{Binding PlacementTarget.CurrentItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                    <MenuItem Header="Duplicate row" Command="{Binding DuplicateRowCommand}" CommandParameter="{Binding PlacementTarget.CurrentItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                    <MenuItem Header="Delete row" Command="{Binding DeleteRowCommand}" CommandParameter="{Binding PlacementTarget.CurrentItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                    <Separator />
+                    <MenuItem Header="Move up" Command="{Binding MoveRowUpCommand}" CommandParameter="{Binding PlacementTarget.CurrentItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                    <MenuItem Header="Move down" Command="{Binding MoveRowDownCommand}" CommandParameter="{Binding PlacementTarget.CurrentItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+        </DataGrid>
     </DockPanel>
 </UserControl>

@@ -12,6 +12,7 @@ internal sealed partial class XmlGridView : System.Windows.Controls.UserControl
 {
     private XmlGridViewModel? _model;
     private (int Row, int Column)? _restore;
+    private int _lastColumn;
     private string[] _columnKeys = Array.Empty<string>();
 
     /// <summary>Initializes the view.</summary>
@@ -113,21 +114,38 @@ internal sealed partial class XmlGridView : System.Windows.Controls.UserControl
         _restore = (Table.Items.IndexOf(e.Row.Item), e.Column.DisplayIndex);
     }
 
+    // The column the user was in, so that after a row command (which rebuilds the rows) the selection stays in that column.
+    private void OnCurrentCellChanged(object? sender, EventArgs e)
+    {
+        if (Table.CurrentCell.Column is { } column && Table.Columns.IndexOf(column) is >= 0 and var index)
+        {
+            _lastColumn = index;
+        }
+    }
+
+    // After a rebuild the grid has lost its selection: put it back on the cell that was edited, or on the row a row command asked for.
     private void OnRefreshed(object? sender, EventArgs e)
     {
-        if (_restore is not { } position)
+        (int Row, int Column)? position = _restore;
+        _restore = null;
+        if (_model?.PendingRowSelection is { } row)
+        {
+            _model.PendingRowSelection = null;
+            position = (row, _lastColumn);
+        }
+
+        if (position is not { } target)
         {
             return;
         }
 
-        _restore = null;
         Dispatcher.BeginInvoke(
             System.Windows.Threading.DispatcherPriority.Background,
             new Action(() =>
             {
-                if (position.Row >= 0 && position.Row < Table.Items.Count && position.Column >= 0 && position.Column < Table.Columns.Count)
+                if (target.Row >= 0 && target.Row < Table.Items.Count && target.Column >= 0 && target.Column < Table.Columns.Count)
                 {
-                    Table.CurrentCell = new DataGridCellInfo(Table.Items[position.Row], Table.Columns[position.Column]);
+                    Table.CurrentCell = new DataGridCellInfo(Table.Items[target.Row], Table.Columns[target.Column]);
                     Table.SelectedCells.Clear();
                     Table.SelectedCells.Add(Table.CurrentCell);
                 }
