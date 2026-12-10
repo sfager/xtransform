@@ -21,6 +21,12 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
     private static readonly ConditionalWeakTable<DocumentViewModel, TextDocument> s_documents = new ConditionalWeakTable<DocumentViewModel, TextDocument>();
 
     private readonly DiagnosticRenderer _diagnosticRenderer;
+    private readonly BreakpointMargin _breakpointMargin = new BreakpointMargin { Visibility = Visibility.Collapsed };
+
+    // The strip for breakpoints; visible only while a stylesheet is shown.
+    internal BreakpointMargin BreakpointStrip => _breakpointMargin;
+
+    private readonly DebugLineRenderer _debugLine;
     private readonly DispatcherTimer _foldingTimer;
     private DocumentViewModel? _viewModel;
     private FoldingManager? _folding;
@@ -32,6 +38,10 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
         InitializeComponent();
         _diagnosticRenderer = new DiagnosticRenderer(Editor.TextArea.TextView);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_diagnosticRenderer);
+        _debugLine = new DebugLineRenderer(Editor.TextArea.TextView);
+        Editor.TextArea.TextView.BackgroundRenderers.Add(_debugLine);
+        Editor.TextArea.LeftMargins.Insert(0, _breakpointMargin);
+        _breakpointMargin.LineClicked += OnBreakpointClicked;
         Editor.TextArea.TextEntered += OnTextEntered;
         Editor.TextArea.Caret.PositionChanged += OnCaretMoved;
         _foldingTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -59,6 +69,14 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.Diagnostics.CollectionChanged += OnDiagnosticsChanged;
         viewModel.NavigationRequested += OnNavigationRequested;
+        Editor.IsReadOnly = viewModel.IsReadOnly;
+        if (viewModel is XsltDocumentViewModel stylesheet)
+        {
+            _breakpointMargin.Visibility = Visibility.Visible;
+            _breakpointMargin.SetLines(stylesheet.Breakpoints);
+            _debugLine.SetLine(stylesheet.CurrentDebugLine);
+            stylesheet.BreakpointsChanged += OnBreakpointsChanged;
+        }
 
         if (!viewModel.IsLarge)
         {
@@ -95,6 +113,13 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _viewModel.Diagnostics.CollectionChanged -= OnDiagnosticsChanged;
         _viewModel.NavigationRequested -= OnNavigationRequested;
+        if (_viewModel is XsltDocumentViewModel stylesheet)
+        {
+            stylesheet.BreakpointsChanged -= OnBreakpointsChanged;
+        }
+
+        _breakpointMargin.Visibility = Visibility.Collapsed;
+        _debugLine.SetLine(null);
         _viewModel = null;
     }
 
@@ -127,6 +152,18 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
     // View model to editor: the text changed from outside the editor (pretty-print).
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (_viewModel is not null && e.PropertyName == nameof(DocumentViewModel.IsReadOnly))
+        {
+            Editor.IsReadOnly = _viewModel.IsReadOnly;
+            return;
+        }
+
+        if (_viewModel is XsltDocumentViewModel debugged && e.PropertyName == nameof(XsltDocumentViewModel.CurrentDebugLine))
+        {
+            _debugLine.SetLine(debugged.CurrentDebugLine);
+            return;
+        }
+
         if (_viewModel is null || _copying || e.PropertyName != nameof(DocumentViewModel.Text))
         {
             return;
@@ -150,6 +187,16 @@ internal sealed partial class XmlEditorView : System.Windows.Controls.UserContro
             UpdateFolding();
         }
     }
+
+    private void OnBreakpointsChanged(object? sender, EventArgs e)
+    {
+        if (_viewModel is XsltDocumentViewModel stylesheet)
+        {
+            _breakpointMargin.SetLines(stylesheet.Breakpoints);
+        }
+    }
+
+    private void OnBreakpointClicked(int line) => (_viewModel as XsltDocumentViewModel)?.ToggleBreakpoint(line);
 
     // The middle of two texts that differ: what is left after the common start and the common end.
     internal static (int Start, int OldLength, int NewLength) ChangedRange(string oldText, string newText)

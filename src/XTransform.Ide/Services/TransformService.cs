@@ -55,7 +55,7 @@ internal sealed class TransformService : ITransformService
         XsltExecutable executable;
         try
         {
-            XsltCompiler compiler = new XsltCompiler();
+            XsltCompiler compiler = new XsltCompiler(new XsltCompilerOptions { EnableDebugging = request.Debugger is not null });
             using StringReader stylesheet = new StringReader(request.StylesheetText);
             executable = compiler.Compile(stylesheet, ToUri(request.StylesheetPath));
             foreach (Diagnostic warning in compiler.Warnings)
@@ -87,6 +87,7 @@ internal sealed class TransformService : ITransformService
         transformer.ResultDocumentHandler = resultDocuments;
         Profiler? profiler = request.Profile ? new Profiler() : null;
         transformer.TraceListener = profiler;
+        transformer.Debugger = request.Debugger;
 
         StringWriter output = new StringWriter();
         try
@@ -163,26 +164,7 @@ internal sealed class TransformService : ITransformService
     // so they point at the stylesheet being edited, and anything else as the module that was included or imported.
     private static string? ModuleOf(SourceSpan location, string? stylesheetModule) => ModuleOf(location.ModuleUri, stylesheetModule);
 
-    private static string? ModuleOf(string? moduleUri, string? stylesheetModule)
-    {
-        if (moduleUri is null || SamePath(moduleUri, stylesheetModule))
-        {
-            return null;
-        }
-
-        return moduleUri;
-    }
-
-    private static bool SamePath(string moduleUri, string? path)
-    {
-        if (path is null)
-        {
-            return false;
-        }
-
-        string module = Uri.TryCreate(moduleUri, UriKind.Absolute, out Uri? uri) && uri.IsFile ? uri.LocalPath : moduleUri;
-        return string.Equals(Path.GetFullPath(module), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase);
-    }
+    private static string? ModuleOf(string? moduleUri, string? stylesheetModule) => StylesheetModules.Of(moduleUri, stylesheetModule);
 
     // xsl:result-document output is kept in memory, one stream per href.
     private sealed class CapturingResultDocuments : IResultDocumentHandler

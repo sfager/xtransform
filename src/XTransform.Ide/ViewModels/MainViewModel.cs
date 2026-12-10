@@ -66,6 +66,7 @@ internal sealed partial class MainViewModel : ObservableObject
         _services = services;
         _transformService = transformService;
         Transform = new TransformViewModel(Documents, transformService, services.Scheduler);
+        Debug = new DebugViewModel(Transform, transformService, Documents, FindOpenModule, document => ActiveDocument = document);
         XPath = new XPathViewModel(Documents, xpathService, services.Scheduler);
         Tree = new XmlTreeViewModel(services.Scheduler);
     }
@@ -75,6 +76,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The transformation scenario: source, stylesheet and the last result.</summary>
     public TransformViewModel Transform { get; }
+
+    /// <summary>Breakpoints, stepping and the paused state of the stylesheet.</summary>
+    public DebugViewModel Debug { get; }
 
     /// <summary>The XPath query pane.</summary>
     public XPathViewModel XPath { get; }
@@ -389,6 +393,35 @@ internal sealed partial class MainViewModel : ObservableObject
 
         ActiveDocument = target;
         target.RequestNavigation(row.Entry.Line, Math.Max(row.Entry.Column, 1));
+    }
+
+    // Sets or clears a breakpoint on the caret's line of the active stylesheet.
+    [RelayCommand]
+    private void ToggleBreakpoint()
+    {
+        if (ActiveDocument is XsltDocumentViewModel stylesheet)
+        {
+            stylesheet.ToggleBreakpoint(stylesheet.CaretPosition.Line);
+        }
+    }
+
+    // A frame of the call stack: show the place its template has reached.
+    [RelayCommand]
+    private void GoToDebugFrame(DebugFrame? frame)
+    {
+        if (frame is null || frame.Line <= 0)
+        {
+            return;
+        }
+
+        DocumentViewModel? target = frame.ModuleUri is null ? Transform.StylesheetDocument : FindOpenModule(frame.ModuleUri);
+        if (target is null)
+        {
+            return;
+        }
+
+        ActiveDocument = target;
+        target.RequestNavigation(frame.Line, Math.Max(frame.Column, 1));
     }
 
     private DocumentViewModel? FindOpenModule(string moduleUri)
