@@ -81,6 +81,32 @@ internal sealed class HtmlPreviewViewTests
         "<img src=\"../outside/secret.png\"/><img src=\"http://example.com/x.png\"/></body></html>";
 
     [Test]
+    public void ShowAsync_CalledAgainWhileTheBrowserIsStarting_LoadsTheLatestPage()
+    {
+        // Arrange
+        _ = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        HtmlPreviewView view = new HtmlPreviewView();
+        string? reason = null;
+        view.Unavailable += (_, message) => reason = message;
+        _window = new Window { Content = view, Width = 600, Height = 400 };
+        _window.Show();
+
+        // Act: the second call arrives before the first has finished starting the browser.
+        Task first = view.ShowAsync("<html><head><title>first</title></head><body/></html>");
+        Task second = view.ShowAsync("<html><head><title>second</title></head><body/></html>");
+        Pump(() => (first.IsCompleted && second.IsCompleted) || reason is not null);
+        if (reason is not null)
+        {
+            Assert.Ignore("WebView2 runtime not available: " + reason);
+        }
+
+        // Assert
+        Assert.That(first.IsFaulted || second.IsFaulted, Is.False);
+        Assert.That(Pump(() => view.DocumentTitle == "second"), Is.True);
+    }
+
+    [Test]
     public void ShowAsync_RelativeImageAndStyle_AreLoadedFromTheFolder()
     {
         // Arrange
