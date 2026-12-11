@@ -24,6 +24,7 @@ internal sealed partial class HtmlPreviewView : System.Windows.Controls.UserCont
     private string _html = string.Empty;
     private IReadOnlyList<string> _folders = Array.Empty<string>();
     private readonly List<string> _servedLog = new List<string>();
+    private CoreWebView2? _lockedCore;
 
     /// <summary>Initializes the view.</summary>
     public HtmlPreviewView()
@@ -40,6 +41,7 @@ internal sealed partial class HtmlPreviewView : System.Windows.Controls.UserCont
         WebView2? web = Web;
         Host.Child = null;
         web?.Dispose();
+        _lockedCore = null;
     }
 
     /// <summary>The page's title once it has loaded (empty before); for tests and the tab tooltip.</summary>
@@ -86,13 +88,29 @@ internal sealed partial class HtmlPreviewView : System.Windows.Controls.UserCont
             {
                 web = new WebView2();
                 Host.Child = web;
+            }
+
+            CoreWebView2? core = web.CoreWebView2;
+            if (core is null)
+            {
                 await web.EnsureCoreWebView2Async(environment);
-                Lock(web.CoreWebView2);
+                core = web.CoreWebView2;
+            }
+
+            if (core is null)
+            {
+                throw new InvalidOperationException("The preview browser could not be initialized.");
+            }
+
+            if (!ReferenceEquals(_lockedCore, core))
+            {
+                Lock(core);
+                _lockedCore = core;
             }
 
             Message.Visibility = Visibility.Collapsed;
             // The page comes from a private address (served in Lock) so that its relative addresses have something to resolve against.
-            web.CoreWebView2.Navigate(HtmlPreviewPolicy.PageUrl);
+            core.Navigate(HtmlPreviewPolicy.PageUrl);
             IsLoaded2 = true;
         }
         catch (ObjectDisposedException)
