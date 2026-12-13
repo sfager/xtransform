@@ -1,2 +1,1 @@
 #nullable enable
-XTransform.XsltTransformer.Transform(System.Xml.XmlReader? input, System.IO.TextWriter! output, System.Threading.CancellationToken cancellationToken) -> void
