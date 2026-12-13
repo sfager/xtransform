@@ -59,7 +59,7 @@ Conformance tests need the W3C suites (about 550 MB, not stored in this repo):
 
 ```bash
 eng/fetch-test-suites.sh          # or: pwsh eng/fetch-test-suites.ps1
-dotnet test tests/XTransform.Conformance
+dotnet test tests/XTransform.Conformance -c Release   # Release, as in CI; Debug is slow enough to hit the per-test timeout
 ```
 
 ## License

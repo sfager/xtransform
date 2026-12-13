@@ -34,7 +34,7 @@ dotnet test tests/XTransform.Tests --filter "Name~Range_OneToFive"
 eng/fetch-test-suites.sh
 # Windows:
 pwsh eng/fetch-test-suites.ps1
-dotnet test tests/XTransform.Conformance
+dotnet test tests/XTransform.Conformance -c Release   # Release, as in CI; Debug is slow enough to hit the per-test timeout
 ```
 
 CI runs unit tests on Ubuntu and Windows. On Windows the test project also targets `net462`; Linux primarily exercises `net8.0` and the libraries' `netstandard2.0` target. Conformance is fetched and cached in CI, defaults to parse-only mode, and writes reports under `artifacts/conformance/`. Set `XTRANSFORM_CONFORMANCE_MODE=full` for QT3 full-evaluation mode.
