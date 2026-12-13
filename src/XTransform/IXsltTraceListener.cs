@@ -4,7 +4,7 @@ namespace XTransform;
 /// Observes the template and function calls of a transformation, for profiling or logging. Calls are made on the thread running the
 /// transformation, so an implementation must be quick and must not throw; with no listener set the engine does no tracing work.
 /// </summary>
-public interface IXsltTraceListener
+internal interface IXsltTraceListener
 {
     /// <summary>A template or function body is about to run.</summary>
     /// <param name="frame">The call.</param>

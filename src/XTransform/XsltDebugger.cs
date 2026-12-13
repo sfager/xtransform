@@ -6,7 +6,7 @@ using XTransform.Xslt;
 namespace XTransform;
 
 /// <summary>What a debugger tells the engine to do after it has been given control at a step.</summary>
-public enum XsltDebugAction
+internal enum XsltDebugAction
 {
     /// <summary>Run the instruction and go on.</summary>
     Continue,
@@ -20,7 +20,7 @@ public enum XsltDebugAction
 /// call is made on the thread running the transformation, so an implementation pauses the run simply by not returning, and decides
 /// for itself (from breakpoints and the depth in <see cref="XsltDebugState.Depth"/>) whether to pause at this step.
 /// </summary>
-public interface IXsltDebugger
+internal interface IXsltDebugger
 {
     /// <summary>The instruction at <paramref name="state"/> is about to run.</summary>
     /// <param name="state">Where the run is; valid only during this call.</param>
@@ -29,7 +29,7 @@ public interface IXsltDebugger
 }
 
 /// <summary>A variable visible at a step.</summary>
-public sealed class XsltDebugVariable
+internal sealed class XsltDebugVariable
 {
     internal XsltDebugVariable(QName name, XdmSequence value, bool isGlobal)
     {
@@ -49,7 +49,7 @@ public sealed class XsltDebugVariable
 }
 
 /// <summary>Where a debugged run is at a step. Valid only during the <see cref="IXsltDebugger.BeforeInstruction"/> call that was given it.</summary>
-public sealed class XsltDebugState
+internal sealed class XsltDebugState
 {
     private readonly XsltRunState _run;
     private readonly DynamicContext _context;

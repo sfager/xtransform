@@ -6,6 +6,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XTransform.Xslt\XTransform.Xslt.csproj" />
+    <!-- The trace and debugger API is internal for 1.0 (deferred); the IDE uses it. -->
+    <InternalsVisibleTo Include="XTransform.Ide" />
+    <InternalsVisibleTo Include="XTransform.Ide.Tests" />
   </ItemGroup>
 
 </Project>

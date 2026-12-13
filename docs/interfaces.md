@@ -666,8 +666,8 @@ public sealed class XsltTransformer
     public Uri? BaseOutputUri { get; set; }                         // base for xsl:result-document href; current directory when null
     public Action<XsltMessage>? MessageListener { get; set; }
     public IResultDocumentHandler? ResultDocumentHandler { get; set; }   // null: result documents are discarded with a warning
-    public IXsltTraceListener? TraceListener { get; set; }          // told when each template / function body starts and ends; no tracing when null
-    public IXsltDebugger? Debugger { get; set; }                    // asked before each instruction; needs XsltCompilerOptions.EnableDebugging, else the run throws InvalidOperationException
+    internal IXsltTraceListener? TraceListener { get; set; }          // told when each template / function body starts and ends; no tracing when null
+    internal IXsltDebugger? Debugger { get; set; }                    // asked before each instruction; needs XsltCompilerOptions.EnableDebugging, else the run throws InvalidOperationException
     public IReadOnlyList<Diagnostic> Warnings { get; }              // non-fatal diagnostics of the last run
     public int MaxRecursionDepth { get; set; }                      // default 10_000
 
@@ -709,24 +709,26 @@ public sealed class XsltMessage
     public SourceSpan Location { get; }
 }
 
+// Trace and debugger API: internal for 1.0 (deferred, decided 2026-12-13; see decisions.md D4). Not in PublicAPI.Shipped.txt;
+// XTransform.Ide and XTransform.Ide.Tests reach it through InternalsVisibleTo. It may become public in a later minor version.
 /// <summary>Observes template and function calls (for profilers and debuggers); called on the thread running the transformation.</summary>
-public interface IXsltTraceListener
+internal interface IXsltTraceListener
 {
     void Entered(XsltTraceFrame frame);   // a template or function body is about to run
     void Left(XsltTraceFrame frame);      // it has finished, also when it ended with an error; calls nest
 }
 
-public enum XsltTraceFrameKind { Template, Function }
+internal enum XsltTraceFrameKind { Template, Function }
 
-public enum XsltDebugAction { Continue, Stop }   // Stop ends the run with OperationCanceledException
+internal enum XsltDebugAction { Continue, Stop }   // Stop ends the run with OperationCanceledException
 
 /// <summary>Called on the run thread before each instruction of a stylesheet compiled with EnableDebugging; not returning pauses the run.</summary>
-public interface IXsltDebugger
+internal interface IXsltDebugger
 {
     XsltDebugAction BeforeInstruction(XsltDebugState state);
 }
 
-public sealed class XsltDebugState   // valid only during the call
+internal sealed class XsltDebugState   // valid only during the call
 {
     public SourceSpan Location { get; }                           // the instruction about to run
     public int Depth { get; }                                     // template calls active
@@ -739,9 +741,9 @@ public sealed class XsltDebugState   // valid only during the call
     public bool EvaluateBoolean(string xpath);                    // its effective boolean value, for breakpoint conditions
 }
 
-public sealed class XsltDebugVariable { public QName Name { get; } public XdmSequence Value { get; } public bool IsGlobal { get; } }
+internal sealed class XsltDebugVariable { public QName Name { get; } public XdmSequence Value { get; } public bool IsGlobal { get; } }
 
-public sealed class XsltTraceFrame
+internal sealed class XsltTraceFrame
 {
     public XsltTraceFrameKind Kind { get; }
     public QName? Name { get; }          // null for a template with only a match pattern

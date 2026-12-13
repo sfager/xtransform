@@ -127,12 +127,12 @@ Throwing is therefore the right model and costs nothing on the success path.
 - Keep the public surface small: types are `internal` unless the public API section of the
   design or interfaces.md names them. `InternalsVisibleTo` already covers the test,
   conformance and benchmark projects.
-- **Trace API.** `XsltTransformer.TraceListener` (`IXsltTraceListener`, `XsltTraceFrame`) reports the
+- **Trace API (internal for 1.0, deferred 2026-12-13).** `XsltTransformer.TraceListener` (`IXsltTraceListener`, `XsltTraceFrame`) reports the
   start and end of every declared template and stylesheet function body, for profilers and
   debuggers. It is the only engine hook for tools: with no listener set there is one null check per
   call, the engine reads no clock (a listener times itself), and built-in template rules are not
   reported.
-- **Debugger hook.** `XsltCompilerOptions.EnableDebugging` makes the compiler wrap each instruction (except literal text) in a
+- **Debugger hook (internal for 1.0, deferred 2026-12-13).** `XsltCompilerOptions.EnableDebugging` makes the compiler wrap each instruction (except literal text) in a
   step; `XsltTransformer.Debugger` (`IXsltDebugger.BeforeInstruction`) is asked before each one and pauses the run by not returning.
   A stylesheet compiled without the option has no steps and costs nothing; setting a debugger on one throws
   `InvalidOperationException`. The engine knows nothing of breakpoints or stepping: the host decides, from `Location` and `Depth`.
