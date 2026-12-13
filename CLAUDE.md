@@ -40,10 +40,14 @@ dotnet build                                                    # all projects, 
 dotnet test --filter "TestCategory!=Conformance"                # unit tests (fast)
 dotnet test tests/XTransform.Tests --filter "Name~MethodName"  # single test or class
 eng/fetch-test-suites.sh                                        # once: ~550 MB into .testsuites/ (git-ignored)
-dotnet test tests/XTransform.Conformance                        # conformance suites (slow)
+dotnet test tests/XTransform.Conformance -c Release            # conformance suites (slow; Release, as in CI)
 ```
 
 On Windows use `pwsh eng/fetch-test-suites.ps1`. Tests also run on `net462` on Windows.
+
+Run the conformance suites in Release, as CI does. A Debug build is 3 to 10 times slower, and the
+heavy tests (`catalog-004`, `catalog-012`, the `unicode90-*-020` set) then exceed the harness's 20 s
+per-test limit (`XTRANSFORM_XSLT_TIMEOUT_SECONDS` overrides it) and fail with a timeout.
 
 ## Repository layout
 
