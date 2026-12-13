@@ -3,7 +3,7 @@ using XTransform.Xdm;
 namespace XTransform;
 
 /// <summary>The kind of call an <see cref="XsltTraceFrame"/> describes.</summary>
-public enum XsltTraceFrameKind
+internal enum XsltTraceFrameKind
 {
     /// <summary>An <c>xsl:template</c> body.</summary>
     Template,
@@ -13,7 +13,7 @@ public enum XsltTraceFrameKind
 }
 
 /// <summary>One template or function call, as reported to an <see cref="IXsltTraceListener"/>.</summary>
-public sealed class XsltTraceFrame
+internal sealed class XsltTraceFrame
 {
     internal XsltTraceFrame(XsltTraceFrameKind kind, QName? name, string? match, SourceSpan location, SourceSpan callSite, int depth)
     {

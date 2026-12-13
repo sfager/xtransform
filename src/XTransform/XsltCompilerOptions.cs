@@ -41,7 +41,7 @@ public sealed class XsltCompilerOptions
     /// When true, the compiled stylesheet can be run under an <see cref="IXsltDebugger"/> (see <see cref="XsltTransformer.Debugger"/>): each
     /// instruction is wrapped in a step the debugger is asked about. Costs a little speed even without a debugger. Default: false.
     /// </summary>
-    public bool EnableDebugging { get; init; }
+    internal bool EnableDebugging { get; init; }
 
     /// <summary>Base URI for stylesheets supplied as a reader without their own base URI.</summary>
     public Uri? BaseUri { get; init; }

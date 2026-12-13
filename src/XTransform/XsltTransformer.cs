@@ -46,11 +46,11 @@ public sealed class XsltTransformer
     public Action<XsltMessage>? MessageListener { get; set; }
 
     /// <summary>Told when each template and function body starts and ends; nothing is traced when <see langword="null"/>. Called on the thread that runs the transformation.</summary>
-    public IXsltTraceListener? TraceListener { get; set; }
+    internal IXsltTraceListener? TraceListener { get; set; }
 
     /// <summary>Asked before each instruction runs, so a host can pause, inspect and step; only for a stylesheet compiled with <see cref="XsltCompilerOptions.EnableDebugging"/>. Called on the thread that runs the transformation.</summary>
     /// <exception cref="InvalidOperationException">A run was started with a debugger but the stylesheet was not compiled with debugging enabled.</exception>
-    public IXsltDebugger? Debugger { get; set; }
+    internal IXsltDebugger? Debugger { get; set; }
 
     /// <summary>Destination for the secondary result documents of <c>xsl:result-document</c>; without one they are discarded and a warning is added to <see cref="Warnings"/>.</summary>
     public IResultDocumentHandler? ResultDocumentHandler { get; set; }
