@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>A Service layer for XTransform tools like XQuery, XPath, and XSLT.</Description>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
