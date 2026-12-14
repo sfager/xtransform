@@ -38,8 +38,6 @@ need XML 1.1 (`xml-version` dependency); the engine follows XML 1.0.
 - No public hook to supply a `collection()` (`XPathEvaluatorOptions.ResourceResolver` serves `fn:doc` and `fn:doc-available`; an
   internal source serves the QT3 harness). Building an `XdmNode` is possible through `XPathExpression.LoadDocument`.
 - Decimal division is slow for very long results.
-- `baseline.json` and `xslt-baseline.json` record older pass counts (QT3 14,745 passed, measured 2026-12-03); their floors still
-  hold. Refreshing the recorded counts is a separate change because the floors are gate thresholds.
 - NuGet publication of `1.0.0-rc.1` is a manual step by Stephen. `1.0.0` is not published until Stephen says so.
 
 ## Stabilisation
