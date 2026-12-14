@@ -61,7 +61,7 @@ jobs:
           path: artifacts/packages
 
   conformance:
-    name: Conformance (QT3 parse-only)
+    name: Conformance (QT3 full evaluation)
     runs-on: ubuntu-latest
     needs: build-and-test
     steps:
