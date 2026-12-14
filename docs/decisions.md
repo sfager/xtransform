@@ -29,6 +29,9 @@ XSLT pass-rate floor is **0.95** (measured 95.5%, `xslt-baseline.json` `minimumP
 below G5's 92% until the tasks that raise it land; raise it in the PR that does. **Stabilisation:** 4 weeks from `1.0.0-rc.1`; it
 ends when no bug that changes output has been found for the last 2 weeks. A bug that changes output restarts the 2-week count.
 
+**Update 2026-12-13.** The QT3 CI floor in `baseline.json` is now **0.92**, equal to G5's threshold, and QT3 measures 97.94% (see
+docs/g5-report.md). The 0.90 and 90.8% above are the P5-01 figures and are kept as the record of that decision.
+
 **G4 denominator (decided by Stephen, 2026-11-29, P4-01).** The `unicode-90` set stays in the G4 denominator and the 90% threshold
 stays. Its generated tests choose the character class they check by the name of their source document (`docs/unicode-Cn.xml`) but
 never pass it to the stylesheet, whose `charclass` parameter defaults to `Ll`, so most of them could not pass in any processor. The
