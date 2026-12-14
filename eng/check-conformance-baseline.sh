@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enforce the QT3 parse-only pass-rate baseline.
+# Enforce the QT3 full-evaluation pass-rate baseline (gate G2).
 #
 # Reads tests/XTransform.Conformance/baseline.json and compares against the
 # machine-readable summary at artifacts/conformance/qt3-summary.json produced
