@@ -5,7 +5,7 @@ refined in P5-01.
 
 | Criterion | Result |
 | --- | --- |
-| Compat plus parity | Parity corpus 101 of 101 pass on net8.0 and net462 (`eng/check-parity.sh`); real-world stylesheets 11 of 11 (`eng/check-realworld.sh`). Measured 2026-12-02, not rerun in the refresh |
+| Compat plus parity | Parity corpus 101 of 101 pass on net8.0 and net462 (`eng/check-parity.sh`); real-world stylesheets 11 of 11 (`eng/check-realworld.sh`). Measured 2026-12-02; reverified 2026-12-14 on `main` (8112e00), same results on net8.0 and net462 |
 | XSLT 2.0 conformance, 95% | **96.21%**: 7,178 of 7,461 (core shard 5,841 of 6,001, `unicode-90` shard 1,337 of 1,460; 0 failures, 283 skipped as known failures) |
 | QT3 conformance, 92% | **97.94%**: 15,011 of 15,326, 0 failures, 315 skipped (212 known failures, about 100 skipped by the pinned filters). Per area: `fn` 98.5%, `op` 98.3%, `prod` 97.3%, `app` 99.1%, `misc` 94.1%, `xs` 89.0% |
 | Public API reviewed, `PublicAPI.Shipped.txt` complete | Done. P5-11 reviewed 570 members; the 2026-12 review added the standalone XPath API (43) and the cancellable `XsltTransformer.Transform` overload (1), 614 in all. `PublicAPI.Unshipped.txt` is empty in every packed project. The trace and debugger API is internal for 1.0 (decisions.md D4); `XTransform.Service` and `XTransform.Web` are not packed |
