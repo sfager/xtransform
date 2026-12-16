@@ -80,6 +80,24 @@ internal sealed class DebugViewModelTests
     }
 
     [Test]
+    public async Task Start_AfterARunFinishes_TellsTheButtonsSoTheyEnableAgain()
+    {
+        // Arrange: a button shows what the command said the last time it raised CanExecuteChanged.
+        bool? startShown = null;
+        bool? intoShown = null;
+        _debug.StartOrContinueCommand.CanExecuteChanged += (_, _) => startShown = _debug.StartOrContinueCommand.CanExecute(null);
+        _debug.StepIntoCommand.CanExecuteChanged += (_, _) => intoShown = _debug.StepIntoCommand.CanExecute(null);
+
+        // Act
+        await _main.Transform.RunCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(_main.Transform.RunCommand.IsRunning, Is.False);
+        Assert.That(startShown, Is.True);
+        Assert.That(intoShown, Is.True);
+    }
+
+    [Test]
     public async Task Breakpoint_Hit_ShowsTheLineTheStackAndTheVariablesAndLocksTheDocuments()
     {
         // Arrange / Act

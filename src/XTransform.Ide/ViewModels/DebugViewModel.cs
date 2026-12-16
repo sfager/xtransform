@@ -79,6 +79,9 @@ internal sealed partial class DebugViewModel : ObservableObject
         _findModule = findModule;
         _activate = activate;
         transform.PropertyChanged += OnTransformChanged;
+
+        // Starting depends on whether an ordinary run is going; that is not a property of the scenario, so listen to the run command.
+        transform.RunCommand.CanExecuteChanged += (_, _) => RefreshStartCommands();
         documents.CollectionChanged += OnDocumentsChanged;
         foreach (XsltDocumentViewModel document in documents.OfType<XsltDocumentViewModel>())
         {
@@ -416,7 +419,9 @@ internal sealed partial class DebugViewModel : ObservableObject
         }
     }
 
-    private void OnTransformChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnTransformChanged(object? sender, PropertyChangedEventArgs e) => RefreshStartCommands();
+
+    private void RefreshStartCommands()
     {
         StartOrContinueCommand.NotifyCanExecuteChanged();
         StepIntoCommand.NotifyCanExecuteChanged();
